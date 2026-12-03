@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HangulZone" />
+  <meta name="theme-color" content="#F2F0EB" />
+  <link id="app-favicon" rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" />
+  <title>HangulZone</title>
+  <style>
+    html, body { background-color: #F2F0EB !important; }
+    :root {
+      --bg-main: #F2F0EB;
+      --bg-card: rgba(250, 249, 246, 0.94);
+      --bg-glass: rgba(250, 249, 246, 0.88);
+      --bg-pill: rgba(232, 228, 220, 0.85);
+      --text-main: #3A3D3B;
+      --text-sub: #5E625E;
+      --text-muted: #7A7D77;
+      --accent: #6B8278;
+      --accent-dark: #4E635A;
+      --accent-hover: #5B7268;
+      --gold: #D4A359;
+      --danger: #C86D5B;
+      --border-soft: rgba(58, 61, 59, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(107, 130, 120, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(212, 163, 89, 0.08) 0%, transparent 45%);
+    }
+
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* iOS 液态毛玻璃材质（硬件加速优化） */
+    .liquid-glass {
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      transform: translateZ(0);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 8px 32px -4px rgba(58, 61, 59, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .apple-card {
+      background: var(--bg-card);
+      transform: translateZ(0);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 28px -4px rgba(58, 61, 59, 0.06), 0 1px 3px rgba(58, 61, 59, 0.03);
+    }
+
+    /* 桌面端左侧侧边栏（≥ 768px 显示） */
+    .desktop-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      body { flex-direction: row; }
+      .desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 260px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 22px 18px;
+        z-index: 30;
+        background: rgba(236, 232, 224, 0.88);
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        transform: translateZ(0);
+        border-right: 1px solid var(--border-soft);
+      }
+      .mobile-only { display: none !important; }
+    }
+
+    /* 导航按钮 */
+    .desk-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .desk-nav-btn:hover { background: rgba(58, 61, 59, 0.05); }
+    .desk-nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(107, 130, 120, 0.25);
+    }
+
+    /* 今日学习统计展示胶囊 */
+    .desk-stats-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(250, 249, 246, 0.78);
+      border: 1px solid rgba(58, 61, 59, 0.07);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      user-select: none;
+    }
+
+    /* 主工作区 */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* 顶部栏 */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(242, 240, 235, 0.88);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      transform: translateZ(0);
+      border-bottom: 1px solid var(--border-soft);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+    @media (min-width: 768px) {
+      .top-header { padding: 14px 32px; }
+    }
+
+    .top-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mob-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 顶部筛选行：左侧可左右滑动，右侧固定复习计划与全局搜索 */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .filter-scroll {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 4px 2px 0;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+    }
+
+    .top-right-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 2px;
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--bg-pill);
+      color: var(--text-sub);
+    }
+    .pill-btn:hover { background: #DFD9CE; }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(107, 130, 120, 0.25);
+    }
+
+    .review-pill-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(212, 163, 89, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(212, 163, 89, 0.16);
+      color: #8A6526;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .review-pill-btn.clear {
+      border-color: rgba(107, 130, 120, 0.3);
+      background: rgba(107, 130, 120, 0.14);
+      color: var(--accent-dark);
+    }
+
+    /* 固定在右上角的全局搜索圆形按钮 */
+    .global-search-trigger {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(107, 130, 120, 0.28);
+      background: rgba(250, 249, 246, 0.92);
+      color: var(--accent-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(58, 61, 59, 0.05);
+      transition: all 0.2s ease;
+    }
+    .global-search-trigger:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+    .global-search-trigger:active {
+      transform: scale(0.95);
+    }
+
+    /* 主体内容容器 */
+    .content-area {
+      flex: 1;
+      padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (min-width: 768px) {
+      .content-area { padding: 28px 32px; }
+    }
+
+    /* 刷词卡片区 */
+    .flashcard-wrap {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      position: relative;
+    }
+
+    .date-dropdown-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .auto-toggle-pill {
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-sub);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .auto-toggle-pill.active {
+      border-color: rgba(107, 130, 120, 0.35);
+      background: rgba(107, 130, 120, 0.16);
+      color: var(--accent-dark);
+    }
+
+    .date-trigger-btn {
+      border: 1px solid rgba(107, 130, 120, 0.25);
+      background: rgba(107, 130, 120, 0.15);
+      color: var(--accent-dark);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .date-trigger-btn:hover { background: rgba(107, 130, 120, 0.24); }
+
+    /* 紧凑自适应宽度的竖向日期下拉浮层 */
+    .date-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: max-content;
+      min-width: 112px;
+      max-height: 240px;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 5px;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .date-dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .date-dropdown-item:hover { background: rgba(58, 61, 59, 0.06); }
+    .date-dropdown-item.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #E3DFD7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* 3D 翻转卡片 */
+    .perspective-box {
+      perspective: 1200px;
+      width: 100%;
+      height: 360px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    @media (min-width: 768px) {
+      .perspective-box { height: 400px; }
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.swiping {
+      transition: none;
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+    .card-inner.flipped.swiping { transition: none; }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 28px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-front {
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #647B71, #50655C);
+      color: #FAF9F6;
+      box-shadow: 0 10px 30px rgba(80, 101, 92, 0.25);
+    }
+
+    .card-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ctrl-btn {
+      padding: 14px 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(58, 61, 59, 0.05);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .ctrl-btn:active { transform: scale(0.96); }
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* 通用面板卡片（四选一 / 拼写 / 语境） */
+    .panel-box {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 28px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .panel-box { padding: 34px; }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .options-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      background: rgba(242, 240, 235, 0.75);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      outline: none;
+      -webkit-appearance: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .opt-btn:hover:not(:disabled) { background: #EAE6DF; }
+    }
+    .opt-btn.correct {
+      border: 2px solid var(--accent);
+      background: rgba(107, 130, 120, 0.16);
+      color: #2F443B;
+    }
+    .opt-btn.wrong {
+      border: 2px solid var(--danger);
+      background: rgba(200, 109, 91, 0.16);
+      color: #8F3D2E;
+    }
+
+    /* 词表网格 */
+    .list-wrap {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .word-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .word-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .word-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* 移动端底部 iOS 液态毛玻璃悬浮胶囊（5个 Part） */
+    .mobile-bottom-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 35;
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .mob-nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 20px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mob-nav-btn.active {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-dark);
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(58, 61, 59, 0.08), inset 0 1px 0 #fff;
+    }
+
+    /* 弹窗遮罩 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 61, 59, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #FAF9F6;
+      border-radius: 28px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* 全局搜索结果项 */
+    .global-search-item {
+      background: #F2F0EB;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .global-search-item:hover {
+      background: #EAE5DC;
+    }
+
+    /* 轻提示 */
+    .toast-banner {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(58, 61, 59, 0.92);
+      color: #FAF9F6;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 60;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-banner.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- 桌面端左侧常驻导航栏 -->
+  <aside class="desktop-sidebar">
+    <div style="display:flex; flex-direction:column; gap:24px;">
+      <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
+        <span style="font-size:24px;">🇰🇷</span>
+        <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
+      </div>
+
+      <nav style="display:flex; flex-direction:column; gap:6px;">
+        <button onclick="switchTab('flashcard')" id="desk-tab-flashcard" class="desk-nav-btn active">
+          <span>🗂️</span><span>刷词卡片</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="desk-tab-quiz" class="desk-nav-btn">
+          <span>⚡</span><span>四选一快测</span>
+        </button>
+        <button onclick="switchTab('spell')" id="desk-tab-spell" class="desk-nav-btn">
+          <span>⌨️</span><span>拼写默写</span>
+        </button>
+        <button onclick="switchTab('context')" id="desk-tab-context" class="desk-nav-btn">
+          <span>✍️</span><span>语境精练</span>
+        </button>
+        <button onclick="switchTab('list')" id="desk-tab-list" class="desk-nav-btn">
+          <span>📖</span><span id="desk-list-tab-label">210词总表</span>
+        </button>
+      </nav>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; padding-top:16px; border-top:1px solid var(--border-soft);">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#DFD9CE; padding:4px; border-radius:12px;">
+        <button onclick="setSpeechRate(0.85)" id="rate-normal-btn" style="border:none; border-radius:9px; padding:6px; font-size:12px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">🔊 正常语速</button>
+        <button onclick="setSpeechRate(0.6)" id="rate-slow-btn" style="border:none; border-radius:9px; padding:6px; font-size:12px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🐢 慢速精听</button>
+      </div>
+      <div id="desk-today-stats" class="desk-stats-pill">
+        🔥 今日已刷 0 词 · 📁 0 组
+      </div>
+      <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:13px; font-weight:600; padding:10px 14px; border-radius:16px; cursor:pointer;">
+        ➕ 导入新词 / 备份
+      </button>
+    </div>
+  </aside>
+
+  <!-- 右侧主工作区 -->
+  <div class="main-wrapper">
+    <!-- 顶部栏 -->
+    <header class="top-header">
+      <div class="top-inner">
+        <!-- 移动端顶部标题 -->
+        <div class="mob-brand-row mobile-only">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:20px;">🇰🇷</span>
+            <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
+              🔊 常速
+            </button>
+            <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
+              ➕ 导入
+            </button>
+          </div>
+        </div>
+
+        <!-- 左侧可横向滑动分组 + 右侧固定复习计划与全局搜索 -->
+        <div class="filter-row">
+          <div id="filter-bar" class="filter-scroll no-scrollbar"></div>
+          <div class="top-right-actions">
+            <button onclick="openReviewModal()" id="top-review-btn" class="review-pill-btn">🧠 复习计划</button>
+            <button onclick="openGlobalSearchModal()" class="global-search-trigger" title="全局搜索单词" aria-label="全局搜索单词">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="content-area">
+
+      <!-- 1. 刷词卡片 -->
+      <section id="view-flashcard" class="flashcard-wrap">
+        <div class="card-meta-bar">
+          <span id="card-counter">第 1 / 84 词</span>
+
+          <div class="date-dropdown-wrapper">
+            <button onclick="toggleAutoSpeakCard()" id="auto-speak-btn" class="auto-toggle-pill" title="切换新卡片时自动朗读韩语发音">
+              🔇 自动发音
+            </button>
+            <button onclick="markCurrentBatchLearnedToday()" id="card-checkin-btn" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;">
+              📅 打卡今日已学
+            </button>
+            <button onclick="toggleDateDropdown(event)" id="card-batch-tag" class="date-trigger-btn">
+              <span>11월 26일</span>
+              <span style="font-size:10px;">▾</span>
+            </button>
+
+            <!-- 点击卡片右上角日期弹出的紧凑自适应竖向列表（仅状态 emoji + 日期） -->
+            <div id="date-dropdown-menu" class="date-dropdown-menu liquid-glass hidden"></div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="card-progress-bar" class="progress-fill" style="width: 2%;"></div>
+        </div>
+
+        <div id="flashcard-swipe-area" class="perspective-box" onclick="handleCardTap()">
+          <div id="flashcard-inner" class="card-inner">
+            <!-- 正面 -->
+            <div class="card-face card-front apple-card">
+              <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                <span id="card-pos" style="font-size:13px; font-weight:500; padding:5px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E;">名词</span>
+                <button id="card-star-btn" onclick="toggleStar(event)" style="border:none; background:transparent; font-size:24px; color:#C7C3BA; cursor:pointer; padding:2px;" title="收藏/标记难词">☆</button>
+              </div>
+
+              <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                <h2 id="card-kr" style="margin:0; font-size:48px; font-weight:700; letter-spacing:-0.02em; color:#3A3D3B;">김치</h2>
+                <button onclick="speakCurrentCard(event)" style="border:none; padding:8px 18px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:14px; font-weight:600; cursor:pointer;">
+                  🔊 朗读发音
+                </button>
+              </div>
+
+              <p style="margin:0; font-size:12px; color:#8C8F89;">点击翻转释义 · 手机左右滑动 / 键盘 ← → 切词</p>
+            </div>
+
+            <!-- 背面 -->
+            <div class="card-face card-back">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:12px;">
+                <span id="card-kr-back" style="font-size:26px; font-weight:700;">김치</span>
+                <button onclick="speakCurrentCard(event)" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.18); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+                  🔊 听发音
+                </button>
+              </div>
+
+              <div style="margin:auto 0; display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <div style="font-size:11px; letter-spacing:0.06em; color:rgba(255,255,255,0.68); margin-bottom:4px;">中文释义</div>
+                  <div id="card-zh" style="font-size:26px; font-weight:700; line-height:1.35;">泡菜</div>
+                </div>
+                <div style="background:rgba(0,0,0,0.16); border-radius:18px; padding:14px 16px; border:1px solid rgba(255,255,255,0.12);">
+                  <div style="font-size:12px; color:#F3D9A4; font-weight:600; margin-bottom:4px;">💡 构词与记忆线索</div>
+                  <div id="card-clue" style="font-size:14px; color:rgba(255,255,255,0.95); line-height:1.5;"></div>
+                  <div id="card-detail" style="font-size:13px; color:rgba(255,255,255,0.78); line-height:1.5; margin-top:4px;"></div>
+                </div>
+              </div>
+
+              <div style="text-align:center; font-size:12px; color:rgba(255,255,255,0.62);">再次点击翻回韩语正面</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-controls">
+          <button onclick="prevCard()" class="ctrl-btn">← 上一词</button>
+          <button onclick="shuffleCards()" class="ctrl-btn" style="color:var(--accent-dark);">🔀 随机洗牌</button>
+          <button onclick="nextCard()" class="ctrl-btn primary">下一词 →</button>
+        </div>
+      </section>
+
+      <!-- 2. 四选一快速测验 -->
+      <section id="view-quiz" class="hidden panel-box apple-card">
+        <div class="panel-header">
+          <div style="display:grid; grid-template-columns:1fr 1fr; background:#EAE6DF; padding:4px; border-radius:12px; width:168px;">
+            <button onclick="setQuizDirection('kr2zh')" id="dir-kr2zh" style="border:none; border-radius:9px; padding:6px; font-size:13px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">韩 ➔ 汉</button>
+            <button onclick="setQuizDirection('zh2kr')" id="dir-zh2kr" style="border:none; border-radius:9px; padding:6px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">汉 ➔ 韩</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--text-muted); font-weight:500;">
+            <button onclick="toggleAutoAdvancePractice()" id="quiz-auto-next-btn" class="auto-toggle-pill active" title="答对听完发音后自动进入下一题">⚡ 答对自动下一题</button>
+            <span id="quiz-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
+            <span>得分：<strong id="quiz-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="quiz-total">0</span></span>
+            <button onclick="resetCurrentQuizRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
+          </div>
+        </div>
+
+        <div style="text-align:center; padding:8px 0;">
+          <span id="quiz-pos-hint" style="display:inline-block; font-size:13px; font-weight:500; padding:4px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E; margin-bottom:10px;">名词</span>
+          <h2 id="quiz-prompt" style="margin:0; font-size:40px; font-weight:700; color:#3A3D3B;">김치</h2>
+          <div style="margin-top:12px;">
+            <button id="quiz-audio-btn" onclick="speakQuizWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">
+              🔊 听发音
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-options" class="options-grid"></div>
+
+        <div id="quiz-bottom-bar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:6px;">
+          <div id="quiz-feedback" style="flex:1; min-width:220px; border-radius:16px; padding:14px; font-size:14px; line-height:1.5;"></div>
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" style="border:none; padding:14px 24px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">
+            下一题 →
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 拼写默写 -->
+      <section id="view-spell" class="hidden panel-box apple-card">
+        <div class="panel-header">
+          <div style="font-size:14px; font-weight:600; color:var(--text-main);">⌨️ 看义 / 听音韩语拼写</div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); font-weight:500;">
+            <span id="spell-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
+            <span>正确：<strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
+            <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:10px;">
+            <span id="spell-pos" style="font-size:13px; font-weight:500; padding:4px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E;">名词</span>
+            <span id="spell-len" style="font-size:13px; font-weight:500; padding:4px 14px; border-radius:999px; background:rgba(122,139,153,0.15); color:#536473;">2 个音节</span>
+          </div>
+          <h2 id="spell-zh" style="margin:0; font-size:32px; font-weight:700; color:#3A3D3B;">泡菜</h2>
+          <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
+            <button type="button" onclick="speakSpellWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">🔊 听发音默写</button>
+            <button type="button" onclick="toggleSpellHint()" style="border:none; padding:6px 16px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B; font-size:13px; font-weight:600; cursor:pointer;">💡 显示线索</button>
+          </div>
+          <p id="spell-clue-box" class="hidden" style="font-size:14px; color:#785E32; background:rgba(212,163,89,0.15); border:1px solid rgba(212,163,89,0.3); border-radius:16px; padding:12px; margin:12px auto 0; max-width:520px;"></p>
+        </div>
+
+        <form onsubmit="handleSpellSubmit(event)" style="display:flex; flex-direction:column; gap:14px; max-width:560px; width:100%; margin:0 auto;">
+          <div id="spell-last-correct-bar" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:13px; background:rgba(107,130,120,0.14); color:#2F443B; border:1px solid rgba(107,130,120,0.25); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="spell-last-correct-text" style="font-weight:600;"></span>
+            <button type="button" id="spell-last-audio-btn" style="border:none; padding:4px 10px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:12px; font-weight:600; cursor:pointer;">🔊 重听</button>
+          </div>
+
+          <input
+            type="text"
+            id="spell-input"
+            lang="ko"
+            inputmode="text"
+            enterkeyhint="next"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="切换韩语键盘输入拼写（确认键自动连击）..."
+            style="width:100%; text-align:center; font-size:26px; font-weight:700; padding:16px; border-radius:18px; border:2px solid var(--border-soft); background:#F2F0EB; color:#3A3D3B; outline:none;"
+          />
+
+          <div id="spell-action-row" style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+            <button type="button" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
+            <button type="submit" style="border:none; padding:14px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">核对拼写 ✓</button>
+          </div>
+        </form>
+
+        <div id="spell-bottom-bar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div id="spell-feedback" style="flex:1; min-width:220px; border-radius:16px; padding:14px; font-size:14px; line-height:1.5;"></div>
+          <button onclick="nextSpellWord()" style="border:none; padding:14px 24px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">下一词 →</button>
+        </div>
+      </section>
+
+      <!-- 4. 语境与语法精练 -->
+      <section id="view-context" class="hidden panel-box apple-card">
+        <div class="panel-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="ctx-counter" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px; font-size:13px;">精选语境题 1 / 25</span>
+            <span id="ctx-batch-badge" style="font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:#EAE6DF; color:#5E625E;">11월 26일</span>
+            <span id="ctx-tag" style="font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B;">语法辨析</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button onclick="toggleAutoAdvancePractice()" id="ctx-auto-next-btn" class="auto-toggle-pill active" title="答对后自动进入下一题">⚡ 答对自动下一题</button>
+            <button onclick="shuffleContextQuestions()" style="border:none; padding:6px 12px; border-radius:12px; background:#EAE6DF; color:var(--accent-dark); font-size:13px; font-weight:600; cursor:pointer;">🔀 换一批 / 打乱</button>
+            <button onclick="prevContextQuestion()" style="border:none; padding:6px 12px; border-radius:12px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">← 上一题</button>
+            <button onclick="nextContextQuestion()" style="border:none; padding:6px 12px; border-radius:12px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">下一题 →</button>
+          </div>
+        </div>
+
+        <p id="ctx-question" style="margin:0; font-size:18px; font-weight:700; color:#3A3D3B; line-height:1.65; white-space:pre-line;">题目加载中...</p>
+
+        <div id="ctx-options" class="options-grid"></div>
+
+        <div id="ctx-explanation" class="hidden" style="border-radius:16px; padding:16px; font-size:14px; line-height:1.6; background:rgba(107,130,120,0.12); color:#3A3D3B; border:1px solid rgba(107,130,120,0.28); white-space:pre-line;"></div>
+      </section>
+
+      <!-- 5. 全部单词总表 -->
+      <section id="view-list" class="hidden list-wrap">
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <div style="position:relative; flex:1; min-width:220px;">
+            <input
+              type="text"
+              id="search-input"
+              oninput="renderWordList()"
+              placeholder="搜索当前分组韩语单词、中文意思或构词提示..."
+              style="width:100%; background:#FAF9F6; border:1px solid var(--border-soft); border-radius:16px; padding:12px 16px 12px 40px; font-size:14px; outline:none;"
+            />
+            <span style="position:absolute; left:14px; top:12px; color:#8C8F89;">🔍</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; background:#E8E4DC; padding:4px; border-radius:16px;">
+            <button onclick="setListMaskMode('none')" id="mask-btn-none" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">全部显示</button>
+            <button onclick="setListMaskMode('kr')" id="mask-btn-kr" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏韩语</button>
+            <button onclick="setListMaskMode('zh')" id="mask-btn-zh" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏汉语</button>
+          </div>
+        </div>
+
+        <div id="word-list-container" class="word-grid"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 移动端底部 iOS 液态毛玻璃悬浮胶囊（5个 Part） -->
+  <nav class="mobile-bottom-nav liquid-glass mobile-only">
+    <button onclick="switchTab('flashcard')" id="tab-flashcard" class="mob-nav-btn active">
+      <span style="font-size:18px; line-height:1;">🗂️</span>
+      <span>刷词卡片</span>
+    </button>
+    <button onclick="switchTab('quiz')" id="tab-quiz" class="mob-nav-btn">
+      <span style="font-size:18px; line-height:1;">⚡</span>
+      <span>四选一</span>
+    </button>
+    <button onclick="switchTab('spell')" id="tab-spell" class="mob-nav-btn">
+      <span style="font-size:18px; line-height:1;">⌨️</span>
+      <span>拼写默写</span>
+    </button>
+    <button onclick="switchTab('context')" id="tab-context" class="mob-nav-btn">
+      <span style="font-size:18px; line-height:1;">✍️</span>
+      <span>语境精练</span>
+    </button>
+    <button onclick="switchTab('list')" id="tab-list" class="mob-nav-btn">
+      <span style="font-size:18px; line-height:1;">📖</span>
+      <span id="mob-list-tab-label">210词总表</span>
+    </button>
+  </nav>
+
+  <!-- 🔍 全局快速查词弹窗 -->
+  <div id="global-search-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGlobalSearchModal()">
+    <div class="modal-card" style="max-width:600px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-soft);">
+        <div style="position:relative; flex:1;">
+          <input
+            type="text"
+            id="global-search-input"
+            oninput="renderGlobalSearchResults()"
+            placeholder="全库搜索韩语单词、中文释义、编号或日期..."
+            style="width:100%; background:#F2F0EB; border:1px solid var(--border-soft); border-radius:999px; padding:10px 36px 10px 38px; font-size:14px; color:var(--text-main); outline:none;"
+          />
+          <span style="position:absolute; left:14px; top:10px; color:#8C8F89; font-size:14px;">🔍</span>
+          <button type="button" id="global-search-clear" onclick="clearGlobalSearchInput()" class="hidden" style="position:absolute; right:10px; top:8px; border:none; width:22px; height:22px; border-radius:999px; background:#DFD9CE; color:#5E625E; font-size:11px; cursor:pointer;">✕</button>
+        </div>
+        <button onclick="closeGlobalSearchModal()" style="border:none; width:34px; height:34px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer; flex-shrink:0;">✕</button>
+      </div>
+
+      <div id="global-search-meta" style="font-size:12px; color:var(--text-muted); margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span>输入关键词实时检索全部词库</span>
+        <span id="global-search-count"></span>
+      </div>
+
+      <div id="global-search-results" style="margin-top:10px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:56vh;"></div>
+    </div>
+  </div>
+
+  <!-- 🧠 艾宾浩斯自动复习计划弹窗 -->
+  <div id="review-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeReviewModal()">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-soft);">
+        <div>
+          <h3 style="margin:0; font-size:18px; font-weight:700;">🧠 艾宾浩斯自动复习计划</h3>
+          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">周期：第 1 · 2 · 4 · 7 · 15 · 30 天自动推送（30天满级归档为 📁 已掌握）</p>
+        </div>
+        <button onclick="closeReviewModal()" style="border:none; width:32px; height:32px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer;">✕</button>
+      </div>
+      <div id="review-modal-body" style="margin-top:14px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ➕ 导入新词与图标设置弹窗 -->
+  <div id="import-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeImportModal()">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-soft);">
+        <div>
+          <h3 style="margin:0; font-size:18px; font-weight:700;">📥 批量导入新词 & 图标设置</h3>
+          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">支持 CSV / Markdown 表格或“韩语 - 中文”文本，导入后自动生成语境填空题</p>
+        </div>
+        <button onclick="closeImportModal()" style="border:none; width:32px; height:32px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer;">✕</button>
+      </div>
+
+      <div style="margin:14px 0; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <label for="import-target-batch" style="font-size:13px; font-weight:600; color:var(--text-main);">📅 目标日期分组</label>
+          <select id="import-target-batch" style="border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 12px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; cursor:pointer;">
+            <option value="auto">自动顺延分配新日期（每42词一组）</option>
+          </select>
+        </div>
+
+        <!-- 自定义手机主屏幕 App 图标 -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft); flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img id="custom-icon-preview" src="" alt="主屏幕图标预览" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid rgba(58,61,59,0.12); background:#6B8278; flex-shrink:0;" />
+            <div>
+              <div style="font-size:13px; font-weight:600; color:var(--text-main);">📱 主屏幕桌面图标（离线内置）</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">默认适配网页的莫兰迪鼠尾草绿纯色图标，也可随时从相册选图更换</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input type="file" id="icon-file-input" accept="image/*" class="hidden" onchange="handleCustomIconUpload(event)" />
+            <button type="button" onclick="document.getElementById('icon-file-input').click()" style="border:none; padding:6px 11px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">🖼️ 选图更换</button>
+            <button type="button" onclick="downloadAppleTouchIcon()" style="border:none; padding:6px 10px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:12px; font-weight:600; cursor:pointer;" title="下载为 apple-touch-icon.png 放入网站根目录可让 iOS 100% 识别">💾 导出PNG</button>
+            <button type="button" onclick="resetCustomAppIcon()" style="border:none; padding:6px 10px; border-radius:999px; background:#EAE6DF; color:#7A7D77; font-size:12px; font-weight:600; cursor:pointer;">↺ 恢复默认</button>
+          </div>
+        </div>
+
+        <textarea
+          id="import-textarea"
+          rows="6"
+          placeholder="粘贴新词（支持：1,청년,n.,青年,汉字词,例句 或 사과 - 苹果）..."
+          style="width:100%; border-radius:16px; border:1px solid var(--border-soft); padding:12px; font-size:14px; background:#F2F0EB; outline:none;"
+        ></textarea>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted);">
+          <span>已保存自定义新词：<strong id="custom-word-count" style="color:var(--accent-dark);">0</strong> 个</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="file" id="backup-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; cursor:pointer;">📥 恢复备份</button>
+            <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer;">📤 导出备份</button>
+            <button type="button" onclick="clearCustomWords()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(200,109,91,0.15); color:#A84E3D; font-weight:600; cursor:pointer;">清空自定义词</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:12px; border-top:1px solid var(--border-soft);">
+        <button onclick="closeImportModal()" style="border:none; padding:10px 18px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">取消</button>
+        <button onclick="processImportText()" style="border:none; padding:10px 22px; border-radius:999px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">确认导入 ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-banner">提示内容</div>
+
+  <script>
+    // 首屏下一帧立即挂载数据，确保浏览器先铺满暖米色画布不闪白
+    const scheduleBoot = () => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => bootstrapApp());
+      } else {
+        bootstrapApp();
+      }
+    };
+
+    // ==========================================
+    // 1. 内置核心词库（11월 26일 84词 + 11월 27일 42词 + 11월 28일 84词 = 共 210 词）
+    // ==========================================
+    const BASE_VOCAB_DATA = [
+      // === 11월 26일 (84 词：1 - 84) ===
+      { id: 1, batch: 'batch1', kr: '김치', pos: '名词', zh: '泡菜', clue: '外来语直接音译，日常高频饮食词', detail: '韩国代表性发酵食品，搭配料理或饮食场景记忆。' },
+      { id: 2, batch: 'batch1', kr: '평생', pos: '名词/副词', zh: '一生，平生，一辈子', clue: '对应汉字词“平生”', detail: '常用于“평생 잊지 못하다（一辈子忘不了）”。' },
+      { id: 3, batch: 'batch1', kr: '거짓말', pos: '名词', zh: '谎言，假话', clue: '由 거짓（假的）＋ 말（话）组合而成', detail: '说谎可表达为“거짓말하다”。' },
+      { id: 4, batch: 'batch1', kr: '뛰어들다', pos: '动词', zh: '跑进去，冲进去，投身于', clue: '由 뛰다（跑/跳）＋ 어들다（进入）构成', detail: '带有主动冲入或投入的画面感。' },
+      { id: 5, batch: 'batch1', kr: '펼쳐지다', pos: '动词', zh: '展开，铺开，上演', clue: '由 펼치다（展开）加上表示自动/被动的 -어지다 构成', detail: '常用于风景、局势或故事展开。' },
+      { id: 6, batch: 'batch1', kr: '칼', pos: '名词', zh: '刀，菜刀', clue: '单音节基础名词', detail: '如“칼로 자르다（用刀切）”。注意结尾收音 ㄹ 的弹舌音。' },
+      { id: 7, batch: 'batch1', kr: '머릿속', pos: '名词', zh: '脑海里，脑子里', clue: '由 머리（头/脑）＋ 속（里面）加 사이시옷（ㅅ）构成', detail: '如“머릿속에 떠오르다（浮现在脑海里）”。' },
+      { id: 8, batch: 'batch1', kr: '정', pos: '名词', zh: '情，感情，人情味', clue: '对应汉字词“情”', detail: '常搭配“정이 들다（产生感情）”，体现人与人之间的温情与羁绊。' },
+      { id: 9, batch: 'batch1', kr: '위험하다', pos: '形容词', zh: '危险的', clue: '对应汉字词“危险”＋ 하다', detail: '反义词为“안전하다（安全的）”。' },
+      { id: 10, batch: 'batch1', kr: '너머', pos: '名词', zh: '那边，彼端，越过……的地方', clue: '常指视线或障碍物另一侧的空间', detail: '如“산 너머（山那边）”。' },
+      { id: 11, batch: 'batch1', kr: '마침', pos: '副词', zh: '刚好，正巧，适逢', clue: '表示时间或状况恰好吻合', detail: '如“마침 잘 됐다（来得正好）”。' },
+      { id: 12, batch: 'batch1', kr: '도와주다', pos: '动词', zh: '帮忙，协助', clue: '由 돕다（帮助）的 ㅂ 不规则变化加上 -아 주다 构成', detail: '表示替别人提供帮助。' },
+      { id: 13, batch: 'batch1', kr: '알', pos: '名词', zh: '蛋，卵，鱼卵/子', clue: '单音节常用词', detail: '如“달걀/계란（鸡蛋）”的简称，也可引申指球状物或核心。' },
+      { id: 14, batch: 'batch1', kr: '권하다', pos: '动词', zh: '劝，建议，推荐', clue: '对应汉字词“劝”＋ 하다', detail: '带有劝说、提议对方采纳的语感。' },
+      { id: 15, batch: 'batch1', kr: '부끄럽다', pos: '形容词', zh: '害羞的，羞愧的，难为情的', clue: 'ㅂ 不规则形容词，遇元音时 ㅂ 变为 우', detail: '口语常见“부끄러워요”。' },
+      { id: 16, batch: 'batch1', kr: '강제', pos: '名词', zh: '强制，强迫', clue: '对应汉字词“强制”', detail: '常见搭配如“강제 퇴거（强制驱逐）”。' },
+      { id: 17, batch: 'batch1', kr: '지식인', pos: '名词', zh: '知识分子，读书人', clue: '对应汉字词“知识人”', detail: '指受过较高教育或关注社会议题的人。' },
+      { id: 18, batch: 'batch1', kr: '마주', pos: '副词', zh: '面对面地，迎面地', clue: '描绘两人相对而视或迎面相遇的状态', detail: '常搭配“마주 보다（对视/面对面看）”。' },
+      { id: 19, batch: 'batch1', kr: '부근', pos: '名词', zh: '附近，一带，周围', clue: '对应汉字词“附近”', detail: '如“학교 부근（学校附近）”，常用于说明地点范围。' },
+      { id: 20, batch: 'batch1', kr: '한숨', pos: '名词', zh: '叹气，长吁短叹', clue: '由 한（大/长）＋ 숨（气息）组成', detail: '叹气常用“한숨을 쉬다”。' },
+      { id: 21, batch: 'batch1', kr: '스타일', pos: '名词', zh: '风格，款式，类型', clue: '源于英文 style 的外来词', detail: '可用于穿搭、性格或做事方式。' },
+      { id: 22, batch: 'batch1', kr: '몰래', pos: '副词', zh: '偷偷地，背地里，瞒着人', clue: '强调不让他人察觉地行动', detail: '如“몰래 나가다（偷偷出去）”。' },
+      { id: 23, batch: 'batch1', kr: '알아듣다', pos: '动词', zh: '听懂，听明白，领会', clue: '由 알다（知道）＋ 듣다（听）组成，含 ㄷ 不规则变化', detail: '过去式为“알아들었다”。' },
+      { id: 24, batch: 'batch1', kr: '자격', pos: '名词', zh: '资格，条件，身份', clue: '对应汉字词“资格”', detail: '如“자격증（资格证/证书）”。' },
+      { id: 25, batch: 'batch1', kr: '풍경', pos: '名词', zh: '风景，景色', clue: '对应汉字词“风景”', detail: '常指自然或街景画面，如“아름다운 풍경（美丽的风景）”。' },
+      { id: 26, batch: 'batch1', kr: '대기', pos: '名词', zh: '大气，空气；待机，等候', clue: '对应汉字词“大气/待机”', detail: '科学/气象中对应“大气”，系统或排队中对应“待机”。' },
+      { id: 27, batch: 'batch1', kr: '약간', pos: '副词/名词', zh: '稍微，一点点，略微', clue: '对应汉字词“若干”', detail: '表示程度较轻，如“약간 피곤하다（有点累）”。' },
+      { id: 28, batch: 'batch1', kr: '공항', pos: '名词', zh: '机场', clue: '对应汉字词“空港”', detail: '出行高频词，如“인천공항（仁川机场）”。' },
+      { id: 29, batch: 'batch1', kr: '감동', pos: '名词', zh: '感动', clue: '对应汉字词“感动”', detail: '受感动用“감동을 받다”，让人感动用“감동을 주다”。' },
+      { id: 30, batch: 'batch1', kr: '출연하다', pos: '动词', zh: '出演，登场，亮相', clue: '对应汉字词“出演”＋ 하다', detail: '常见于电视节目、影视剧或舞台演出。' },
+      { id: 31, batch: 'batch1', kr: '켜다', pos: '动词', zh: '打开，开启，点亮', clue: '与“끄다（关）”成对记忆', detail: '针对灯、电器、火等，反义词是“끄다（关掉）”。' },
+      { id: 32, batch: 'batch1', kr: '굳이', pos: '副词', zh: '硬要，偏要，刻意', clue: '常表达“大可不必这样”的语气', detail: '多用于否定或反问，如“굳이 갈 필요 없다（没必要硬去）”。' },
+      { id: 33, batch: 'batch1', kr: '예절', pos: '名词', zh: '礼节，礼貌，规矩', clue: '对应汉字词“礼节”', detail: '指人际交往与社交场合的行为规范。' },
+      { id: 34, batch: 'batch1', kr: '끄덕이다', pos: '动词', zh: '点头', clue: '联想点头示意的动作', detail: '常搭配“고개를 끄덕이다（点头）”，表示赞同或明白。' },
+      { id: 35, batch: 'batch1', kr: '부장', pos: '名词', zh: '部长，部门主管', clue: '对应汉字词“部长”', detail: '职场或组织中的职务称谓。' },
+      { id: 36, batch: 'batch1', kr: '기후', pos: '名词', zh: '气候', clue: '对应汉字词“气候”', detail: '指长期天气规律，区别于“날씨（天气）”。' },
+      { id: 37, batch: 'batch1', kr: '비롯되다', pos: '动词', zh: '源于，始于，由……开始', clue: '与“비롯하다（以……为开端）”相关', detail: '多见于书面语或说明性表达。' },
+      { id: 38, batch: 'batch1', kr: '경계', pos: '名词/动词', zh: '边界，界线；警戒，提防', clue: '对应汉字词“境界/警戒”', detail: '作名词指分界线，作动词指防备。' },
+      { id: 39, batch: 'batch1', kr: '글쓰기', pos: '名词', zh: '写作，作文', clue: '由 글（文章/文字）＋ 쓰기（写）构成', detail: '指撰写文章或文字表达的练习与活动。' },
+      { id: 40, batch: 'batch1', kr: '이틀', pos: '名词', zh: '两天，二日', clue: '固有词天数表达', detail: '表示时长“两天”，注意区分“하루（一天）”和“사흘（三天）”。' },
+      { id: 41, batch: 'batch1', kr: '전통적', pos: '形容词/冠形词', zh: '传统的', clue: '对应汉字词“传统的”', detail: '如“전통적 방식（传统方式）”。' },
+      { id: 42, batch: 'batch1', kr: '도입', pos: '名词', zh: '引进，导入，采用', clue: '对应汉字词“导入”', detail: '常用于制度、技术或系统的引入。' },
+      { id: 43, batch: 'batch1', kr: '그야말로', pos: '副词', zh: '简直，名副其实地，确实', clue: '由 그（那）＋ 야말로 构成，带有强烈肯定的语气', detail: '用于强调某事物完全符合所说的特征。' },
+      { id: 44, batch: 'batch1', kr: '그나마', pos: '副词', zh: '好歹，尚且，幸好还有', clue: '表示在不太理想的情况下，总算还有一点可取之处', detail: '常带有一丝“虽然不太满意，但总比没有强”的语感。' },
+      { id: 45, batch: 'batch1', kr: '시내', pos: '名词', zh: '市内，市中心，城区；溪流', clue: '对应汉字词“市内”', detail: '常用如“시내버스（市内公交）”。' },
+      { id: 46, batch: 'batch1', kr: '놓치다', pos: '动词', zh: '错过，漏掉，松手放跑', clue: '与 놓다（放开）相关', detail: '如“기회를 놓치다（错过机会）”、“버스를 놓치다（错过公交）”。' },
+      { id: 47, batch: 'batch1', kr: '진행', pos: '名词', zh: '进行，进展，主持', clue: '对应汉字词“进行”', detail: '常搭配“진행하다（进行）”或“진행되다（进展）”。' },
+      { id: 48, batch: 'batch1', kr: '화학', pos: '名词', zh: '化学', clue: '对应汉字词“化学”', detail: '学科名称，如“화학 반응（化学反应）”。' },
+      { id: 49, batch: 'batch1', kr: '전자', pos: '名词', zh: '前者；电子', clue: '对应汉字词“前者/电子”', detail: '对比两者时与“후자（后者）”相对；科技语境中指“电子”。' },
+      { id: 50, batch: 'batch1', kr: '온몸', pos: '名词', zh: '全身，浑身', clue: '由 온（全、整个）＋ 몸（身体）组成', detail: '如“온몸이 아프다（浑身疼）”。' },
+      { id: 51, batch: 'batch1', kr: '날아가다', pos: '动词', zh: '飞走，飞去', clue: '由 날다（飞）＋ -아 가다（去）构成，注意 ㄹ 脱落', detail: '也可以比喻机会、钱财等一下子化为乌有。' },
+      { id: 52, batch: 'batch1', kr: '신청', pos: '名词', zh: '申请，报名', clue: '对应汉字词“申请”', detail: '如“수강 신청（选课申请）”、“신청서（申请书）”。' },
+      { id: 53, batch: 'batch1', kr: '연기자', pos: '名词', zh: '演员，表演者', clue: '对应汉字词“演技者”', detail: '侧重指从事演技表演的人。' },
+      { id: 54, batch: 'batch1', kr: '경찰관', pos: '名词', zh: '警察，警官', clue: '对应汉字词“警察官”', detail: '职业名称，比口语的“경찰”更正式。' },
+      { id: 55, batch: 'batch1', kr: '문자', pos: '名词', zh: '短信，文字', clue: '对应汉字词“文字”', detail: '日常口语中常指手机短信（문자 메시지），发短信是“문자를 보내다”。' },
+      { id: 56, batch: 'batch1', kr: '반장', pos: '名词', zh: '班长，组长', clue: '对应汉字词“班长”', detail: '学校班级或工作小组的负责人。' },
+      { id: 57, batch: 'batch1', kr: '일행', pos: '名词', zh: '一行人，同行者', clue: '对应汉字词“一行”', detail: '指一起出行或办事的一伙人。' },
+      { id: 58, batch: 'batch1', kr: '형사', pos: '名词', zh: '刑警，刑事', clue: '对应汉字词“刑事”', detail: '常指负责侦查犯罪案件的警察（형사님）。' },
+      { id: 59, batch: 'batch1', kr: '비극', pos: '名词', zh: '悲剧', clue: '对应汉字词“悲剧”', detail: '反义词是“희극（喜剧）”。' },
+      { id: 60, batch: 'batch1', kr: '확실히', pos: '副词', zh: '确实地，肯定地，明确地', clue: '由形容词“확실하다（确实的）”派生的副词', detail: '如“확실히 알다（确切地知道）”。' },
+      { id: 61, batch: 'batch1', kr: '용돈', pos: '名词', zh: '零花钱，零用钱', clue: '由汉字“用（용）”＋ 固有词“돈（钱）”组合而成', detail: '如“용돈을 받다（拿零花钱）”。' },
+      { id: 62, batch: 'batch1', kr: '부럽다', pos: '形容词', zh: '羡慕的', clue: '含 ㅂ 不规则变化，口语敬语常变为“부러워요”', detail: '主语通常是令人羡慕的对象（-이/가 부럽다）。' },
+      { id: 63, batch: 'batch1', kr: '껍질', pos: '名词', zh: '皮，果皮，壳', clue: '指水果、蔬菜或蛋类等外部包裹的表皮或硬壳', detail: '如“사과 껍질（苹果皮）”、“달걀 껍질（鸡蛋壳）”。' },
+      { id: 64, batch: 'batch1', kr: '편리하다', pos: '形容词', zh: '方便的，便利的', clue: '对应汉字词“便利”＋ 하다，注意流音化读作 [펼리하다]', detail: '多指交通、设施或工具使用起来很方便。' },
+      { id: 65, batch: 'batch1', kr: '정말로', pos: '副词', zh: '真的，确实，实在', clue: '由“정말（真的）”加助词“-(으)로”强化语气而来', detail: '比“정말”语气略微加重。' },
+      { id: 66, batch: 'batch1', kr: '절반', pos: '名词', zh: '一半，半数', clue: '对应汉字词“折半”', detail: '如“절반 이상（一半以上）”。' },
+      { id: 67, batch: 'batch1', kr: '아니요', pos: '感叹词', zh: '不是，不', clue: '基础否定应答词', detail: '与“네/예（是的）”相对。' },
+      { id: 68, batch: 'batch1', kr: '적용하다', pos: '动词', zh: '适用，应用，采用', clue: '对应汉字词“适用”＋ 하다', detail: '如“규칙을 적용하다（适用规则）”。' },
+      { id: 69, batch: 'batch1', kr: '접근하다', pos: '动词', zh: '接近，靠近，接触', clue: '对应汉字词“接近”＋ 하다', detail: '既可指空间靠近，也可指探讨问题的方式。' },
+      { id: 70, batch: 'batch1', kr: '선택', pos: '名词', zh: '选择，挑选', clue: '对应汉字词“选择”', detail: '常用“선택하다（选择）”。' },
+      { id: 71, batch: 'batch1', kr: '대문', pos: '名词', zh: '大门', clue: '对应汉字词“大门”', detail: '指房屋或院子的正门。' },
+      { id: 72, batch: 'batch1', kr: '빨갛다', pos: '形容词', zh: '红的，鲜红的', clue: 'ㅎ 不规则颜色形容词，口语敬语变为“빨개요”', detail: '修饰名词变为“빨간”。' },
+      { id: 73, batch: 'batch1', kr: '뱃사람', pos: '名词', zh: '船夫，水手，船员', clue: '由 배（船）＋ 사람（人）中间加 사이시옷（ㅅ）构成', detail: '指在船上工作或以行船为生的人。' },
+      { id: 74, batch: 'batch1', kr: '백', pos: '数词/名词', zh: '百，一百', clue: '对应汉字词“百”', detail: '汉字词数字，如“백 원（一百韩元）”。' },
+      { id: 75, batch: 'batch1', kr: '마음속', pos: '名词', zh: '心里，内心深处', clue: '由 마음（心）＋ 속（里面）构成，前字有收音不加 ㅅ', detail: '对比“머릿속（脑海里）”。' },
+      { id: 76, batch: 'batch1', kr: '사흘', pos: '名词', zh: '三天，三日', clue: '固有词天数表达', detail: '接续在 하루（一天）、이틀（两天）之后。' },
+      { id: 77, batch: 'batch1', kr: '후자', pos: '名词', zh: '后者', clue: '对应汉字词“后者”', detail: '与“전자（前者）”相对。' },
+      { id: 78, batch: 'batch1', kr: '수강', pos: '名词', zh: '听课，选课', clue: '对应汉字词“受讲”', detail: '如“수강 신청（选课申请）”。' },
+      { id: 79, batch: 'batch1', kr: '확실하다', pos: '形容词', zh: '确实的，确定的，可靠的', clue: '对应汉字词“确实”＋ 하다', detail: '如“확실한 증거（确凿的证据）”。' },
+      { id: 80, batch: 'batch1', kr: '희극', pos: '名词', zh: '喜剧', clue: '对应汉字词“喜剧”', detail: '与“비극（悲剧）”相对。' },
+      { id: 81, batch: 'batch1', kr: '안전하다', pos: '形容词', zh: '安全的', clue: '对应汉字词“安全”＋ 하다', detail: '与“위험하다（危险的）”相对。' },
+      { id: 82, batch: 'batch1', kr: '파랗다', pos: '形容词', zh: '蓝的，青的', clue: 'ㅎ 不规则颜色形容词，敬语为“파래요”', detail: '修饰名词为“파란”，如“파란 하늘（蓝天）”。' },
+      { id: 83, batch: 'batch1', kr: '노랗다', pos: '形容词', zh: '黄的，金黄的', clue: 'ㅎ 不规则颜色形容词，敬语为“노래요”', detail: '修饰名词为“노란”。' },
+      { id: 84, batch: 'batch1', kr: '하루', pos: '名词', zh: '一天，一日', clue: '固有词天数表达', detail: '如“하루 종일（一整天）”。' },
+
+      // === 11월 27일 (42 词：85 - 126) ===
+      { id: 85, batch: 'batch2', kr: '청년', pos: '名词', zh: '青年，年轻人', clue: '对应汉字词“青年”', detail: '注意鼻音化读作 [청년]。' },
+      { id: 86, batch: 'batch2', kr: '짐', pos: '名词', zh: '行李；负担，包袱', clue: '固有词', detail: '常见搭配：짐을 싸다（收拾行李）。' },
+      { id: 87, batch: 'batch2', kr: '치마', pos: '名词', zh: '裙子', clue: '固有词', detail: '常见搭配：치마를 입다（穿裙子）。' },
+      { id: 88, batch: 'batch2', kr: '추다', pos: '动词', zh: '跳舞', clue: '固有词', detail: '常见搭配：춤을 추다（跳舞）。' },
+      { id: 89, batch: 'batch2', kr: '서클', pos: '名词', zh: '社团，俱乐部，圈子', clue: '外来词：英语 Circle', detail: '大学社团常与“동아리”通用。' },
+      { id: 90, batch: 'batch2', kr: '예컨대', pos: '副词', zh: '例如，比方说', clue: '汉字“例”＋ -컨대', detail: '书面语高频连接副词。' },
+      { id: 91, batch: 'batch2', kr: '절대로', pos: '副词', zh: '绝对（不），千万（别）', clue: '对应汉字词“绝对”＋ 로', detail: '常与否定词（안/못/-지 말다）连用。' },
+      { id: 92, batch: 'batch2', kr: '깎다', pos: '动词', zh: '削（皮），剪；打折，砍价', clue: '固有词', detail: '例句：사과를 깎다（削苹果）；값을 깎다（砍价）。' },
+      { id: 93, batch: 'batch2', kr: '경기', pos: '名词', zh: '比赛，竞技；景气，经济', clue: '对应汉字词“竞技 / 景气”', detail: '如“축구 경기（足球比赛）”。' },
+      { id: 94, batch: 'batch2', kr: '절', pos: '名词', zh: '寺庙；磕头，行礼', clue: '固有词', detail: '例句：절에 가다（去寺庙）；절을 하다（行大礼）。' },
+      { id: 95, batch: 'batch2', kr: '군인', pos: '名词', zh: '军人，士兵', clue: '对应汉字词“军人”', detail: '职业身份名词。' },
+      { id: 96, batch: 'batch2', kr: '그늘', pos: '名词', zh: '树荫，阴凉处；阴影', clue: '固有词', detail: '常见搭配：나무 그늘（树荫）。' },
+      { id: 97, batch: 'batch2', kr: '심정', pos: '名词', zh: '心情，心境', clue: '对应汉字词“心情”', detail: '比“기분”更偏内心深处的情感体验。' },
+      { id: 98, batch: 'batch2', kr: '운동장', pos: '名词', zh: '操场，运动场', clue: '对应汉字词“运动场”', detail: '校园常见场所名词。' },
+      { id: 99, batch: 'batch2', kr: '명예', pos: '名词', zh: '名誉，荣誉', clue: '对应汉字词“名誉”', detail: '如“명예를 지키다（维护名誉）”。' },
+      { id: 100, batch: 'batch2', kr: '친척', pos: '名词', zh: '亲戚', clue: '对应汉字词“亲戚”', detail: '指有血缘或婚姻关系的亲属。' },
+      { id: 101, batch: 'batch2', kr: '정리', pos: '名词', zh: '整理，收拾', clue: '对应汉字词“整理”', detail: '常用动词形式“정리하다（整理）”。' },
+      { id: 102, batch: 'batch2', kr: '완전하다', pos: '形容词', zh: '完全的，完美的', clue: '对应汉字词“完全”＋ 하다', detail: '副词形式为“완전히（完全地）”。' },
+      { id: 103, batch: 'batch2', kr: '숙이다', pos: '动词', zh: '低下（头），弯（腰）', clue: '固有词', detail: '常见搭配：고개를 숙이다（低头）。' },
+      { id: 104, batch: 'batch2', kr: '섞이다', pos: '动词', zh: '被混合，掺杂', clue: '固有词 섞다（混合）的被动词', detail: '如“물과 기름이 섞이다（水和油混在一起）”。' },
+      { id: 105, batch: 'batch2', kr: '특정하다', pos: '形容词/动词', zh: '特定的；指定', clue: '对应汉字词“特定”＋ 하다', detail: '如“특정한 날（特定的日子）”。' },
+      { id: 106, batch: 'batch2', kr: '시도하다', pos: '动词', zh: '尝试，试图', clue: '对应汉字词“试图”＋ 하다', detail: '如“새로운 방법을 시도하다（尝试新方法）”。' },
+      { id: 107, batch: 'batch2', kr: '신용', pos: '名词', zh: '信用，信赖', clue: '对应汉字词“信用”', detail: '常见搭配：신용 카드（信用卡）。' },
+      { id: 108, batch: 'batch2', kr: '보험', pos: '名词', zh: '保险', clue: '对应汉字词“保险”', detail: '常见搭配：건강 보험（健康保险）。' },
+      { id: 109, batch: 'batch2', kr: '명령', pos: '名词', zh: '命令', clue: '对应汉字词“命令”', detail: '注意流音化读作 [명녕]。' },
+      { id: 110, batch: 'batch2', kr: '마련되다', pos: '动词', zh: '被准备好，筹备妥当', clue: '固有词 마련하다（准备/筹措）的被动词', detail: '如“자리가 마련되다（座位/机会已准备好）”。' },
+      { id: 111, batch: 'batch2', kr: '심리', pos: '名词', zh: '心理', clue: '对应汉字词“心理”', detail: '注意鼻音化读作 [심니]。' },
+      { id: 112, batch: 'batch2', kr: '위주', pos: '名词', zh: '为主，中心', clue: '对应汉字词“为主”', detail: '常见搭配：채소 위주（以蔬菜为主）。' },
+      { id: 113, batch: 'batch2', kr: '대응하다', pos: '动词', zh: '应对，对应，反应', clue: '对应汉字词“对应”＋ 하다', detail: '如“위기에 대응하다（应对危机）”。' },
+      { id: 114, batch: 'batch2', kr: '마루', pos: '名词', zh: '木地板，客厅地面；山脊', clue: '固有词', detail: '常见搭配：나무 마루（木地板）。' },
+      { id: 115, batch: 'batch2', kr: '참가하다', pos: '动词', zh: '参加', clue: '对应汉字词“参加”＋ 하다', detail: '如“대회에 참가하다（参加比赛）”。' },
+      { id: 116, batch: 'batch2', kr: '호텔', pos: '名词', zh: '酒店，宾馆', clue: '外来词：英语 Hotel', detail: '住宿高频词汇。' },
+      { id: 117, batch: 'batch2', kr: '솔직히', pos: '副词', zh: '坦率地，说实话', clue: '对应汉字词“率直”＋ 히', detail: '注意流音化与送气化读作 [솔찌키]。' },
+      { id: 118, batch: 'batch2', kr: '지붕', pos: '名词', zh: '屋顶，房顶', clue: '固有词', detail: '常见搭配：집 지붕（房顶）。' },
+      { id: 119, batch: 'batch2', kr: '덮다', pos: '动词', zh: '盖，覆盖，合上', clue: '固有词', detail: '常见搭配：이불을 덮다（盖被子）、책을 덮다（合上书）。' },
+      { id: 120, batch: 'batch2', kr: '음료', pos: '名词', zh: '饮料', clue: '对应汉字词“饮料”', detail: '注意鼻音化读作 [음뇨]，口语常说“음료수”。' },
+      { id: 121, batch: 'batch2', kr: '줄기', pos: '名词', zh: '茎，树干；一道（光/水流）', clue: '固有词', detail: '例句：나무 줄기（树干）；빗줄기（雨柱）。' },
+      { id: 122, batch: 'batch2', kr: '극장', pos: '名词', zh: '剧场，电影院', clue: '对应汉字词“剧场”', detail: '如“영화 극장（电影院）”。' },
+      { id: 123, batch: 'batch2', kr: '매력', pos: '名词', zh: '魅力', clue: '对应汉字词“魅力”', detail: '常见搭配：매력적이다（有魅力的）。' },
+      { id: 124, batch: 'batch2', kr: '호흡', pos: '名词', zh: '呼吸', clue: '对应汉字词“呼吸”', detail: '常用动词形式“호흡하다（呼吸）”。' },
+      { id: 125, batch: 'batch2', kr: '장사', pos: '名词', zh: '生意，买卖', clue: '固有词', detail: '常见搭配：장사를 하다（做生意）。' },
+      { id: 126, batch: 'batch2', kr: '일부러', pos: '副词', zh: '故意地，特意地', clue: '固有词', detail: '例句：일부러 늦게 오다（故意晚来）。' },
+
+      // === 11월 28일 (84 词：127 - 210) ===
+      { id: 127, batch: 'batch3', kr: '흩어지다', pos: '动词', zh: '散开，分散，消散', clue: '固有词 흩다 + -어지다', detail: '例句：구름이 흩어지다（云彩散开）；사람들이 흩어지다（人群散去）。' },
+      { id: 128, batch: 'batch3', kr: '담당하다', pos: '动词', zh: '负责，担任，担当', clue: '对应汉字词“担当”＋ 하다', detail: '常见搭配“업무를 담당하다（负责业务）”。' },
+      { id: 129, batch: 'batch3', kr: '분포하다', pos: '动词', zh: '分布', clue: '对应汉字词“分布”＋ 하다', detail: '如“전국에 고르게 분포하다（均匀分布在全国各地）”。' },
+      { id: 130, batch: 'batch3', kr: '요청하다', pos: '动词', zh: '请求，要求', clue: '对应汉字词“要请”＋ 하다', detail: '如“도움을 요청하다（请求帮助）”。' },
+      { id: 131, batch: 'batch3', kr: '부대', pos: '名词', zh: '部队，军队；袋子/附带', clue: '对应汉字词“部队”', detail: '军事语境指“군부대（军队部队）”。' },
+      { id: 132, batch: 'batch3', kr: '연구자', pos: '名词', zh: '研究者，研究人员', clue: '对应汉字词“研究者”', detail: '指从事学术或科学研究的学者。' },
+      { id: 133, batch: 'batch3', kr: '개발되다', pos: '动词', zh: '被开发，得到开发', clue: '汉字词“开发”＋ 되다（被动）', detail: '如“신약이 개발되다（新药被研发出来）”。' },
+      { id: 134, batch: 'batch3', kr: '증가', pos: '名词', zh: '增加，增长', clue: '对应汉字词“增加”', detail: '常用“증가 추세（增长趋势）”，反义词为“감소（减少）”。' },
+      { id: 135, batch: 'batch3', kr: '조그맣다', pos: '形容词', zh: '小小的，小巧的', clue: 'ㅎ 不规则形容词，修饰名词变为“조그만”', detail: '比“작다（小）”更具小巧可爱的感情色彩。' },
+      { id: 136, batch: 'batch3', kr: '역사적', pos: '形容词/冠形词', zh: '历史的，有历史意义的', clue: '对应汉字词“历史的”', detail: '如“역사적 사건（历史事件）”。' },
+      { id: 137, batch: 'batch3', kr: '텍스트', pos: '名词', zh: '文本，原文，课文', clue: '外来词：text', detail: '阅读理解或语言学中常指文章文本。' },
+      { id: 138, batch: 'batch3', kr: '쓰러지다', pos: '动词', zh: '倒下，晕倒，倾倒', clue: '固有词动词', detail: '如“피곤해서 쓰러지다（累倒）”、“나무가 쓰러지다（树倒下）”。' },
+      { id: 139, batch: 'batch3', kr: '주머니', pos: '名词', zh: '口袋，荷包，小袋子', clue: '固有词', detail: '如“주머니에 손을 넣다（把手放进口袋）”。' },
+      { id: 140, batch: 'batch3', kr: '분노', pos: '名词', zh: '愤怒，愤慨', clue: '对应汉字词“愤怒”', detail: '常用“분노하다（愤怒）”。' },
+      { id: 141, batch: 'batch3', kr: '의사', pos: '名词', zh: '医生；意思，意愿', clue: '对应汉字词“医师 / 意思”', detail: '医疗语境指医生，日常表达中“의사소통（意思沟通）”指意愿。' },
+      { id: 142, batch: 'batch3', kr: '찾아내다', pos: '动词', zh: '找出，发现，查明', clue: '由 찾다（找）＋ -아 내다（完成）构成', detail: '强调经过努力终于找到答案或线索。' },
+      { id: 143, batch: 'batch3', kr: '연결하다', pos: '动词', zh: '连接，联系，接通', clue: '对应汉字词“连结”＋ 하다', detail: '如“인터넷을 연결하다（连接网络）”。' },
+      { id: 144, batch: 'batch3', kr: '기온', pos: '名词', zh: '气温', clue: '对应汉字词“气温”', detail: '如“기온이 떨어지다（气温下降）”。' },
+      { id: 145, batch: 'batch3', kr: '교류', pos: '名词', zh: '交流，交往', clue: '对应汉字词“交流”', detail: '如“문화 교류（文化交流）”。' },
+      { id: 146, batch: 'batch3', kr: '비판하다', pos: '动词', zh: '批评，批判', clue: '对应汉字词“批判”＋ 하다', detail: '如“사회 현상을 비판하다（批判社会现象）”。' },
+      { id: 147, batch: 'batch3', kr: '극', pos: '名词', zh: '极，极端；戏剧', clue: '对应汉字词“极 / 剧”', detail: '如“극과 극（两个极端）”。' },
+      { id: 148, batch: 'batch3', kr: '이룩하다', pos: '动词', zh: '成就，建立，实现', clue: '固有词动词（书面语色彩）', detail: '如“큰 발전을 이룩하다（实现巨大发展）”。' },
+      { id: 149, batch: 'batch3', kr: '깨다', pos: '动词', zh: '醒，醒酒；打破，敲碎', clue: '固有词多义动词', detail: '“잠에서 깨다（睡醒）”、“술이 깨다（醒酒）”、“유리를 깨다（打碎玻璃）”。' },
+      { id: 150, batch: 'batch3', kr: '이마', pos: '名词', zh: '额头，前额', clue: '固有词身体部位', detail: '如“이마에 땀이 나다（额头冒汗）”。' },
+      { id: 151, batch: 'batch3', kr: '계약', pos: '名词', zh: '合同，契约，合约', clue: '对应汉字词“契约”', detail: '如“계약을 맺다/체결하다（签订合同）”。' },
+      { id: 152, batch: 'batch3', kr: '시청자', pos: '名词', zh: '观众，电视观众', clue: '对应汉字词“视听者”', detail: '特指观看电视或网络视频节目的受众。' },
+      { id: 153, batch: 'batch3', kr: '이동', pos: '名词', zh: '移动，迁移，转移', clue: '对应汉字词“移动”', detail: '如“이동 통신（移动通信）”。' },
+      { id: 154, batch: 'batch3', kr: '구석', pos: '名词', zh: '角落，旮旯', clue: '固有词方位名词', detail: '如“방 구석（房间角落）”、“구석구석（各个角落）”。' },
+      { id: 155, batch: 'batch3', kr: '머물다', pos: '动词', zh: '停留，逗留，暂住', clue: 'ㄹ 不规则动词，敬语为“머물러요”', detail: '如“서울에 머물다（停留在首尔）”。' },
+      { id: 156, batch: 'batch3', kr: '아줌마', pos: '名词', zh: '大妈，大婶，阿姨', clue: '固有词称谓（아주머니 的口语缩略）', detail: '用于称呼中年女性。' },
+      { id: 157, batch: 'batch3', kr: '비중', pos: '名词', zh: '比重，重要性', clue: '对应汉字词“比重”', detail: '如“비중을 차지하다（占据比重）”。' },
+      { id: 158, batch: 'batch3', kr: '아가씨', pos: '名词', zh: '小姐，姑娘，年轻女性', clue: '固有词称谓', detail: '指未婚年轻女性，或对丈夫妹妹的称呼。' },
+      { id: 159, batch: 'batch3', kr: '생활하다', pos: '动词', zh: '生活，过日子', clue: '对应汉字词“生活”＋ 하다', detail: '如“한국에서 생활하다（在韩国生活）”。' },
+      { id: 160, batch: 'batch3', kr: '처녀', pos: '名词', zh: '姑娘，未婚女子，处女', clue: '对应汉字词“处女”', detail: '与“총각（未婚男子/小伙子）”相对。' },
+      { id: 161, batch: 'batch3', kr: '수입', pos: '名词', zh: '收入；进口', clue: '对应汉字词“收入 / 输入”', detail: '财务语境指收入，贸易语境指进口（反义词 수출 出口）。' },
+      { id: 162, batch: 'batch3', kr: '진짜', pos: '名词/副词', zh: '真的，真正的', clue: '固有词高频口语词', detail: '反义词为“가짜（假的）”。' },
+      { id: 163, batch: 'batch3', kr: '편안하다', pos: '形容词', zh: '舒适的，安逸的，放心的', clue: '对应汉字词“便安”＋ 하다', detail: '侧重身心舒适放松（对比 편리하다 侧重工具交通便利）。' },
+      { id: 164, batch: 'batch3', kr: '만지다', pos: '动词', zh: '摸，触摸，抚摸', clue: '固有词动作动词', detail: '如“손으로 만지다（用手摸）”。' },
+      { id: 165, batch: 'batch3', kr: '쏟다', pos: '动词', zh: '倒，洒，倾注', clue: '固有词动作动词', detail: '如“물을 쏟다（洒水）”、“노력을 쏟다（倾注努力）”。' },
+      { id: 166, batch: 'batch3', kr: '대전', pos: '名词', zh: '大田（韩国城市名）；大战', clue: '对应汉字词“大田 / 大战”', detail: '韩国中部重要科技交通枢纽城市“대전광역시（大田广域市）”。' },
+      { id: 167, batch: 'batch3', kr: '수상', pos: '名词', zh: '首相，总理；获奖；可疑', clue: '对应汉字词“首相 / 受赏 / 殊常”', detail: '政治中指“首相”，颁奖中指“获奖（수상하다）”。' },
+      { id: 168, batch: 'batch3', kr: '계곡', pos: '名词', zh: '溪谷，山谷', clue: '对应汉字词“溪谷”', detail: '如“여름에 계곡으로 놀러 가다（夏天去溪谷游玩）”。' },
+      { id: 169, batch: 'batch3', kr: '위치하다', pos: '动词', zh: '位于，坐落于', clue: '汉字词“位置”+하다', detail: '如“서울 중심에 위치하다（位于首尔市中心）”' },
+      { id: 170, batch: 'batch3', kr: '활발하다', pos: '形容词', zh: '活泼的，活跃的', clue: '汉字词“活泼”+하다', detail: '可形容性格开朗，也可指经济/活动活跃' },
+      { id: 171, batch: 'batch3', kr: '근본', pos: '名词', zh: '根本，根源，基础', clue: '对应汉字词“根本”', detail: '常用搭配“근본적（根本性的）”、“근본 원인”' },
+      { id: 172, batch: 'batch3', kr: '진지하다', pos: '形容词', zh: '认真的，严肃的', clue: '汉字词“真挚”+하다', detail: '形容态度认真、严肃，如“진지하게 이야기하다”' },
+      { id: 173, batch: 'batch3', kr: '버릇', pos: '名词', zh: '习惯，毛病', clue: '固有词', detail: '多指日常行为习惯或坏毛病（如 나쁜 버릇）' },
+      { id: 174, batch: 'batch3', kr: '도구', pos: '名词', zh: '工具，用具', clue: '对应汉字词“道具”', detail: '如“요리 도구（烹饪工具）”' },
+      { id: 175, batch: 'batch3', kr: '토요일', pos: '名词', zh: '星期六，周六', clue: '对应汉字词“土曜日”', detail: '星期系列：월화수목금토일' },
+      { id: 176, batch: 'batch3', kr: '한꺼번에', pos: '副词', zh: '一齐，同时，一下子', clue: '固有词副词', detail: '例句：일을 한꺼번에 처리하다（把事情一下子处理完）' },
+      { id: 177, batch: 'batch3', kr: '물기', pos: '名词', zh: '水分，潮气，湿气', clue: '固有词 물(水)+气', detail: '例句：수건으로 물기를 닦다（用毛巾擦干水分）' },
+      { id: 178, batch: 'batch3', kr: '표면', pos: '名词', zh: '表面，外表', clue: '对应汉字词“表面”', detail: '反义词为“내면（内心/内部）”' },
+      { id: 179, batch: 'batch3', kr: '흔들리다', pos: '动词', zh: '摇晃，动摇，摆动', clue: '固有词 흔들다 的被动', detail: '风吹树摇、或内心产生动摇（마음이 흔들리다）' },
+      { id: 180, batch: 'batch3', kr: '불빛', pos: '名词', zh: '灯光，火光', clue: '固有词 불(火/灯)+빛(光)', detail: '合成添加 ㅅ，读作 [불삗]' },
+      { id: 181, batch: 'batch3', kr: '달걀', pos: '名词', zh: '鸡蛋', clue: '固有词（同 계란）', detail: '例句：달걀 후라이（煎鸡蛋）' },
+      { id: 182, batch: 'batch3', kr: '목사', pos: '名词', zh: '牧师', clue: '对应汉字词“牧师”', detail: '基督教神职人员称谓，常称“목사님”' },
+      { id: 183, batch: 'batch3', kr: '출연', pos: '名词', zh: '出演，登场，亮相', clue: '对应汉字词“出演”', detail: '常见搭配“방송 출연（出演节目）”' },
+      { id: 184, batch: 'batch3', kr: '의존하다', pos: '动词', zh: '依赖，依靠，依存', clue: '汉字词“依存”+하다', detail: '如“스마트폰에 의존하다（依赖智能手机）”' },
+      { id: 185, batch: 'batch3', kr: '잠깐', pos: '副词/名词', zh: '一会儿，片刻，稍微', clue: '固有词', detail: '例句：잠깐만 기다려 주세요（请稍等一会儿）' },
+      { id: 186, batch: 'batch3', kr: '종업원', pos: '名词', zh: '员工，店员，服务员', clue: '对应汉字词“从业员”', detail: '餐厅、商店或公司的工作人员' },
+      { id: 187, batch: 'batch3', kr: '대중문화', pos: '名词', zh: '大众文化，流行文化', clue: '对应汉字词“大众文化”', detail: '如 K-POP、韩剧等流行文化' },
+      { id: 188, batch: 'batch3', kr: '많아지다', pos: '动词', zh: '变多，增多', clue: '固有词 많다 + -아지다', detail: '形容词变动词，表示数量逐渐增加' },
+      { id: 189, batch: 'batch3', kr: '무게', pos: '名词', zh: '重量，分量', clue: '固有词：무겁다 名词化', detail: '例句：무게를 재다（称重量）' },
+      { id: 190, batch: 'batch3', kr: '인터넷', pos: '名词', zh: '互联网，因特网', clue: '外来词：Internet', detail: '如“인터넷 검색（网络搜索）”' },
+      { id: 191, batch: 'batch3', kr: '전달하다', pos: '动词', zh: '传达，传递，转告', clue: '汉字词“传达”+하다', detail: '如“메시지를 전달하다（传达信息）”' },
+      { id: 192, batch: 'batch3', kr: '뻗다', pos: '动词', zh: '伸展，伸出，蔓延', clue: '固有词', detail: '例句：손을 뻗다（伸出手）；길이 뻗다（道路延伸）' },
+      { id: 193, batch: 'batch3', kr: '건축', pos: '名词', zh: '建筑', clue: '对应汉字词“建筑”', detail: '如“건축가（建筑师）”' },
+      { id: 194, batch: 'batch3', kr: '부처', pos: '名词', zh: '佛，佛陀；政府部门', clue: '固有词（佛）/ 汉字词（部处）', detail: '宗教语境指佛祖（부처님），行政语境指政府部门' },
+      { id: 195, batch: 'batch3', kr: '따라가다', pos: '动词', zh: '跟着去，追随，赶上', clue: '固有词 따르다 + 가다', detail: '例句：친구를 따라가다（跟着朋友去）' },
+      { id: 196, batch: 'batch3', kr: '온도', pos: '名词', zh: '温度', clue: '对应汉字词“温度”', detail: '如“온도가 높다（温度高）”' },
+      { id: 197, batch: 'batch3', kr: '희곡', pos: '名词', zh: '戏剧，剧本，话剧', clue: '对应汉字词“戏曲”', detail: '文学体裁中的戏剧剧本' },
+      { id: 198, batch: 'batch3', kr: '한동안', pos: '名词/副词', zh: '一段时间，好一阵子', clue: '固有词 한(一)+동안(期间)', detail: '例句：한동안 연락이 없었다（好一阵子没联系）' },
+      { id: 199, batch: 'batch3', kr: '침묵', pos: '名词', zh: '沉默', clue: '对应汉字词“沉默”', detail: '如“침묵을 지키다（保持沉默）”' },
+      { id: 200, batch: 'batch3', kr: '접촉', pos: '名词', zh: '接触', clue: '对应汉字词“接触”', detail: '如“사람들과 접촉하다（与人接触）”' },
+      { id: 201, batch: 'batch3', kr: '구름', pos: '名词', zh: '云，云彩', clue: '固有词', detail: '例句：하늘에 구름이 많다（天上云很多）' },
+      { id: 202, batch: 'batch3', kr: '겁', pos: '名词', zh: '胆怯，害怕，恐惧', clue: '对应汉字词“怯”', detail: '常用“겁이 나다（害怕）”、“겁이 많다（胆小）”' },
+      { id: 203, batch: 'batch3', kr: '도저히', pos: '副词', zh: '无论如何也（不），根本（不）', clue: '汉字词“到底”+히', detail: '必须与否定词连用（如 도저히 이해할 수 없다）' },
+      { id: 204, batch: 'batch3', kr: '긴장', pos: '名词', zh: '紧张', clue: '对应汉字词“紧张”', detail: '常用“긴장하다（紧张）”、“긴장을 풀다（放松紧张）”' },
+      { id: 205, batch: 'batch3', kr: '열차', pos: '名词', zh: '列车，火车', clue: '对应汉字词“列车”', detail: '如“KTX 고속 열차（KTX高速列车）”' },
+      { id: 206, batch: 'batch3', kr: '짙다', pos: '形容词', zh: '浓的，深的，稠密的', clue: '固有词', detail: '안개가 짙다（雾浓）；색깔이 짙다（颜色深）' },
+      { id: 207, batch: 'batch3', kr: '끄다', pos: '动词', zh: '关掉，熄灭', clue: '固有词（ㅡ 脱落）', detail: '불을 끄다（关灯/灭火），反义词 켜다（打开）' },
+      { id: 208, batch: 'batch3', kr: '걱정하다', pos: '动词', zh: '担心，担忧', clue: '固有词 걱정 + 하다', detail: '例句：너무 걱정하지 마세요（请别太担心）' },
+      { id: 209, batch: 'batch3', kr: '곳곳', pos: '名词', zh: '处处，到处，各个地方', clue: '固有词곳(地方)重叠', detail: '实际发音紧音化读作 [곧꼳]，如“전국 곳곳”' },
+      { id: 210, batch: 'batch3', kr: '비교', pos: '名词', zh: '比较，对比', clue: '对应汉字词“比较”', detail: '常用“비교하다（比较）”、“비교적（比较地）”' }
+    ];
+
+    // ==========================================
+    // 2. 精选语法与语境真题库（25 题：11월 26일 10题 + 11월 27일 5题 + 11월 28일 10题）
+    // ==========================================
+    const BASE_CONTEXT_QUESTIONS = [
+      {
+        batch: 'batch1',
+        wordId: 32,
+        tag: '语气副词辨析',
+        question: '“비가 이렇게 많이 오는데 (     ) 밖에 나갈 필요가 있을까요?”\n（下这么大的雨，何必硬要出去呢？）',
+        options: ['굳이', '마주', '마침', '약간'],
+        answer: 0,
+        explanation: '解析：“굳이”表示“硬要、何必”，常与否定或反问句（-을 필요가 있을까요）搭配。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 7,
+        tag: '사이시옷 构词规律',
+        question: '关于“머릿속（脑海里）”与“마음속（内心深处）”的构词规律，下列说法正确的是？',
+        options: ['前字无收音时添加 ㅅ 写作 머릿속', '两个词中间都必须加收音 ㅅ', '两个词都属于纯粹的汉字词', '머릿속 读音时完全不发生紧音化'],
+        answer: 0,
+        explanation: '解析：固有词合成时，前字“머리”无收音，故添加 사이시옷（ㅅ）写作“머릿속”；“마음”已有收音 ㅁ，直接写作“마음속”。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 23,
+        tag: 'ㄷ不规则变位',
+        question: '“시끄러워서 상대방의 말을 제대로 (     ) 못했다.”\n（太吵了，没能听清对方的话。）',
+        options: ['알아듣지', '알아들지', '알아들어지', '알아듣으지'],
+        answer: 0,
+        explanation: '解析：“알아듣다”接辅音词尾“-지 못하다”时词干保持原形“알아듣지”；接元音词尾（如 -었어요）才变为“알아들었어요”。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 15,
+        tag: 'ㅂ不规则变位',
+        question: '形容词“부끄럽다（害羞的）”转化为口语非格式体敬语（-아/어요）的正确形式是？',
+        options: ['부끄러워요', '부끄럽어요', '부끄러와요', '부끄러우요'],
+        answer: 0,
+        explanation: '解析：“부끄럽다”遵循 ㅂ 不规则变化，收音 ㅂ 变为 우，与 -어요 结合为“부끄러워요”。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 40,
+        tag: '固有词天数',
+        question: '“이번 여행은 (     ) 동안 다녀올 거예요.”\n（这趟旅行打算去两天就回来。）',
+        options: ['이틀', '하루', '사흘', '이일'],
+        answer: 0,
+        explanation: '解析：韩语固有词天数依次为 하루（1天）、이틀（2天）、사흘（3天）、나흘（4天）。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 44,
+        tag: '副词语气辨析',
+        question: '“오늘 날씨가 정말 춥지만 (     ) 바람이 안 불어서 다행이에요.”\n（今天天气真的很冷，但好歹没刮风，真是万幸。）',
+        options: ['그나마', '그야말로', '몰래', '굳이'],
+        answer: 0,
+        explanation: '解析：“그나마”表示“好歹、尚且”，用于在不太理想的状况中庆幸还有可取之处；“그야말로”意为“简直、名副其实”。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 72,
+        tag: 'ㅎ不规则颜色词',
+        question: '形容词“빨갛다（红的）”在口语敬语（-아/어요）与修饰名词时的正确变形分别是？',
+        options: ['빨개요 / 빨간', '빨갛어요 / 빨갛은', '빨가요 / 빨간', '빨개요 / 빨갛은'],
+        answer: 0,
+        explanation: '解析：ㅎ 不规则颜色形容词（빨갛다、파랗다、노랗다）接 -아요 时 ㅎ 脱落且元音合并为“빨개요”，接定语词尾 -(으)ㄴ 时变为“빨간”。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 64,
+        tag: '流音化发音规则',
+        question: '“지하철역이 집 바로 앞에 있어서 출퇴근하기가 정말 (     ).”\n（地铁站就在家门口，上下班真的很方便。）',
+        options: ['편리해요 [펼리해요]', '편리해요 [편니해요]', '편안해요 [편안해요]', '확실해요 [확실해요]'],
+        answer: 0,
+        explanation: '解析：“편리하다”的收音 ㄴ 遇到后面的 ㄹ 时发生流音化，实际发音为 [펼리해요]。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 77,
+        tag: '对比连接词',
+        question: '“A안보다 B안이 비용 면에서 유리하다. 즉, 전자보다 (     )가 더 낫다.”\n（比起A方案，B方案在费用上更有利。即比起前者，后者更好。）',
+        options: ['후자', '일행', '절반', '문자'],
+        answer: 0,
+        explanation: '解析：“전자（前者）”与“후자（后者）”成对出现，用于指代前文提到的先后两个对象。'
+      },
+      {
+        batch: 'batch1',
+        wordId: 51,
+        tag: 'ㄹ脱落合成词',
+        question: '“창문을 열어 놓았더니 책상 위의 종이가 바람에 (     ) 버렸다.”\n（开着窗户，桌上的纸被风吹飞了。）',
+        options: ['날아가', '날라가', '날으가', '날아가다'],
+        answer: 0,
+        explanation: '解析：“날다（飞）”直接接“-아 가다”构成合成动词“날아가다”，过去式为“날아가 버렸다”。'
+      },
+      {
+        batch: 'batch2',
+        wordId: 117,
+        tag: '标准发音规则',
+        question: '副词“솔직히（坦率地、说实话）”在韩语口语中的标准实际发音是？',
+        options: ['[솔찌키]', '[솔직히]', '[솔지키]', '[솔치키]'],
+        answer: 0,
+        explanation: '解析：“솔직히”的收音 ㄱ 遇 ㄹ 后发生紧音化读 [솔찍]，随后 ㄱ 与后面的 ㅎ 合并发生送气化，最终读作 [솔찌키]。'
+      },
+      {
+        batch: 'batch2',
+        wordId: 120,
+        tag: '鼻音化发音规则',
+        question: '名词“음료（饮料）”和“심리（心理）”的正确实际发音分别是？',
+        options: ['[음뇨] / [심니]', '[음료] / [심리]', '[음뇨] / [심리]', '[음료] / [심니]'],
+        answer: 0,
+        explanation: '解析：收音 ㅁ 遇到后面的 ㄹ 时，ㄹ 发生鼻音化变为 ㄴ，因此分别读作 [음뇨] 和 [심니]。'
+      },
+      {
+        batch: 'batch2',
+        wordId: 91,
+        tag: '否定呼应副词',
+        question: '“그 비밀은 다른 사람에게 (     ) 말하면 안 돼요.”\n（那个秘密绝对不能告诉别人。）',
+        options: ['절대로', '예컨대', '일부러', '솔직히'],
+        answer: 0,
+        explanation: '解析：“절대로”意为“绝对（不）、千万（别）”，常与否定表达式（안 되다、-지 말다、없다）呼应使用。'
+      },
+      {
+        batch: 'batch2',
+        wordId: 103,
+        tag: '高频动宾搭配',
+        question: '“선생님 말씀을 들으며 조용히 고개를 (     ).”\n（听着老师的话，静静地低下了头。）',
+        options: ['숙였다', '덮었다', '깎았다', '추었다'],
+        answer: 0,
+        explanation: '解析：“고개를 숙이다（低头）”与“이불을 덮다（盖被子）”、“사과를 깎다（削苹果）”均为韩语高频动宾搭配。'
+      },
+      {
+        batch: 'batch2',
+        wordId: 110,
+        tag: '被动动词辨析',
+        question: '“학생들이 편하게 공부할 수 있는 휴게 공간이 새롭게 (     ).”\n（供学生们舒适学习的休息空间全新筹备好了。）',
+        options: ['마련되었다', '섞였다', '시도했다', '대응했다'],
+        answer: 0,
+        explanation: '解析：“마련되다”是“마련하다（准备、筹措）”的被动形式，意为“被准备好、筹备妥当”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 163,
+        tag: '近义形容词辨析',
+        question: '“새로 산 침대가 아주 (     ) 요즘 매일 꿀잠을 자요.”\n（新买的床非常舒适，最近每天都睡得很香。）',
+        options: ['편안해서', '편리해서', '역사적이어서', '조그매서'],
+        answer: 0,
+        explanation: '解析：“편안하다”侧重身心、环境带来的“舒适、安逸”；“편리하다”侧重交通、设施使用起来“方便、便利”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 155,
+        tag: 'ㄹ不规则变位',
+        question: '动词“머물다（停留、逗留）”在口语非格式体敬语（-아/어요）中的正确形式是？',
+        options: ['머물러요', '머물어요', '머무어요', '머물나요'],
+        answer: 0,
+        explanation: '解析：“머물다”属于特殊的 ㄹ 变位动词（类似 흐르다 -> 흘러요），接 -어요 时变为“머물러요”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 151,
+        tag: '动宾惯用搭配',
+        question: '“집을 빌리기 전에 집주인과 꼼꼼하게 (     )을 맺어야 한다.”\n（租房之前，必须与房东仔细签订合同。）',
+        options: ['계약', '교류', '분노', '비중'],
+        answer: 0,
+        explanation: '解析：“계약을 맺다 / 체결하다”是“签订合同”的标准搭配。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 149,
+        tag: '多义动词应用',
+        question: '“어젯밤에 늦게 잤는데도 오늘 아침 6시에 저절로 눈이 (     ).”\n（昨晚睡得很晚，今天早上6点眼睛却自然睁开醒了。）',
+        options: ['깨어났다 / 깼다', '쏟아졌다', '쓰러졌다', '흩어졌다'],
+        answer: 0,
+        explanation: '解析：“잠에서 깨다 / 눈이 깨다”表示“睡醒、醒来”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 135,
+        tag: 'ㅎ不规则冠形词',
+        question: '“골목길 모퉁이에 (     ) 꽃집이 하나 생겼다.”\n（小巷拐角处新开了一家小小的花店。）',
+        options: ['조그만', '조그맣은', '조그말', '조그마한은'],
+        answer: 0,
+        explanation: '解析：“조그맣다”是 ㅎ 不规则形容词，修饰名词时收音 ㅎ 脱落，直接加 ㄴ 变为“조그만”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 176,
+        tag: '高频副词辨析',
+        question: '“밀린 집안일을 (     ) 처리하려고 하니까 너무 힘들다.”\n（想要把积压的家务一下子全处理完，实在太累了。）',
+        options: ['한꺼번에', '한동안', '잠깐', '도저히'],
+        answer: 0,
+        explanation: '解析：“한꺼번에”表示“一齐、同时、一下子”；“한동안”指“好一阵子”；“잠깐”指“一会儿”；“도저히”须与否定词连用。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 180,
+        tag: '사이시옷 紧音化发音',
+        question: '名词“불빛（灯光、火光）”由“불 + 빛”合成，其标准实际发音是？',
+        options: ['[불삗]', '[불빛]', '[불빝]', '[부삗]'],
+        answer: 0,
+        explanation: '解析：“불（火/灯）”与“빛（光）”合成时，后字首音 ㅂ 发生紧音化变为 ㅃ，收音 ㅊ 代表音为 ㄷ，故标准发音为 [불삗]。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 203,
+        tag: '否定呼应副词',
+        question: '“아무리 설명을 들어도 그 사람의 행동이 (     ) 이해가 안 된다.”\n（无论怎么听解释，也根本无法理解那个人的行为。）',
+        options: ['도저히', '활발히', '진지하게', '한꺼번에'],
+        answer: 0,
+        explanation: '解析：“도저히”意为“无论如何也（不）、根本（不）”，必须与否定表达式（이해가 안 된다 / -을 수 없다）搭配使用。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 207,
+        tag: 'ㅡ脱落不规则变位',
+        question: '动词“끄다（关掉、熄灭）”接过去式或口语非格式体敬语（-아/어요）的正确形式是？',
+        options: ['껐어요 / 꺼요', '끄었어요 / 끄어요', '꼈어요 / 껴요', '껐어요 / 끄어요'],
+        answer: 0,
+        explanation: '解析：“끄다”词干以元音 ㅡ 结尾，遇元音词尾 -어 时 ㅡ 脱落，与 -어 合并为“꺼요”，过去式为“껐어요”。'
+      },
+      {
+        batch: 'batch3',
+        wordId: 209,
+        tag: '重叠名词紧音化',
+        question: '“봄이 되니 공원 (     )에 예쁜 꽃이 활짝 피었어요.”\n（一到春天，公园处处都盛开着漂亮的花朵。）',
+        options: ['곳곳', '겉겉', '끝끝', '곁곁'],
+        answer: 0,
+        explanation: '解析：“곳곳”由“곳（地方）”重叠构成，意为“处处、到处、各个地方”，实际发音紧音化读作 [곧꼳]。'
+      }
+    ];
+
+    // ==========================================
+    // 3. 全局状态与本地存储
+    // ==========================================
+    const STORAGE_KEYS = {
+      CUSTOM_WORDS: 'hangulzone_custom_words_v2',
+      DELETED_BASE_IDS: 'hangulzone_deleted_base_ids_v2',
+      WRONG_IDS: 'hangulzone_wrong_ids_v2',
+      SPEECH_RATE: 'hangulzone_speech_rate_v2',
+      EBBINGHAUS: 'hangulzone_ebbinghaus_v2',
+      DAILY_PROGRESS: 'hangulzone_daily_progress_v1',
+      CUSTOM_ICON: 'hangulzone_custom_app_icon_v1',
+      AUTO_SPEAK_CARD: 'hangulzone_auto_speak_card_v1',
+      AUTO_NEXT_PRACTICE: 'hangulzone_auto_next_practice_v1',
+      DECK_POSITIONS: 'hangulzone_deck_positions_v1'
+    };
+
+    const EBBINGHAUS_STAGES = [1, 2, 4, 7, 15, 30];
+
+    let customWords = [];
+    let deletedBaseIds = new Set();
+    let wrongIds = new Set();
+    let ebbinghausRecords = {};
+    let dailyReviewedIds = new Set();
+    let VOCAB_DATA = [];
+    let defaultFlowerIconCache = '';
+
+    let currentTab = 'flashcard';
+    let currentFilter = 'all';
+    let currentSpeechRate = 0.85;
+    let autoSpeakCard = false;
+    let autoAdvancePractice = true;
+    let deckPositions = {};
+
+    let deckWords = [];
+    let deckIndex = 0;
+    let isFlipped = false;
+    let suppressNextCardTap = false;
+
+    let quizDirection = 'kr2zh';
+    let quizPool = [];
+    let currentQuizWord = null;
+    let quizScore = 0;
+    let quizTotal = 0;
+    let quizAnswered = false;
+    let quizAutoTimer = null;
+
+    let spellPool = [];
+    let currentSpellWord = null;
+    let spellScore = 0;
+    let spellTotal = 0;
+    let spellAnswered = false;
+
+    let filteredContextList = [];
+    let ctxIndex = 0;
+    let ctxAnswered = false;
+    let ctxAutoTimer = null;
+
+    let listMaskMode = 'none';
+    const initializedTabs = {
+      flashcard: false,
+      quiz: false,
+      spell: false,
+      context: false,
+      list: false
+    };
+
+    function getTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function diffDaysFromIso(isoStr) {
+      if (!isoStr) return 0;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const start = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.floor((today - start) / 86400000);
+    }
+
+    function getBatchLabel(batchKey) {
+      const m = String(batchKey || '').match(/^batch(\d+)$/);
+      const idx = m ? parseInt(m[1], 10) - 1 : 0;
+      const baseDate = new Date(2026, 10, 26); // 11월 26일
+      baseDate.setDate(baseDate.getDate() + idx);
+      return `${baseDate.getMonth() + 1}월 ${baseDate.getDate()}일`;
+    }
+
+    function getBatchStatusInfo(batchKey) {
+      const rec = ebbinghausRecords[batchKey];
+      if (!rec) {
+        return { status: 'unstarted', emoji: '⚪', text: '未打卡' };
+      }
+      if (rec.stageIndex >= EBBINGHAUS_STAGES.length) {
+        return { status: 'mastered', emoji: '📁', text: '已掌握' };
+      }
+      const targetDays = EBBINGHAUS_STAGES[rec.stageIndex];
+      const elapsed = diffDaysFromIso(rec.learnedDate);
+      const today = getTodayIso();
+      if (elapsed >= targetDays && rec.lastReviewedDate !== today) {
+        return { status: 'due', emoji: '🟠', text: `第${targetDays}天到期` };
+      }
+      return { status: 'active', emoji: '🟢', text: `第${rec.stageIndex + 1}轮巩固中` };
+    }
+
+    function loadLocalState() {
+      try {
+        const sc = localStorage.getItem(STORAGE_KEYS.CUSTOM_WORDS);
+        if (sc) customWords = JSON.parse(sc) || [];
+        const sd = localStorage.getItem(STORAGE_KEYS.DELETED_BASE_IDS);
+        if (sd) deletedBaseIds = new Set(JSON.parse(sd) || []);
+        const sw = localStorage.getItem(STORAGE_KEYS.WRONG_IDS);
+        if (sw) wrongIds = new Set(JSON.parse(sw) || []);
+        const sr = localStorage.getItem(STORAGE_KEYS.SPEECH_RATE);
+        if (sr && !isNaN(parseFloat(sr))) currentSpeechRate = parseFloat(sr);
+        const seb = localStorage.getItem(STORAGE_KEYS.EBBINGHAUS);
+        if (seb) ebbinghausRecords = JSON.parse(seb) || {};
+        const sdp = localStorage.getItem(STORAGE_KEYS.DAILY_PROGRESS);
+        if (sdp) {
+          const parsedDp = JSON.parse(sdp);
+          if (parsedDp && parsedDp.date === getTodayIso() && Array.isArray(parsedDp.ids)) {
+            dailyReviewedIds = new Set(parsedDp.ids);
+          }
+        }
+        const sAutoSpeak = localStorage.getItem(STORAGE_KEYS.AUTO_SPEAK_CARD);
+        if (sAutoSpeak !== null) autoSpeakCard = sAutoSpeak === 'true';
+        const sAutoNext = localStorage.getItem(STORAGE_KEYS.AUTO_NEXT_PRACTICE);
+        if (sAutoNext !== null) autoAdvancePractice = sAutoNext === 'true';
+        const sPos = localStorage.getItem(STORAGE_KEYS.DECK_POSITIONS);
+        if (sPos) deckPositions = JSON.parse(sPos) || {};
+      } catch (e) {}
+      rebuildVocabData();
+    }
+
+    function saveDeckPositions() {
+      try { localStorage.setItem(STORAGE_KEYS.DECK_POSITIONS, JSON.stringify(deckPositions)); } catch (e) {}
+    }
+
+    function saveCustomWords() {
+      try { localStorage.setItem(STORAGE_KEYS.CUSTOM_WORDS, JSON.stringify(customWords)); } catch (e) {}
+    }
+    function saveDeletedBaseIds() {
+      try { localStorage.setItem(STORAGE_KEYS.DELETED_BASE_IDS, JSON.stringify(Array.from(deletedBaseIds))); } catch (e) {}
+    }
+    function saveWrongIds() {
+      try { localStorage.setItem(STORAGE_KEYS.WRONG_IDS, JSON.stringify(Array.from(wrongIds))); } catch (e) {}
+    }
+    function saveEbbinghaus() {
+      try { localStorage.setItem(STORAGE_KEYS.EBBINGHAUS, JSON.stringify(ebbinghausRecords)); } catch (e) {}
+    }
+    function recordWordStudied(wordId) {
+      if (!wordId) return;
+      dailyReviewedIds.add(wordId);
+      try {
+        localStorage.setItem(STORAGE_KEYS.DAILY_PROGRESS, JSON.stringify({
+          date: getTodayIso(),
+          ids: Array.from(dailyReviewedIds)
+        }));
+      } catch (e) {}
+      updateSidebarStats();
+    }
+
+    function updateSidebarStats() {
+      const el = document.getElementById('desk-today-stats');
+      if (!el) return;
+      const masteredCount = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'mastered').length;
+      el.textContent = `🔥 今日已刷 ${dailyReviewedIds.size} 词 · 📁 ${masteredCount} 组`;
+    }
+
+    function rebuildVocabData() {
+      const activeBase = BASE_VOCAB_DATA.filter(w => !deletedBaseIds.has(w.id));
+      const baseMaxBatch = 3;
+
+      let autoCounter = 0;
+      const formattedCustom = customWords.map((cw, idx) => {
+        let assignedBatch = cw.batch;
+        if (!assignedBatch || !/^batch\d+$/.test(assignedBatch)) {
+          const batchNum = baseMaxBatch + 1 + Math.floor(autoCounter / 42);
+          assignedBatch = `batch${batchNum}`;
+          autoCounter++;
+        }
+        return {
+          id: 10000 + idx + 1,
+          customIdx: idx,
+          isCustom: true,
+          batch: assignedBatch,
+          kr: cw.kr,
+          pos: cw.pos || '词汇',
+          zh: cw.zh,
+          clue: cw.clue || '',
+          detail: cw.detail || ''
+        };
+      });
+
+      const merged = [...activeBase, ...formattedCustom];
+      merged.sort((a, b) => {
+        const na = parseInt(String(a.batch).replace('batch', ''), 10) || 0;
+        const nb = parseInt(String(b.batch).replace('batch', ''), 10) || 0;
+        if (na !== nb) return na - nb;
+        return a.id - b.id;
+      });
+
+      merged.forEach((item, index) => {
+        item.displayNo = index + 1;
+      });
+
+      VOCAB_DATA = merged;
+      const total = VOCAB_DATA.length;
+      const dLabel = document.getElementById('desk-list-tab-label');
+      const mLabel = document.getElementById('mob-list-tab-label');
+      if (dLabel) dLabel.textContent = `${total}词总表`;
+      if (mLabel) mLabel.textContent = `${total}词总表`;
+    }
+
+    function getAllBatchKeys() {
+      const set = new Set();
+      VOCAB_DATA.forEach(w => set.add(w.batch));
+      return Array.from(set).sort((a, b) => {
+        const na = parseInt(String(a).replace('batch', ''), 10) || 0;
+        const nb = parseInt(String(b).replace('batch', ''), 10) || 0;
+        return na - nb;
+      });
+    }
+
+    // ==========================================
+    // 4. 提示、语音与自动模式开关
+    // ==========================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2500);
+    }
+
+    function setSpeechRate(rate) {
+      currentSpeechRate = rate;
+      try { localStorage.setItem(STORAGE_KEYS.SPEECH_RATE, String(rate)); } catch (e) {}
+      const nBtn = document.getElementById('rate-normal-btn');
+      const sBtn = document.getElementById('rate-slow-btn');
+      const mBtn = document.getElementById('mob-rate-btn');
+      if (nBtn && sBtn) {
+        nBtn.style.background = rate >= 0.8 ? '#FAF9F6' : 'transparent';
+        nBtn.style.color = rate >= 0.8 ? '#3A3D3B' : '#7A7D77';
+        sBtn.style.background = rate < 0.8 ? '#FAF9F6' : 'transparent';
+        sBtn.style.color = rate < 0.8 ? '#3A3D3B' : '#7A7D77';
+      }
+      if (mBtn) mBtn.textContent = rate >= 0.8 ? '🔊 常速' : '🐢 慢速';
+    }
+
+    function updateAutoToggleButtons() {
+      const speakBtn = document.getElementById('auto-speak-btn');
+      if (speakBtn) {
+        speakBtn.classList.toggle('active', autoSpeakCard);
+        speakBtn.textContent = autoSpeakCard ? '🎧 自动发音' : '🔇 自动发音';
+      }
+      const qBtn = document.getElementById('quiz-auto-next-btn');
+      const cBtn = document.getElementById('ctx-auto-next-btn');
+      [qBtn, cBtn].forEach(b => {
+        if (!b) return;
+        b.classList.toggle('active', autoAdvancePractice);
+        b.textContent = autoAdvancePractice ? '⚡ 答对自动下一题' : '⏸️ 手动切下一题';
+      });
+    }
+
+    function toggleAutoSpeakCard() {
+      autoSpeakCard = !autoSpeakCard;
+      try { localStorage.setItem(STORAGE_KEYS.AUTO_SPEAK_CARD, String(autoSpeakCard)); } catch (e) {}
+      updateAutoToggleButtons();
+      if (autoSpeakCard && deckWords[deckIndex]) {
+        speakKorean(deckWords[deckIndex].kr);
+        showToast('🎧 已开启切卡自动发音');
+      } else {
+        showToast('🔇 已关闭切卡自动发音');
+      }
+    }
+
+    function toggleAutoAdvancePractice() {
+      autoAdvancePractice = !autoAdvancePractice;
+      try { localStorage.setItem(STORAGE_KEYS.AUTO_NEXT_PRACTICE, String(autoAdvancePractice)); } catch (e) {}
+      updateAutoToggleButtons();
+      showToast(autoAdvancePractice ? '⚡ 答对听完发音后将自动下一题' : '⏸️ 已切换为手动点下一题');
+    }
+
+    function speakKorean(text, onFinished = null) {
+      if (!text || !('speechSynthesis' in window)) {
+        if (typeof onFinished === 'function') setTimeout(onFinished, 850);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        u.rate = currentSpeechRate;
+        const koVoice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().includes('ko'));
+        if (koVoice) u.voice = koVoice;
+
+        let called = false;
+        const finishOnce = () => {
+          if (called) return;
+          called = true;
+          if (typeof onFinished === 'function') onFinished();
+        };
+
+        if (typeof onFinished === 'function') {
+          u.onend = () => setTimeout(finishOnce, 220);
+          u.onerror = () => setTimeout(finishOnce, 450);
+          setTimeout(finishOnce, 2400);
+        }
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (typeof onFinished === 'function') setTimeout(onFinished, 850);
+      }
+    }
+
+    // ==========================================
+    // 5. 导航与筛选栏渲染
+    // ==========================================
+    function switchTab(tabName) {
+      clearTimeout(quizAutoTimer);
+      clearTimeout(ctxAutoTimer);
+      currentTab = tabName;
+      ['flashcard', 'quiz', 'spell', 'context', 'list'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+        const dBtn = document.getElementById(`desk-tab-${v}`);
+        if (dBtn) dBtn.classList.toggle('active', v === tabName);
+        const mBtn = document.getElementById(`tab-${v}`);
+        if (mBtn) mBtn.classList.toggle('active', v === tabName);
+      });
+
+      if (tabName === 'quiz') {
+        if (!initializedTabs.quiz) {
+          initializedTabs.quiz = true;
+          resetCurrentQuizRound(true);
+        }
+      } else if (tabName === 'spell') {
+        if (!initializedTabs.spell) {
+          initializedTabs.spell = true;
+          resetCurrentSpellRound(true);
+        }
+        setTimeout(() => document.getElementById('spell-input')?.focus(), 60);
+      } else if (tabName === 'context') {
+        if (!initializedTabs.context) {
+          initializedTabs.context = true;
+          applyFilterToContext(false);
+        }
+        renderContextQuestion();
+      } else if (tabName === 'list') {
+        initializedTabs.list = true;
+        renderWordList();
+      }
+    }
+
+    function getFilteredWords() {
+      if (currentFilter === 'all') return VOCAB_DATA;
+      if (currentFilter === 'wrong') {
+        const starred = VOCAB_DATA.filter(w => wrongIds.has(w.id));
+        return starred.length > 0 ? starred : VOCAB_DATA;
+      }
+      return VOCAB_DATA.filter(w => w.batch === currentFilter);
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filter-bar');
+      if (!bar) return;
+
+      const batchMap = new Map();
+      VOCAB_DATA.forEach(w => batchMap.set(w.batch, (batchMap.get(w.batch) || 0) + 1));
+      const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
+
+      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})` }];
+      Array.from(batchMap.keys()).forEach(bKey => {
+        const st = getBatchStatusInfo(bKey);
+        const prefix = st.status === 'due' ? '🟠 ' : (st.status === 'mastered' ? '📁 ' : '');
+        items.push({ key: bKey, label: `${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})` });
+      });
+      items.push({ key: 'wrong', label: `⭐ 错题 (${validWrongCount})` });
+
+      bar.innerHTML = items.map(it => `
+        <button onclick="setFilter('${it.key}')" class="pill-btn ${currentFilter === it.key ? 'active' : ''}">${it.label}</button>
+      `).join('');
+
+      updateTopReviewButton();
+      updateSidebarStats();
+    }
+
+    function updateTopReviewButton() {
+      const btn = document.getElementById('top-review-btn');
+      if (!btn) return;
+      const dueKeys = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'due');
+      if (dueKeys.length > 0) {
+        btn.className = 'review-pill-btn';
+        btn.textContent = `🧠 今日复习 (${dueKeys.length})`;
+      } else {
+        btn.className = 'review-pill-btn clear';
+        btn.textContent = '🧠 复习计划';
+      }
+    }
+
+    function setFilter(filterKey, targetWordId = null) {
+      if (filterKey === 'wrong') {
+        const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
+        if (validWrongCount === 0) {
+          showToast('当前还没有收藏或错题');
+          return;
+        }
+      }
+      clearTimeout(quizAutoTimer);
+      clearTimeout(ctxAutoTimer);
+      currentFilter = filterKey;
+      closeDateDropdown();
+      renderFilterBar();
+      applyFilterToDeck(false, targetWordId);
+      renderCard(false);
+
+      if (currentTab === 'quiz') {
+        resetCurrentQuizRound(true);
+      } else {
+        initializedTabs.quiz = false;
+      }
+
+      if (currentTab === 'spell') {
+        resetCurrentSpellRound(true);
+      } else {
+        initializedTabs.spell = false;
+      }
+
+      if (currentTab === 'context') {
+        applyFilterToContext(false);
+        renderContextQuestion();
+      } else {
+        initializedTabs.context = false;
+      }
+
+      if (currentTab === 'list') {
+        renderWordList();
+      } else {
+        initializedTabs.list = false;
+      }
+    }
+
+    // ==========================================
+    // 6. 卡片右上角日期下拉、艾宾浩斯打卡与全局搜索
+    // ==========================================
+    function toggleDateDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('date-dropdown-menu');
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        renderDateDropdownMenu();
+        menu.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+      }
+    }
+
+    function closeDateDropdown() {
+      const menu = document.getElementById('date-dropdown-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('date-dropdown-menu');
+      const btn = document.getElementById('card-batch-tag');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        closeDateDropdown();
+      }
+    });
+
+    function renderDateDropdownMenu() {
+      const menu = document.getElementById('date-dropdown-menu');
+      if (!menu) return;
+      const currentBatch = deckWords[deckIndex]?.batch || 'batch1';
+      const batchKeys = getAllBatchKeys();
+      menu.innerHTML = batchKeys.map(bKey => {
+        const st = getBatchStatusInfo(bKey);
+        const active = currentFilter === bKey || (currentFilter === 'all' && currentBatch === bKey);
+        return `
+          <button onclick="setFilter('${bKey}')" class="date-dropdown-item ${active ? 'active' : ''}">
+            <span>${st.emoji}</span>
+            <span>${getBatchLabel(bKey)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function markCurrentBatchLearnedToday() {
+      const w = deckWords[deckIndex];
+      if (!w) return;
+      const bKey = w.batch;
+      const st = getBatchStatusInfo(bKey);
+      const today = getTodayIso();
+
+      if (st.status === 'due') {
+        const rec = ebbinghausRecords[bKey];
+        rec.stageIndex += 1;
+        rec.lastReviewedDate = today;
+        saveEbbinghaus();
+        renderFilterBar();
+        renderCard(false);
+        showToast(rec.stageIndex >= EBBINGHAUS_STAGES.length
+          ? `📁 ${getBatchLabel(bKey)} 已完成全部周期，归档为已掌握！`
+          : `✅ 已完成 ${getBatchLabel(bKey)} 今日复习！`);
+        return;
+      }
+
+      ebbinghausRecords[bKey] = {
+        learnedDate: today,
+        stageIndex: 0,
+        lastReviewedDate: today
+      };
+      saveEbbinghaus();
+      renderFilterBar();
+      renderCard(false);
+      showToast(`📅 已打卡 ${getBatchLabel(bKey)}，明天起按艾宾浩斯曲线推送复习`);
+    }
+
+    function openReviewModal() {
+      renderReviewModalBody();
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.add('hidden');
+    }
+
+    function setBatchRetroDays(bKey, daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      let stageIdx = 0;
+      for (let i = 0; i < EBBINGHAUS_STAGES.length; i++) {
+        if (daysAgo >= EBBINGHAUS_STAGES[i]) stageIdx = i;
+      }
+      ebbinghausRecords[bKey] = {
+        learnedDate: iso,
+        stageIndex: stageIdx,
+        lastReviewedDate: null
+      };
+      saveEbbinghaus();
+      renderFilterBar();
+      renderCard(false);
+      renderReviewModalBody();
+      showToast(`已将 ${getBatchLabel(bKey)} 设为 ${daysAgo} 天前学完`);
+    }
+
+    function completeBatchReview(bKey) {
+      const rec = ebbinghausRecords[bKey];
+      if (!rec) return;
+      rec.stageIndex += 1;
+      rec.lastReviewedDate = getTodayIso();
+      saveEbbinghaus();
+      renderFilterBar();
+      renderCard(false);
+      renderReviewModalBody();
+      showToast(rec.stageIndex >= EBBINGHAUS_STAGES.length
+        ? `📁 ${getBatchLabel(bKey)} 已归档为已掌握！`
+        : `✅ 已完成 ${getBatchLabel(bKey)} 本轮复习！`);
+    }
+
+    function renderReviewModalBody() {
+      const body = document.getElementById('review-modal-body');
+      if (!body) return;
+      const keys = getAllBatchKeys();
+      body.innerHTML = keys.map(bKey => {
+        const st = getBatchStatusInfo(bKey);
+        const rec = ebbinghausRecords[bKey];
+        const nextStageDay = rec && rec.stageIndex < EBBINGHAUS_STAGES.length
+          ? `第 ${EBBINGHAUS_STAGES[rec.stageIndex]} 天节点`
+          : (st.status === 'mastered' ? '已完成 30 天记忆曲线' : '尚未开始打卡');
+
+        return `
+          <div style="background:#F2F0EB; border-radius:18px; padding:14px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--border-soft);">
+            <div>
+              <div style="font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                <span>${st.emoji}</span>
+                <span>${getBatchLabel(bKey)}</span>
+                <span style="font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:rgba(107,130,120,0.14); color:var(--accent-dark);">${st.text}</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">当前阶段：${nextStageDay}</div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button onclick="setFilter('${bKey}'); closeReviewModal();" style="border:none; padding:6px 12px; border-radius:999px; background:#fff; color:var(--text-main); font-size:12px; font-weight:600; cursor:pointer;">去刷词</button>
+              ${st.status === 'due' ? `<button onclick="completeBatchReview('${bKey}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">✓ 完成今日复习</button>` : ''}
+              <select onchange="if(this.value!==''){setBatchRetroDays('${bKey}', Number(this.value)); this.value='';}" style="border:1px solid var(--border-soft); background:#fff; border-radius:999px; padding:5px 10px; font-size:12px; color:var(--text-sub); cursor:pointer;">
+                <option value="">打卡 / 补录...</option>
+                <option value="0">今天刚学完</option>
+                <option value="1">1天前学完</option>
+                <option value="2">2天前学完</option>
+                <option value="4">4天前学完</option>
+                <option value="7">7天前学完</option>
+                <option value="15">15天前学完</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 全局快速查词弹窗
+    function openGlobalSearchModal() {
+      const modal = document.getElementById('global-search-modal');
+      const inp = document.getElementById('global-search-input');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderGlobalSearchResults();
+      setTimeout(() => inp?.focus(), 60);
+    }
+
+    function closeGlobalSearchModal() {
+      document.getElementById('global-search-modal')?.classList.add('hidden');
+    }
+
+    function clearGlobalSearchInput() {
+      const inp = document.getElementById('global-search-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      renderGlobalSearchResults();
+    }
+
+    function jumpToWordCard(wordId, batchKey) {
+      closeGlobalSearchModal();
+      switchTab('flashcard');
+      setFilter(batchKey, wordId);
+      const target = VOCAB_DATA.find(w => w.id === wordId);
+      if (target) {
+        showToast(`已定位到 ${getBatchLabel(batchKey)}「${target.kr}」`);
+      }
+    }
+
+    function renderGlobalSearchResults() {
+      const inp = document.getElementById('global-search-input');
+      const clearBtn = document.getElementById('global-search-clear');
+      const countEl = document.getElementById('global-search-count');
+      const box = document.getElementById('global-search-results');
+      if (!box) return;
+
+      const rawKw = (inp?.value || '').trim();
+      const kw = rawKw.toLowerCase().replace(/^#/, '');
+      if (clearBtn) clearBtn.classList.toggle('hidden', rawKw.length === 0);
+
+      let matched = VOCAB_DATA;
+      if (kw) {
+        matched = VOCAB_DATA.filter(w =>
+          w.kr.toLowerCase().includes(kw) ||
+          w.zh.toLowerCase().includes(kw) ||
+          (w.clue && w.clue.toLowerCase().includes(kw)) ||
+          (w.detail && w.detail.toLowerCase().includes(kw)) ||
+          String(w.displayNo) === kw ||
+          getBatchLabel(w.batch).toLowerCase().includes(kw)
+        );
+      }
+
+      const displayList = matched.slice(0, 60);
+      if (countEl) {
+        countEl.textContent = kw
+          ? `共找到 ${matched.length} 个词${matched.length > 60 ? '（展示前60条）' : ''}`
+          : `全库共 ${VOCAB_DATA.length} 词（展示前60条）`;
+      }
+
+      if (displayList.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:32px 12px; color:#8C8F89; font-size:14px;">未在全库中找到与「${rawKw}」匹配的单词</div>`;
+        return;
+      }
+
+      box.innerHTML = displayList.map(w => `
+        <div class="global-search-item">
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:11px; color:#8C8F89; font-weight:600;">#${w.displayNo}</span>
+              <span style="font-size:17px; font-weight:700; color:#3A3D3B;">${w.kr}</span>
+              <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 8px; border-radius:999px;">${w.pos}</span>
+              <span style="font-size:11px; color:#7A7D77;">${getBatchLabel(w.batch)}</span>
+            </div>
+            <div style="font-size:14px; font-weight:600; color:#4A4D4A; margin-top:4px;">${w.zh}</div>
+            ${w.clue ? `<div style="font-size:11px; color:#8C8F89; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">💡 ${w.clue}</div>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="speakKorean('${w.kr}')" style="border:none; width:32px; height:32px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:14px; cursor:pointer;" title="朗读发音">🔊</button>
+            <button type="button" onclick="jumpToWordCard(${w.id}, '${w.batch}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">去卡片 →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 7. 刷词卡片逻辑（含断点续刷 + 移动端左右滑动切卡）
+    // ==========================================
+    function applyFilterToDeck(shuffle = false, targetWordId = null) {
+      let list = [...getFilteredWords()];
+      if (shuffle) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        deckWords = list;
+        deckIndex = 0;
+        deckPositions[currentFilter] = 0;
+        saveDeckPositions();
+      } else {
+        deckWords = list;
+        if (targetWordId !== null) {
+          const foundIdx = deckWords.findIndex(w => w.id === targetWordId);
+          deckIndex = foundIdx >= 0 ? foundIdx : 0;
+          deckPositions[currentFilter] = deckIndex;
+          saveDeckPositions();
+        } else {
+          const savedIdx = Number(deckPositions[currentFilter]) || 0;
+          deckIndex = savedIdx >= 0 && savedIdx < deckWords.length ? savedIdx : 0;
+        }
+      }
+      isFlipped = false;
+    }
+
+    function renderCard(triggerAutoSpeak = false) {
+      if (!deckWords || deckWords.length === 0) applyFilterToDeck(false);
+      const w = deckWords[deckIndex];
+      if (!w) return;
+
+      deckPositions[currentFilter] = deckIndex;
+      saveDeckPositions();
+      recordWordStudied(w.id);
+
+      const inner = document.getElementById('flashcard-inner');
+      if (inner) {
+        inner.style.transform = isFlipped ? 'rotateY(180deg)' : '';
+        inner.classList.toggle('flipped', isFlipped);
+      }
+
+      document.getElementById('card-counter').textContent = `第 ${deckIndex + 1} / ${deckWords.length} 词 (#${w.displayNo})`;
+      const st = getBatchStatusInfo(w.batch);
+      const tagBtn = document.getElementById('card-batch-tag');
+      if (tagBtn) {
+        tagBtn.innerHTML = `<span>${st.emoji} ${getBatchLabel(w.batch)}</span><span style="font-size:10px;">▾</span>`;
+      }
+
+      const checkinBtn = document.getElementById('card-checkin-btn');
+      if (checkinBtn) {
+        if (st.status === 'due') {
+          checkinBtn.textContent = '🟠 完成今日复习';
+          checkinBtn.style.background = 'rgba(212,163,89,0.22)';
+          checkinBtn.style.color = '#8A6526';
+        } else if (st.status === 'mastered') {
+          checkinBtn.textContent = '📁 已掌握';
+          checkinBtn.style.background = 'rgba(107,130,120,0.16)';
+          checkinBtn.style.color = 'var(--accent-dark)';
+        } else if (st.status === 'active') {
+          checkinBtn.textContent = '🟢 巩固中';
+          checkinBtn.style.background = 'rgba(255,255,255,0.75)';
+          checkinBtn.style.color = 'var(--accent-dark)';
+        } else {
+          checkinBtn.textContent = '📅 打卡今日已学';
+          checkinBtn.style.background = 'rgba(255,255,255,0.75)';
+          checkinBtn.style.color = 'var(--accent-dark)';
+        }
+      }
+
+      const pct = Math.max(2, Math.round(((deckIndex + 1) / deckWords.length) * 100));
+      document.getElementById('card-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('card-pos').textContent = w.pos;
+      document.getElementById('card-kr').textContent = w.kr;
+      document.getElementById('card-kr-back').textContent = w.kr;
+      document.getElementById('card-zh').textContent = w.zh;
+      document.getElementById('card-clue').textContent = w.clue || '结合日常语境与发音记忆';
+      document.getElementById('card-detail').textContent = w.detail || '';
+
+      const starBtn = document.getElementById('card-star-btn');
+      if (starBtn) {
+        const starred = wrongIds.has(w.id);
+        starBtn.textContent = starred ? '★' : '☆';
+        starBtn.style.color = starred ? '#D4A359' : '#C7C3BA';
+      }
+
+      if (triggerAutoSpeak && autoSpeakCard) {
+        speakKorean(w.kr);
+      }
+    }
+
+    function handleCardTap() {
+      if (suppressNextCardTap) {
+        suppressNextCardTap = false;
+        return;
+      }
+      flipCard();
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (inner) {
+        inner.style.transform = isFlipped ? 'rotateY(180deg)' : '';
+        inner.classList.toggle('flipped', isFlipped);
+      }
+    }
+
+    function nextCard() {
+      if (deckWords.length === 0) return;
+      isFlipped = false;
+      deckIndex = (deckIndex + 1) % deckWords.length;
+      renderCard(true);
+    }
+
+    function prevCard() {
+      if (deckWords.length === 0) return;
+      isFlipped = false;
+      deckIndex = (deckIndex - 1 + deckWords.length) % deckWords.length;
+      renderCard(true);
+    }
+
+    function shuffleCards() {
+      applyFilterToDeck(true);
+      renderCard(true);
+      showToast('已随机洗牌当前词组');
+    }
+
+    function speakCurrentCard(e) {
+      if (e) e.stopPropagation();
+      const w = deckWords[deckIndex];
+      if (w) speakKorean(w.kr);
+    }
+
+    function toggleStar(e) {
+      if (e) e.stopPropagation();
+      const w = deckWords[deckIndex];
+      if (!w) return;
+      if (wrongIds.has(w.id)) {
+        wrongIds.delete(w.id);
+        showToast(`已移除收藏「${w.kr}」`);
+      } else {
+        wrongIds.add(w.id);
+        showToast(`已收藏「${w.kr}」`);
+      }
+      saveWrongIds();
+      renderFilterBar();
+      renderCard(false);
+    }
+
+    // 手机端左右滑动切换卡片手势
+    function initFlashcardSwipeGesture() {
+      const box = document.getElementById('flashcard-swipe-area');
+      const inner = document.getElementById('flashcard-inner');
+      if (!box || !inner) return;
+
+      let startX = 0;
+      let startY = 0;
+      let deltaX = 0;
+      let isHorizontalSwipe = false;
+
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        deltaX = 0;
+        isHorizontalSwipe = false;
+      }, { passive: true });
+
+      box.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!isHorizontalSwipe && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          isHorizontalSwipe = true;
+          inner.classList.add('swiping');
+        }
+
+        if (isHorizontalSwipe) {
+          deltaX = dx;
+          const rotateDeg = Math.max(-10, Math.min(10, dx * 0.04));
+          const baseFlip = isFlipped ? 'rotateY(180deg) ' : '';
+          inner.style.transform = `${baseFlip}translateX(${dx * 0.65}px) rotateZ(${rotateDeg}deg)`;
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchend', () => {
+        inner.classList.remove('swiping');
+        if (!isHorizontalSwipe) return;
+
+        suppressNextCardTap = true;
+        setTimeout(() => { suppressNextCardTap = false; }, 260);
+
+        if (deltaX < -55) {
+          inner.style.transform = '';
+          nextCard();
+        } else if (deltaX > 55) {
+          inner.style.transform = '';
+          prevCard();
+        } else {
+          inner.style.transform = isFlipped ? 'rotateY(180deg)' : '';
+        }
+      }, { passive: true });
+    }
+
+    // ==========================================
+    // 8. 四选一快速测验（含答对自动下一题协调）
+    // ==========================================
+    function setQuizDirection(dir) {
+      quizDirection = dir;
+      const k2z = document.getElementById('dir-kr2zh');
+      const z2k = document.getElementById('dir-zh2kr');
+      if (k2z && z2k) {
+        k2z.style.background = dir === 'kr2zh' ? '#FAF9F6' : 'transparent';
+        k2z.style.color = dir === 'kr2zh' ? '#3A3D3B' : '#7A7D77';
+        z2k.style.background = dir === 'zh2kr' ? '#FAF9F6' : 'transparent';
+        z2k.style.color = dir === 'zh2kr' ? '#3A3D3B' : '#7A7D77';
+      }
+      resetCurrentQuizRound(true);
+    }
+
+    function refillQuizPool() {
+      const list = [...getFilteredWords()];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      quizPool = list;
+    }
+
+    function resetCurrentQuizRound(silent = false) {
+      clearTimeout(quizAutoTimer);
+      quizScore = 0;
+      quizTotal = 0;
+      refillQuizPool();
+      updateQuizScoreUI();
+      nextQuizQuestion();
+      if (!silent) showToast('已重置本轮测验');
+    }
+
+    function updateQuizScoreUI() {
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-total').textContent = quizTotal;
+      document.getElementById('quiz-round-progress').textContent = `本轮剩余: ${quizPool.length}`;
+    }
+
+    function nextQuizQuestion() {
+      clearTimeout(quizAutoTimer);
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      if (quizPool.length === 0) refillQuizPool();
+      currentQuizWord = quizPool.pop();
+      quizAnswered = false;
+      updateQuizScoreUI();
+
+      document.getElementById('quiz-bottom-bar').classList.add('hidden');
+      document.getElementById('quiz-next-btn')?.classList.remove('hidden');
+      document.getElementById('quiz-pos-hint').textContent = `${currentQuizWord.pos} · ${getBatchLabel(currentQuizWord.batch)}`;
+
+      const audioBtn = document.getElementById('quiz-audio-btn');
+      if (quizDirection === 'kr2zh') {
+        document.getElementById('quiz-prompt').textContent = currentQuizWord.kr;
+        audioBtn?.classList.remove('hidden');
+      } else {
+        document.getElementById('quiz-prompt').textContent = currentQuizWord.zh;
+        audioBtn?.classList.add('hidden');
+      }
+
+      const distractors = VOCAB_DATA.filter(w => w.id !== currentQuizWord.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [currentQuizWord, ...distractors].sort(() => Math.random() - 0.5);
+
+      document.getElementById('quiz-options').innerHTML = choices.map((c, idx) => {
+        const label = quizDirection === 'kr2zh' ? c.zh : c.kr;
+        const isCorrect = c.id === currentQuizWord.id;
+        return `
+          <button onclick="handleQuizChoice(this, ${isCorrect})" data-correct="${isCorrect}" class="opt-btn quiz-opt-btn">
+            <span style="width:26px; height:26px; border-radius:999px; background:#fff; font-size:12px; font-weight:700; color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0;">${idx + 1}</span>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleQuizChoice(btn, isCorrect) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      quizTotal++;
+      recordWordStudied(currentQuizWord?.id);
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+        b.disabled = true;
+        const ok = b.getAttribute('data-correct') === 'true';
+        if (ok) b.classList.add('correct');
+        else if (b === btn && !isCorrect) b.classList.add('wrong');
+        else b.style.opacity = '0.55';
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      if (isCorrect) {
+        quizScore++;
+        fb.style.background = 'rgba(107,130,120,0.15)';
+        fb.style.color = '#2F443B';
+        fb.innerHTML = `<strong>✅ 回答正确！</strong>「${currentQuizWord.kr}」：${currentQuizWord.zh}`;
+        if (nextBtn) nextBtn.classList.toggle('hidden', autoAdvancePractice);
+        updateQuizScoreUI();
+        document.getElementById('quiz-bottom-bar').classList.remove('hidden');
+
+        speakKorean(currentQuizWord.kr, () => {
+          if (autoAdvancePractice && currentTab === 'quiz' && quizAnswered) {
+            quizAutoTimer = setTimeout(() => {
+              if (currentTab === 'quiz' && quizAnswered) nextQuizQuestion();
+            }, 350);
+          }
+        });
+      } else {
+        wrongIds.add(currentQuizWord.id);
+        saveWrongIds();
+        renderFilterBar();
+        fb.style.background = 'rgba(200,109,91,0.15)';
+        fb.style.color = '#8F3D2E';
+        fb.innerHTML = `<strong>❌ 答错了（已加入错题）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
+        if (nextBtn) nextBtn.classList.remove('hidden');
+        speakKorean(currentQuizWord.kr);
+        updateQuizScoreUI();
+        document.getElementById('quiz-bottom-bar').classList.remove('hidden');
+      }
+    }
+
+    function speakQuizWord() {
+      if (currentQuizWord) speakKorean(currentQuizWord.kr);
+    }
+
+    // ==========================================
+    // 9. 拼写默写
+    // ==========================================
+    function refillSpellPool() {
+      const list = [...getFilteredWords()];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      spellPool = list;
+    }
+
+    function resetCurrentSpellRound(silent = false) {
+      spellScore = 0;
+      spellTotal = 0;
+      refillSpellPool();
+      document.getElementById('spell-last-correct-bar')?.classList.add('hidden');
+      updateSpellScoreUI();
+      nextSpellWord(false);
+      if (!silent) showToast('已重置本轮拼写');
+    }
+
+    function updateSpellScoreUI() {
+      document.getElementById('spell-score').textContent = spellScore;
+      document.getElementById('spell-total').textContent = spellTotal;
+      document.getElementById('spell-round-progress').textContent = `本轮剩余: ${spellPool.length}`;
+    }
+
+    function nextSpellWord(keepFocus = true) {
+      if (spellPool.length === 0) refillSpellPool();
+      currentSpellWord = spellPool.pop();
+      spellAnswered = false;
+      updateSpellScoreUI();
+
+      document.getElementById('spell-pos').textContent = `${currentSpellWord.pos} · ${getBatchLabel(currentSpellWord.batch)}`;
+      document.getElementById('spell-len').textContent = `${currentSpellWord.kr.replace(/\s+/g, '').length} 个音节`;
+      document.getElementById('spell-zh').textContent = currentSpellWord.zh;
+
+      const clueBox = document.getElementById('spell-clue-box');
+      clueBox.textContent = currentSpellWord.clue || '暂无额外构词提示';
+      clueBox.classList.add('hidden');
+
+      document.getElementById('spell-bottom-bar').classList.add('hidden');
+      document.getElementById('spell-action-row').classList.remove('hidden');
+
+      const inp = document.getElementById('spell-input');
+      if (inp) {
+        inp.value = '';
+        if (keepFocus) inp.focus();
+      }
+    }
+
+    function handleSpellSubmit(e) {
+      if (e) e.preventDefault();
+      if (!currentSpellWord) return;
+      if (spellAnswered) { nextSpellWord(true); return; }
+
+      const inp = document.getElementById('spell-input');
+      const userVal = (inp?.value || '').trim().replace(/\s+/g, '');
+      const targetVal = currentSpellWord.kr.trim().replace(/\s+/g, '');
+      if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus(); return; }
+
+      spellTotal++;
+      recordWordStudied(currentSpellWord.id);
+      if (userVal === targetVal) {
+        spellScore++;
+        const prev = currentSpellWord;
+        speakKorean(prev.kr);
+        const bar = document.getElementById('spell-last-correct-bar');
+        const txt = document.getElementById('spell-last-correct-text');
+        const aBtn = document.getElementById('spell-last-audio-btn');
+        if (bar && txt) {
+          txt.textContent = `✅ 上一词正确：${prev.kr} — ${prev.zh}`;
+          bar.classList.remove('hidden');
+        }
+        if (aBtn) aBtn.onclick = () => speakKorean(prev.kr);
+        nextSpellWord(true);
+      } else {
+        spellAnswered = true;
+        wrongIds.add(currentSpellWord.id);
+        saveWrongIds();
+        renderFilterBar();
+        updateSpellScoreUI();
+        speakKorean(currentSpellWord.kr);
+
+        const fb = document.getElementById('spell-feedback');
+        fb.style.background = 'rgba(200,109,91,0.15)';
+        fb.style.color = '#8F3D2E';
+        fb.innerHTML = `<strong>❌ 拼写有误（已加入错题）：</strong>你的输入 <span style="text-decoration:line-through;">${inp.value}</span> ➔ 正确：<strong>${currentSpellWord.kr}</strong>`;
+        document.getElementById('spell-action-row').classList.add('hidden');
+        document.getElementById('spell-bottom-bar').classList.remove('hidden');
+      }
+    }
+
+    function speakSpellWord() { if (currentSpellWord) speakKorean(currentSpellWord.kr); }
+    function toggleSpellHint() { document.getElementById('spell-clue-box')?.classList.toggle('hidden'); }
+    function revealFirstChar() {
+      const inp = document.getElementById('spell-input');
+      if (inp && currentSpellWord) { inp.value = currentSpellWord.kr.charAt(0); inp.focus(); }
+    }
+
+    // ==========================================
+    // 10. 语境与语法精练（智能例句挖空 + 每组精选10题 + 错题收录 + 答对自动下一题）
+    // ==========================================
+    function generateAutoContextForWord(word) {
+      let samePos = VOCAB_DATA.filter(w => w.id !== word.id && w.pos === word.pos);
+      if (samePos.length < 3) {
+        samePos = VOCAB_DATA.filter(w => w.id !== word.id);
+      }
+      const distractors = samePos.sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [word.kr, ...distractors.map(d => d.kr)].sort(() => Math.random() - 0.5);
+
+      let questionText = '';
+      let tagText = `${word.pos} · 词汇应用`;
+      let hasClozeExample = false;
+
+      if (word.detail) {
+        const krExMatch = word.detail.match(/[“"：:]\s*([가-힣0-9\s,.?!~]+?)(?:（|\(|$)/);
+        const zhExMatch = word.detail.match(/[（(]([^）)]+)[）)]/);
+        if (krExMatch && krExMatch[1].includes(word.kr)) {
+          const blankedKr = krExMatch[1].trim().replace(word.kr, '(     )');
+          const zhTrans = zhExMatch ? `\n（${zhExMatch[1].trim()}）` : '';
+          questionText = `“${blankedKr}”${zhTrans}`;
+          tagText = `${word.pos} · 语境填空`;
+          hasClozeExample = true;
+        }
+      }
+
+      if (!hasClozeExample) {
+        questionText = `请选择与中文释义【${word.zh}】（${word.pos}）相对应的韩语词汇：\n${word.clue ? '💡 线索：' + word.clue : ''}`;
+      }
+
+      return {
+        batch: word.batch,
+        wordId: word.id,
+        answerKr: word.kr,
+        tag: tagText,
+        question: questionText,
+        options: opts,
+        answer: opts.indexOf(word.kr),
+        explanation: `解析：正确答案是「${word.kr}」（${word.zh}）。${word.detail ? '\n' + word.detail : ''}`
+      };
+    }
+
+    function buildSmartContextPool(words) {
+      const withEx = [];
+      const withoutEx = [];
+      words.forEach(w => {
+        if (w.detail && w.detail.includes(w.kr)) withEx.push(w);
+        else withoutEx.push(w);
+      });
+      withEx.sort(() => Math.random() - 0.5);
+      withoutEx.sort(() => Math.random() - 0.5);
+      const selected = [...withEx, ...withoutEx].slice(0, 10);
+      return selected.map(w => generateAutoContextForWord(w));
+    }
+
+    function applyFilterToContext(shuffle = false) {
+      clearTimeout(ctxAutoTimer);
+      let list = [...BASE_CONTEXT_QUESTIONS];
+      if (currentFilter !== 'all' && currentFilter !== 'wrong') {
+        const matched = list.filter(q => q.batch === currentFilter);
+        if (matched.length > 0) list = matched;
+        else list = buildSmartContextPool(getFilteredWords());
+      } else if (currentFilter === 'wrong') {
+        list = buildSmartContextPool(getFilteredWords());
+      }
+      if (shuffle) list.sort(() => Math.random() - 0.5);
+      filteredContextList = list;
+      ctxIndex = 0;
+      ctxAnswered = false;
+    }
+
+    function renderContextQuestion() {
+      clearTimeout(ctxAutoTimer);
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      if (!filteredContextList || filteredContextList.length === 0) applyFilterToContext(false);
+      const item = filteredContextList[ctxIndex];
+      if (!item) return;
+
+      ctxAnswered = false;
+      document.getElementById('ctx-counter').textContent = `精选语境题 ${ctxIndex + 1} / ${filteredContextList.length}`;
+      document.getElementById('ctx-batch-badge').textContent = getBatchLabel(item.batch);
+      document.getElementById('ctx-tag').textContent = item.tag || '语境应用';
+      document.getElementById('ctx-question').textContent = item.question;
+
+      const expEl = document.getElementById('ctx-explanation');
+      expEl.textContent = item.explanation;
+      expEl.classList.add('hidden');
+
+      const labels = ['A', 'B', 'C', 'D'];
+      document.getElementById('ctx-options').innerHTML = item.options.map((optText, i) => `
+        <button onclick="handleContextChoice(this, ${i === item.answer})" data-correct="${i === item.answer}" class="opt-btn ctx-opt-btn">
+          <span style="font-weight:700; color:var(--accent);">${labels[i]}.</span>
+          <span>${optText}</span>
+        </button>
+      `).join('');
+    }
+
+    function handleContextChoice(btn, isCorrect) {
+      if (ctxAnswered) return;
+      ctxAnswered = true;
+      const item = filteredContextList[ctxIndex];
+
+      document.querySelectorAll('.ctx-opt-btn').forEach(b => {
+        b.disabled = true;
+        const ok = b.getAttribute('data-correct') === 'true';
+        if (ok) b.classList.add('correct');
+        else if (b === btn && !isCorrect) b.classList.add('wrong');
+        else b.style.opacity = '0.55';
+      });
+
+      const expEl = document.getElementById('ctx-explanation');
+      if (isCorrect) {
+        expEl.style.background = 'rgba(107,130,120,0.12)';
+        expEl.style.borderColor = 'rgba(107,130,120,0.28)';
+        expEl.textContent = item.explanation;
+        expEl.classList.remove('hidden');
+
+        const speakTarget = item.answerKr || (VOCAB_DATA.find(w => w.id === item.wordId)?.kr) || '';
+        speakKorean(speakTarget, () => {
+          if (autoAdvancePractice && currentTab === 'context' && ctxAnswered) {
+            ctxAutoTimer = setTimeout(() => {
+              if (currentTab === 'context' && ctxAnswered) nextContextQuestion();
+            }, 650);
+          }
+        });
+      } else {
+        let addedHint = '';
+        if (item.wordId && VOCAB_DATA.some(w => w.id === item.wordId)) {
+          wrongIds.add(item.wordId);
+          saveWrongIds();
+          renderFilterBar();
+          addedHint = '（已自动收录至 ⭐ 错题本）\n';
+        }
+        expEl.style.background = 'rgba(200,109,91,0.12)';
+        expEl.style.borderColor = 'rgba(200,109,91,0.32)';
+        expEl.textContent = `❌ ${addedHint}${item.explanation}`;
+        expEl.classList.remove('hidden');
+      }
+    }
+
+    function prevContextQuestion() {
+      if (filteredContextList.length === 0) return;
+      ctxIndex = (ctxIndex - 1 + filteredContextList.length) % filteredContextList.length;
+      renderContextQuestion();
+    }
+
+    function nextContextQuestion() {
+      if (filteredContextList.length === 0) return;
+      ctxIndex = (ctxIndex + 1) % filteredContextList.length;
+      renderContextQuestion();
+    }
+
+    function shuffleContextQuestions() {
+      applyFilterToContext(true);
+      renderContextQuestion();
+      showToast('已重新抽取并打乱语境题');
+    }
+
+    // ==========================================
+    // 11. 词表渲染与导入备份
+    // ==========================================
+    function setListMaskMode(mode) {
+      listMaskMode = mode;
+      ['none', 'kr', 'zh'].forEach(m => {
+        const b = document.getElementById(`mask-btn-${m}`);
+        if (b) {
+          b.style.background = m === mode ? '#FAF9F6' : 'transparent';
+          b.style.color = m === mode ? '#3A3D3B' : '#7A7D77';
+        }
+      });
+      renderWordList();
+    }
+
+    function toggleListStar(id) {
+      if (wrongIds.has(id)) wrongIds.delete(id);
+      else wrongIds.add(id);
+      saveWrongIds();
+      renderFilterBar();
+      renderWordList();
+    }
+
+    function deleteWordById(id) {
+      const target = VOCAB_DATA.find(w => w.id === id);
+      if (!target) return;
+      if (target.isCustom && typeof target.customIdx === 'number') {
+        customWords.splice(target.customIdx, 1);
+        saveCustomWords();
+      } else {
+        deletedBaseIds.add(id);
+        saveDeletedBaseIds();
+      }
+      wrongIds.delete(id);
+      saveWrongIds();
+      rebuildVocabData();
+      renderFilterBar();
+      applyFilterToDeck(false);
+      renderCard(false);
+      renderWordList();
+      showToast(`已删除「${target.kr}」`);
+    }
+
+    function renderWordList() {
+      const container = document.getElementById('word-list-container');
+      if (!container) return;
+      const kw = (document.getElementById('search-input')?.value || '').trim().toLowerCase().replace(/^#/, '');
+      let list = getFilteredWords();
+      if (kw) {
+        list = list.filter(w =>
+          w.kr.toLowerCase().includes(kw) ||
+          w.zh.toLowerCase().includes(kw) ||
+          (w.clue && w.clue.toLowerCase().includes(kw)) ||
+          String(w.displayNo) === kw
+        );
+      }
+      if (list.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#8C8F89;">没有找到匹配的单词</div>`;
+        return;
+      }
+      container.innerHTML = list.map(w => {
+        const isStar = wrongIds.has(w.id);
+        const krHtml = listMaskMode === 'kr'
+          ? `<span onclick="this.textContent='${w.kr}'; this.style.background='transparent'; this.style.color='#3A3D3B'" style="font-size:19px; font-weight:700; padding:2px 10px; border-radius:8px; background:#EAE6DF; color:transparent; cursor:pointer;">${w.kr}</span>`
+          : `<span style="font-size:19px; font-weight:700; color:#3A3D3B;">${w.kr}</span>`;
+        const zhHtml = listMaskMode === 'zh'
+          ? `<p onclick="this.textContent='${w.zh.replace(/'/g, "\\'")}'; this.style.background='transparent'; this.style.color='#3A3D3B'" style="margin:4px 0 0; font-size:14px; font-weight:600; padding:2px 8px; border-radius:8px; background:#EAE6DF; color:transparent; display:inline-block; cursor:pointer;">${w.zh}</p>`
+          : `<p style="margin:4px 0 0; font-size:15px; font-weight:600; color:#3A3D3B;">${w.zh}</p>`;
+
+        return `
+          <div class="apple-card" style="border-radius:18px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:#8C8F89;">#${w.displayNo}</span>
+                ${krHtml}
+              </div>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <button onclick="speakKorean('${w.kr}')" style="border:none; background:transparent; cursor:pointer; font-size:14px;">🔊</button>
+                <button onclick="toggleListStar(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:18px; color:${isStar ? '#D4A359' : '#C7C3BA'};">${isStar ? '★' : '☆'}</button>
+                <button onclick="deleteWordById(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:13px; color:#8C8F89;">🗑️</button>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 10px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:12px; color:#8C8F89;">${getBatchLabel(w.batch)}</span>
+              </div>
+              ${zhHtml}
+              ${w.clue ? `<p style="margin:6px 0 0; font-size:12px; color:#7A7D77; line-height:1.45;">💡 ${w.clue}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateImportTargetSelect() {
+      const sel = document.getElementById('import-target-batch');
+      if (!sel) return;
+      const batchKeys = getAllBatchKeys();
+      const batchCountMap = new Map();
+      VOCAB_DATA.forEach(w => batchCountMap.set(w.batch, (batchCountMap.get(w.batch) || 0) + 1));
+
+      let optsHtml = `<option value="auto">自动顺延分配新日期（每42词一组）</option>`;
+      batchKeys.forEach(bKey => {
+        const cnt = batchCountMap.get(bKey) || 0;
+        optsHtml += `<option value="${bKey}">追加到 ${getBatchLabel(bKey)}（当前 ${cnt} 词）</option>`;
+      });
+      const nextNum = (batchKeys.reduce((max, k) => Math.max(max, parseInt(k.replace('batch', ''), 10) || 0), 3)) + 1;
+      const nextBatchKey = `batch${nextNum}`;
+      optsHtml += `<option value="${nextBatchKey}">新建分组 ${getBatchLabel(nextBatchKey)}</option>`;
+      sel.innerHTML = optsHtml;
+    }
+
+    function openImportModal() {
+      document.getElementById('custom-word-count').textContent = customWords.length;
+      populateImportTargetSelect();
+      document.getElementById('import-modal').classList.remove('hidden');
+    }
+    function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
+
+    function processImportText() {
+      const raw = (document.getElementById('import-textarea')?.value || '').trim();
+      if (!raw) { showToast('请先粘贴单词文本'); return; }
+      const targetBatchVal = document.getElementById('import-target-batch')?.value || 'auto';
+      const existingSet = new Set(VOCAB_DATA.map(w => w.kr.trim()));
+      const lines = raw.split(/\r?\n/);
+      let addedCount = 0;
+
+      lines.forEach(line => {
+        const t = line.trim();
+        if (!t || /^\|?\s*:?-{2,}/.test(t) || (t.includes('韩文') && t.includes('中文释义'))) return;
+        let kr = '', pos = '词汇', zh = '', clue = '', detail = '';
+
+        if (t.startsWith('|') && t.endsWith('|')) {
+          const cols = t.slice(1, -1).split('|').map(c => c.replace(/\*\*/g, '').trim());
+          if (cols.length >= 4) { kr = cols[1]; pos = cols[2] || '词汇'; zh = cols[3]; clue = cols[4] || ''; detail = cols[5] || ''; }
+        } else if (t.includes(',') && /^\d+\s*,/.test(t)) {
+          const cols = t.split(',').map(c => c.trim());
+          if (cols.length >= 4) { kr = cols[1]; pos = cols[2] || '词汇'; zh = cols[3]; clue = cols[4] || ''; detail = cols.slice(5).join('，'); }
+        } else {
+          const m = t.match(/^([가-힣\s]+?)\s*[-:：]\s*(.+)$/);
+          if (m) { kr = m[1].trim(); zh = m[2].trim(); }
+        }
+
+        if (kr && zh && /[가-힣]/.test(kr) && !existingSet.has(kr)) {
+          existingSet.add(kr);
+          const itemObj = { kr, pos, zh, clue, detail };
+          if (targetBatchVal !== 'auto') itemObj.batch = targetBatchVal;
+          customWords.push(itemObj);
+          addedCount++;
+        }
+      });
+
+      if (addedCount === 0) { showToast('未识别到新的不重复韩语词条'); return; }
+      saveCustomWords();
+      rebuildVocabData();
+      renderFilterBar();
+      applyFilterToDeck(false);
+      applyFilterToContext(false);
+      renderCard(false);
+      renderWordList();
+      document.getElementById('import-textarea').value = '';
+      closeImportModal();
+      const targetDesc = targetBatchVal === 'auto' ? '' : `至 ${getBatchLabel(targetBatchVal)} `;
+      showToast(`成功导入 ${addedCount} 个新词${targetDesc}！`);
+    }
+
+    function exportBackupJSON() {
+      const payload = { app: 'HangulZone', exportedAt: new Date().toISOString(), customWords, deletedBaseIds: Array.from(deletedBaseIds), wrongIds: Array.from(wrongIds), ebbinghausRecords };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `HangulZone_backup_${getTodayIso()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出备份文件');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (Array.isArray(d.customWords)) customWords = d.customWords;
+          if (Array.isArray(d.deletedBaseIds)) deletedBaseIds = new Set(d.deletedBaseIds);
+          if (Array.isArray(d.wrongIds)) wrongIds = new Set(d.wrongIds);
+          if (d.ebbinghausRecords) ebbinghausRecords = d.ebbinghausRecords;
+          saveCustomWords(); saveDeletedBaseIds(); saveWrongIds(); saveEbbinghaus();
+          rebuildVocabData(); renderFilterBar(); applyFilterToDeck(false); applyFilterToContext(false); renderCard(false); renderWordList();
+          closeImportModal();
+          showToast('备份恢复成功！');
+        } catch (err) { showToast('备份文件格式错误'); }
+        e.target.value = '';
+      };
+      r.readAsText(file);
+    }
+
+    function clearCustomWords() {
+      customWords = [];
+      saveCustomWords();
+      rebuildVocabData();
+      renderFilterBar();
+      applyFilterToDeck(false);
+      applyFilterToContext(false);
+      renderCard(false);
+      renderWordList();
+      document.getElementById('custom-word-count').textContent = '0';
+      showToast('已清空自定义导入词');
+    }
+
+    // ==========================================
+    // 12. 手机主屏幕自定义图标与键盘快捷键初始化
+    // ==========================================
+    const SAGE_SOLID_PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+    function getDefaultFlowerIconDataUrl() {
+      if (defaultFlowerIconCache) return defaultFlowerIconCache;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#6B8278';
+        ctx.fillRect(0, 0, 180, 180);
+        defaultFlowerIconCache = c.toDataURL('image/png');
+        return defaultFlowerIconCache;
+      } catch (e) {
+        return SAGE_SOLID_PNG_DATA_URL;
+      }
+    }
+
+    function initCustomAppIcons() {
+      let savedIcon = '';
+      try {
+        savedIcon = localStorage.getItem(STORAGE_KEYS.CUSTOM_ICON) || '';
+      } catch (e) {}
+      if (savedIcon) {
+        applyAppIconUrl(savedIcon);
+      } else {
+        const previewImg = document.getElementById('custom-icon-preview');
+        if (previewImg) previewImg.src = SAGE_SOLID_PNG_DATA_URL;
+      }
+    }
+
+    function applyAppIconUrl(url) {
+      const targetUrl = url || getDefaultFlowerIconDataUrl();
+      const appleLink = document.getElementById('apple-touch-icon-link');
+      const favLink = document.getElementById('app-favicon');
+      const previewImg = document.getElementById('custom-icon-preview');
+      if (appleLink) appleLink.href = targetUrl;
+      if (favLink) favLink.href = targetUrl;
+      if (previewImg) previewImg.src = targetUrl;
+    }
+
+    function handleCustomIconUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#6B8278';
+            ctx.fillRect(0, 0, 180, 180);
+            const size = Math.min(img.width, img.height);
+            const sx = (img.width - size) / 2;
+            const sy = (img.height - size) / 2;
+            ctx.drawImage(img, sx, sy, size, size, 0, 0, 180, 180);
+            const dataUrl = canvas.toDataURL('image/png', 0.92);
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_ICON, dataUrl);
+            applyAppIconUrl(dataUrl);
+            showToast('✅ 主屏幕图标已更新！在 Safari 重新添加到主屏幕即可生效');
+          } catch (err) {
+            showToast('图片处理失败，请换一张图片重试');
+          }
+        };
+        img.src = ev.target.result;
+        e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomAppIcon() {
+      try { localStorage.removeItem(STORAGE_KEYS.CUSTOM_ICON); } catch (e) {}
+      applyAppIconUrl(getDefaultFlowerIconDataUrl());
+      showToast('↺ 已恢复为默认鼠尾草绿纯色图标');
+    }
+
+    function downloadAppleTouchIcon() {
+      let savedIcon = '';
+      try { savedIcon = localStorage.getItem(STORAGE_KEYS.CUSTOM_ICON) || ''; } catch (e) {}
+      const exportUrl = savedIcon || getDefaultFlowerIconDataUrl();
+      if (exportUrl) {
+        const a = document.createElement('a');
+        a.href = exportUrl;
+        a.download = 'apple-touch-icon.png';
+        a.click();
+        showToast('💾 已导出 apple-touch-icon.png');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeGlobalSearchModal();
+        closeReviewModal();
+        closeImportModal();
+        closeDateDropdown();
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (currentTab === 'flashcard') {
+        if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+        else if (e.key === 'ArrowRight') nextCard();
+        else if (e.key === 'ArrowLeft') prevCard();
+      }
+    });
+
+    function bootstrapApp() {
+      initCustomAppIcons();
+      loadLocalState();
+      setSpeechRate(currentSpeechRate);
+      updateAutoToggleButtons();
+      renderFilterBar();
+      applyFilterToDeck(false);
+      initFlashcardSwipeGesture();
+      renderCard(false);
+      initializedTabs.flashcard = true;
+
+      const runDeferredTasks = () => {
+        try {
+          if (!localStorage.getItem(STORAGE_KEYS.CUSTOM_ICON)) {
+            applyAppIconUrl(getDefaultFlowerIconDataUrl());
+          }
+        } catch (e) {}
+        const dueKeys = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'due');
+        if (dueKeys.length > 0) {
+          showToast(`🧠 今日有 ${dueKeys.map(getBatchLabel).join('、')} 到期复习！`);
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(runDeferredTasks, { timeout: 600 });
+      } else {
+        setTimeout(runDeferredTasks, 180);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleBoot);
+    } else {
+      scheduleBoot();
+    }
+  </script>
+</body>
+</html>
