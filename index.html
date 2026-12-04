@@ -894,7 +894,7 @@
         </div>
       </section>
 
-      <!-- 2. 四选一快速测验 -->
+      <!-- 2. 四选一快速测验（下一题按钮固定在上方状态栏右侧，无底部冗余按钮） -->
       <section id="view-quiz" class="hidden panel-box apple-card">
         <div class="panel-header">
           <div style="display:grid; grid-template-columns:1fr 1fr; background:#EAE6DF; padding:4px; border-radius:12px; width:168px;">
@@ -906,6 +906,9 @@
             <span id="quiz-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
             <span>得分：<strong id="quiz-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="quiz-total">0</span></span>
             <button onclick="resetCurrentQuizRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" style="border:none; padding:6px 14px; border-radius:12px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+              下一题 →
+            </button>
           </div>
         </div>
 
@@ -921,15 +924,12 @@
 
         <div id="quiz-options" class="options-grid"></div>
 
-        <div id="quiz-bottom-bar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:6px;">
-          <div id="quiz-feedback" style="flex:1; min-width:220px; border-radius:16px; padding:14px; font-size:14px; line-height:1.5;"></div>
-          <button id="quiz-next-btn" onclick="nextQuizQuestion()" style="border:none; padding:14px 24px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">
-            下一题 →
-          </button>
+        <div id="quiz-bottom-bar" class="hidden" style="padding-top:6px;">
+          <div id="quiz-feedback" style="width:100%; border-radius:16px; padding:14px; font-size:14px; line-height:1.5;"></div>
         </div>
       </section>
 
-      <!-- 3. 拼写默写 -->
+      <!-- 3. 拼写默写（点击“听发音默写”或“显示线索”在手机端和桌面端均保持键盘不收起） -->
       <section id="view-spell" class="hidden panel-box apple-card">
         <div class="panel-header">
           <div style="font-size:14px; font-weight:600; color:var(--text-main);">⌨️ 看义 / 听音韩语拼写</div>
@@ -947,8 +947,8 @@
           </div>
           <h2 id="spell-zh" style="margin:0; font-size:32px; font-weight:700; color:#3A3D3B;">泡菜</h2>
           <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
-            <button type="button" onclick="speakSpellWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">🔊 听发音默写</button>
-            <button type="button" onclick="toggleSpellHint()" style="border:none; padding:6px 16px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B; font-size:13px; font-weight:600; cursor:pointer;">💡 显示线索</button>
+            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, speakSpellWord)" onmousedown="event.preventDefault()" onclick="speakSpellWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">🔊 听发音默写</button>
+            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, toggleSpellHint)" onmousedown="event.preventDefault()" onclick="toggleSpellHint()" style="border:none; padding:6px 16px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B; font-size:13px; font-weight:600; cursor:pointer;">💡 显示线索</button>
           </div>
           <p id="spell-clue-box" class="hidden" style="font-size:14px; color:#785E32; background:rgba(212,163,89,0.15); border:1px solid rgba(212,163,89,0.3); border-radius:16px; padding:12px; margin:12px auto 0; max-width:520px;"></p>
         </div>
@@ -974,7 +974,7 @@
           />
 
           <div id="spell-action-row" style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
-            <button type="button" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
+            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, revealFirstChar)" onmousedown="event.preventDefault()" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
             <button type="submit" style="border:none; padding:14px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">核对拼写 ✓</button>
           </div>
         </form>
@@ -1654,7 +1654,6 @@
     let customWords = [];
     let deletedBaseIds = new Set();
     let wrongIds = new Set();
-    // 每个单词的学习档案：{ [wordId]: { total, correct, wrong, lastDate, prevDate, intervalDays, historyDates: [] } }
     let wordStats = {};
     let ebbinghausRecords = {};
     let dailyReviewedIds = new Set();
@@ -1746,7 +1745,6 @@
       return { status: 'active', emoji: '🟢', text: `第${rec.stageIndex + 1}轮巩固中` };
     }
 
-    // 获取单个单词的学习统计指标
     function getWordStatMetrics(wordId) {
       const s = wordStats[wordId];
       if (!s || !s.total) {
@@ -1768,7 +1766,6 @@
       const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
       const errorRate = total > 0 ? (wrong / total) : 0;
       const daysSinceLast = s.lastDate ? diffDaysFromIso(s.lastDate) : null;
-      // 判定“最难的词”：累计答错 >= 1 次且正确率低于 70%
       const isHard = wrong >= 1 && accuracy < 70;
       return {
         total,
@@ -1783,7 +1780,6 @@
       };
     }
 
-    // 记录单次作答（在四选一、拼写默写、语境精练中作答时自动调用）
     function recordWordPracticeResult(wordId, isCorrect) {
       if (!wordId) return;
       const today = getTodayIso();
@@ -1833,7 +1829,6 @@
         .sort((a, b) => {
           const sa = getWordStatMetrics(a.id);
           const sb = getWordStatMetrics(b.id);
-          // 优先按正确率从低到高（错误率从高到低），其次按答错次数从多到少
           if (sa.accuracy !== sb.accuracy) return sa.accuracy - sb.accuracy;
           if (sb.wrong !== sa.wrong) return sb.wrong - sa.wrong;
           return a.displayNo - b.displayNo;
@@ -2057,7 +2052,7 @@
     }
 
     // ==========================================
-    // 5. 导航与筛选栏渲染（新增「🔥 最难的词」智能筛选）
+    // 5. 导航与筛选栏渲染（含「🔥 最难的词」智能筛选）
     // ==========================================
     function switchTab(tabName) {
       clearTimeout(quizAutoTimer);
@@ -2545,7 +2540,6 @@
       document.getElementById('card-clue').textContent = w.clue || '结合日常语境与发音记忆';
       document.getElementById('card-detail').textContent = w.detail || '';
 
-      // 更新卡片正反面的单字测试档案徽章
       const wStat = getWordStatMetrics(w.id);
       const accPill = document.getElementById('card-accuracy-pill');
       const backStats = document.getElementById('card-back-stats');
@@ -2638,7 +2632,6 @@
       renderCard(false);
     }
 
-    // 手机端左右滑动切换卡片手势
     function initFlashcardSwipeGesture() {
       const box = document.getElementById('flashcard-swipe-area');
       const inner = document.getElementById('flashcard-inner');
@@ -2695,7 +2688,7 @@
     }
 
     // ==========================================
-    // 8. 四选一快速测验（自动记录作答档案 + 答对自动下一题）
+    // 8. 四选一快速测验（下一题按钮固定在顶部状态栏右侧）
     // ==========================================
     function setQuizDirection(dir) {
       quizDirection = dir;
@@ -2746,7 +2739,6 @@
       updateQuizScoreUI();
 
       document.getElementById('quiz-bottom-bar').classList.add('hidden');
-      document.getElementById('quiz-next-btn')?.classList.remove('hidden');
       document.getElementById('quiz-pos-hint').textContent = `${currentQuizWord.pos} · ${getBatchLabel(currentQuizWord.batch)}`;
 
       const audioBtn = document.getElementById('quiz-audio-btn');
@@ -2789,14 +2781,12 @@
       });
 
       const fb = document.getElementById('quiz-feedback');
-      const nextBtn = document.getElementById('quiz-next-btn');
       if (isCorrect) {
         quizScore++;
         renderFilterBar();
         fb.style.background = 'rgba(107,130,120,0.15)';
         fb.style.color = '#2F443B';
         fb.innerHTML = `<strong>✅ 回答正确！</strong>「${currentQuizWord.kr}」：${currentQuizWord.zh} <span style="opacity:0.75; font-size:12px;">（累计正确率 ${st.accuracy}%）</span>`;
-        if (nextBtn) nextBtn.classList.toggle('hidden', autoAdvancePractice);
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
 
@@ -2814,7 +2804,6 @@
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
         fb.innerHTML = `<strong>❌ 答错了（已记入错题 · 正确率 ${st.accuracy}%）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
-        if (nextBtn) nextBtn.classList.remove('hidden');
         speakKorean(currentQuizWord.kr);
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
@@ -2826,8 +2815,17 @@
     }
 
     // ==========================================
-    // 9. 拼写默写（自动记录作答档案）
+    // 9. 拼写默写（手机端触摸不收键盘辅助）
     // ==========================================
+    function keepSpellKeyboardFocus(e, actionFn) {
+      if (e) e.preventDefault();
+      if (typeof actionFn === 'function') actionFn();
+      const inp = document.getElementById('spell-input');
+      if (inp && document.activeElement !== inp) {
+        inp.focus({ preventScroll: true });
+      }
+    }
+
     function refillSpellPool() {
       const list = [...getFilteredWords()];
       for (let i = list.length - 1; i > 0; i--) {
@@ -2873,7 +2871,7 @@
       const inp = document.getElementById('spell-input');
       if (inp) {
         inp.value = '';
-        if (keepFocus) inp.focus();
+        if (keepFocus) inp.focus({ preventScroll: true });
       }
     }
 
@@ -2885,7 +2883,7 @@
       const inp = document.getElementById('spell-input');
       const userVal = (inp?.value || '').trim().replace(/\s+/g, '');
       const targetVal = currentSpellWord.kr.trim().replace(/\s+/g, '');
-      if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus(); return; }
+      if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus({ preventScroll: true }); return; }
 
       spellTotal++;
       const isCorrect = userVal === targetVal;
@@ -2923,11 +2921,22 @@
       }
     }
 
-    function speakSpellWord() { if (currentSpellWord) speakKorean(currentSpellWord.kr); }
-    function toggleSpellHint() { document.getElementById('spell-clue-box')?.classList.toggle('hidden'); }
+    function speakSpellWord() {
+      if (currentSpellWord) speakKorean(currentSpellWord.kr);
+      document.getElementById('spell-input')?.focus({ preventScroll: true });
+    }
+
+    function toggleSpellHint() {
+      document.getElementById('spell-clue-box')?.classList.toggle('hidden');
+      document.getElementById('spell-input')?.focus({ preventScroll: true });
+    }
+
     function revealFirstChar() {
       const inp = document.getElementById('spell-input');
-      if (inp && currentSpellWord) { inp.value = currentSpellWord.kr.charAt(0); inp.focus(); }
+      if (inp && currentSpellWord) {
+        inp.value = currentSpellWord.kr.charAt(0);
+        inp.focus({ preventScroll: true });
+      }
     }
 
     // ==========================================
@@ -3172,11 +3181,9 @@
         list.sort((a, b) => {
           const sa = getWordStatMetrics(a.id);
           const sb = getWordStatMetrics(b.id);
-          // 未测试过的词排在已测试词之后
           if (sa.total === 0 && sb.total === 0) return a.displayNo - b.displayNo;
           if (sa.total === 0) return 1;
           if (sb.total === 0) return -1;
-          // 错误率从高到低（即正确率从低到高），其次按答错次数从多到少
           if (sb.errorRate !== sa.errorRate) return sb.errorRate - sa.errorRate;
           if (sb.wrong !== sa.wrong) return sb.wrong - sa.wrong;
           return a.displayNo - b.displayNo;
@@ -3216,7 +3223,7 @@
                 <span style="font-size:12px; color:#8C8F89;">#${w.displayNo}</span>
                 ${krHtml}
               </div>
-              <div style="display:flex; align-items:center; gap:4px; shrink:0;">
+              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
                 <button onclick="speakKorean('${w.kr}')" style="border:none; background:transparent; cursor:pointer; font-size:14px;">🔊</button>
                 <button onclick="toggleListStar(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:18px; color:${isStar ? '#D4A359' : '#C7C3BA'};">${isStar ? '★' : '☆'}</button>
                 <button onclick="deleteWordById(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:13px; color:#8C8F89;">🗑️</button>
@@ -3311,7 +3318,6 @@
       showToast(`成功导入 ${addedCount} 个新词${targetDesc}！`);
     }
 
-    // 导出复习记录明细表（CSV / Excel 兼容 UTF-8 BOM）
     function exportReviewReportCSV() {
       const escapeCsv = (val) => {
         const str = String(val ?? '');
