@@ -228,6 +228,19 @@
       font-weight: 600;
       box-shadow: 0 2px 8px rgba(107, 130, 120, 0.25);
     }
+    .pill-btn.hard-pill {
+      background: rgba(200, 109, 91, 0.14);
+      color: #9C4231;
+      font-weight: 600;
+    }
+    .pill-btn.hard-pill:hover {
+      background: rgba(200, 109, 91, 0.22);
+    }
+    .pill-btn.hard-pill.active {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(200, 109, 91, 0.3);
+    }
 
     .review-pill-btn {
       flex-shrink: 0;
@@ -567,6 +580,55 @@
       .word-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
+    /* 词表学习档案徽章 */
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .stat-badge.hard {
+      background: rgba(200, 109, 91, 0.16);
+      color: #9C4231;
+    }
+    .stat-badge.mid {
+      background: rgba(212, 163, 89, 0.18);
+      color: #8A6526;
+    }
+    .stat-badge.good {
+      background: rgba(107, 130, 120, 0.16);
+      color: var(--accent-dark);
+    }
+    .stat-badge.untested {
+      background: rgba(58, 61, 59, 0.06);
+      color: var(--text-muted);
+    }
+
+    .sort-toggle-btn {
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #FAF9F6;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .sort-toggle-btn.active {
+      background: rgba(200, 109, 91, 0.15);
+      border-color: rgba(200, 109, 91, 0.35);
+      color: #9C4231;
+    }
+
     /* 移动端底部 iOS 液态毛玻璃悬浮胶囊（5个 Part） */
     .mobile-bottom-nav {
       position: fixed;
@@ -783,7 +845,10 @@
             <div class="card-face card-front apple-card">
               <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
                 <span id="card-pos" style="font-size:13px; font-weight:500; padding:5px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E;">名词</span>
-                <button id="card-star-btn" onclick="toggleStar(event)" style="border:none; background:transparent; font-size:24px; color:#C7C3BA; cursor:pointer; padding:2px;" title="收藏/标记难词">☆</button>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span id="card-accuracy-pill" class="stat-badge untested">未测试</span>
+                  <button id="card-star-btn" onclick="toggleStar(event)" style="border:none; background:transparent; font-size:24px; color:#C7C3BA; cursor:pointer; padding:2px;" title="收藏/标记难词">☆</button>
+                </div>
               </div>
 
               <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
@@ -817,7 +882,7 @@
                 </div>
               </div>
 
-              <div style="text-align:center; font-size:12px; color:rgba(255,255,255,0.62);">再次点击翻回韩语正面</div>
+              <div id="card-back-stats" style="text-align:center; font-size:12px; color:rgba(255,255,255,0.75);">再次点击翻回韩语正面</div>
             </div>
           </div>
         </div>
@@ -945,22 +1010,26 @@
 
       <!-- 5. 全部单词总表 -->
       <section id="view-list" class="hidden list-wrap">
-        <div style="display:flex; flex-wrap:wrap; gap:12px;">
-          <div style="position:relative; flex:1; min-width:220px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div style="position:relative; flex:1; min-width:210px;">
             <input
               type="text"
               id="search-input"
               oninput="renderWordList()"
               placeholder="搜索当前分组韩语单词、中文意思或构词提示..."
-              style="width:100%; background:#FAF9F6; border:1px solid var(--border-soft); border-radius:16px; padding:12px 16px 12px 40px; font-size:14px; outline:none;"
+              style="width:100%; background:#FAF9F6; border:1px solid var(--border-soft); border-radius:16px; padding:11px 16px 11px 40px; font-size:14px; outline:none;"
             />
-            <span style="position:absolute; left:14px; top:12px; color:#8C8F89;">🔍</span>
+            <span style="position:absolute; left:14px; top:11px; color:#8C8F89;">🔍</span>
           </div>
 
+          <button type="button" onclick="toggleListSortByError()" id="list-sort-error-btn" class="sort-toggle-btn" title="按错误率从高到低、错误次数从多到少排序">
+            📉 按错误率排序
+          </button>
+
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; background:#E8E4DC; padding:4px; border-radius:16px;">
-            <button onclick="setListMaskMode('none')" id="mask-btn-none" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">全部显示</button>
-            <button onclick="setListMaskMode('kr')" id="mask-btn-kr" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏韩语</button>
-            <button onclick="setListMaskMode('zh')" id="mask-btn-zh" style="border:none; border-radius:12px; padding:8px 14px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏汉语</button>
+            <button onclick="setListMaskMode('none')" id="mask-btn-none" style="border:none; border-radius:12px; padding:8px 12px; font-size:13px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">全部显示</button>
+            <button onclick="setListMaskMode('kr')" id="mask-btn-kr" style="border:none; border-radius:12px; padding:8px 12px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏韩语</button>
+            <button onclick="setListMaskMode('zh')" id="mask-btn-zh" style="border:none; border-radius:12px; padding:8px 12px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">🙈 隐藏汉语</button>
           </div>
         </div>
 
@@ -1040,8 +1109,8 @@
     <div class="modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-soft);">
         <div>
-          <h3 style="margin:0; font-size:18px; font-weight:700;">📥 批量导入新词 & 图标设置</h3>
-          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">支持 CSV / Markdown 表格或“韩语 - 中文”文本，导入后自动生成语境填空题</p>
+          <h3 style="margin:0; font-size:18px; font-weight:700;">📥 批量导入新词 & 学习报表</h3>
+          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">支持 CSV / Markdown 表格导入，以及导出 Excel 复习明细报表与 JSON 完整备份</p>
         </div>
         <button onclick="closeImportModal()" style="border:none; width:32px; height:32px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer;">✕</button>
       </div>
@@ -1073,16 +1142,21 @@
 
         <textarea
           id="import-textarea"
-          rows="6"
+          rows="5"
           placeholder="粘贴新词（支持：1,청년,n.,青年,汉字词,例句 或 사과 - 苹果）..."
           style="width:100%; border-radius:16px; border:1px solid var(--border-soft); padding:12px; font-size:14px; background:#F2F0EB; outline:none;"
         ></textarea>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted);">
-          <span>已保存自定义新词：<strong id="custom-word-count" style="color:var(--accent-dark);">0</strong> 个</span>
+
+        <!-- 数据报表与备份导出操作栏 -->
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted); background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <span>自定义新词：<strong id="custom-word-count" style="color:var(--accent-dark);">0</strong> 个 · 已有学习档案：<strong id="tracked-word-count" style="color:var(--accent-dark);">0</strong> 词</span>
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input type="file" id="backup-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            <button type="button" onclick="exportReviewReportCSV()" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer;">📊 导出复习明细 (CSV)</button>
             <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; cursor:pointer;">📥 恢复备份</button>
-            <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer;">📤 导出备份</button>
+            <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer;">📤 JSON备份</button>
             <button type="button" onclick="clearCustomWords()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(200,109,91,0.15); color:#A84E3D; font-weight:600; cursor:pointer;">清空自定义词</button>
           </div>
         </div>
@@ -1098,7 +1172,6 @@
   <div id="toast-box" class="toast-banner">提示内容</div>
 
   <script>
-    // 首屏下一帧立即挂载数据，确保浏览器先铺满暖米色画布不闪白
     const scheduleBoot = () => {
       if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => bootstrapApp());
@@ -1560,12 +1633,13 @@
     ];
 
     // ==========================================
-    // 3. 全局状态与本地存储
+    // 3. 全局状态、单字学习档案与本地存储
     // ==========================================
     const STORAGE_KEYS = {
       CUSTOM_WORDS: 'hangulzone_custom_words_v2',
       DELETED_BASE_IDS: 'hangulzone_deleted_base_ids_v2',
       WRONG_IDS: 'hangulzone_wrong_ids_v2',
+      WORD_STATS: 'hangulzone_word_stats_v1',
       SPEECH_RATE: 'hangulzone_speech_rate_v2',
       EBBINGHAUS: 'hangulzone_ebbinghaus_v2',
       DAILY_PROGRESS: 'hangulzone_daily_progress_v1',
@@ -1580,6 +1654,8 @@
     let customWords = [];
     let deletedBaseIds = new Set();
     let wrongIds = new Set();
+    // 每个单词的学习档案：{ [wordId]: { total, correct, wrong, lastDate, prevDate, intervalDays, historyDates: [] } }
+    let wordStats = {};
     let ebbinghausRecords = {};
     let dailyReviewedIds = new Set();
     let VOCAB_DATA = [];
@@ -1617,6 +1693,7 @@
     let ctxAutoTimer = null;
 
     let listMaskMode = 'none';
+    let listSortByError = false;
     const initializedTabs = {
       flashcard: false,
       quiz: false,
@@ -1630,13 +1707,18 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function diffBetweenIsos(earlierIso, laterIso) {
+      if (!earlierIso || !laterIso) return 0;
+      const [y1, m1, d1] = earlierIso.split('-').map(Number);
+      const [y2, m2, d2] = laterIso.split('-').map(Number);
+      const dt1 = new Date(y1, m1 - 1, d1);
+      const dt2 = new Date(y2, m2 - 1, d2);
+      return Math.max(0, Math.floor((dt2 - dt1) / 86400000));
+    }
+
     function diffDaysFromIso(isoStr) {
       if (!isoStr) return 0;
-      const [y, m, d] = isoStr.split('-').map(Number);
-      const start = new Date(y, m - 1, d);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      return Math.floor((today - start) / 86400000);
+      return diffBetweenIsos(isoStr, getTodayIso());
     }
 
     function getBatchLabel(batchKey) {
@@ -1664,6 +1746,100 @@
       return { status: 'active', emoji: '🟢', text: `第${rec.stageIndex + 1}轮巩固中` };
     }
 
+    // 获取单个单词的学习统计指标
+    function getWordStatMetrics(wordId) {
+      const s = wordStats[wordId];
+      if (!s || !s.total) {
+        return {
+          total: 0,
+          correct: 0,
+          wrong: 0,
+          accuracy: null,
+          errorRate: 0,
+          lastDate: '',
+          intervalDays: 0,
+          daysSinceLast: null,
+          isHard: false
+        };
+      }
+      const total = Number(s.total) || 0;
+      const correct = Number(s.correct) || 0;
+      const wrong = Number(s.wrong) || 0;
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const errorRate = total > 0 ? (wrong / total) : 0;
+      const daysSinceLast = s.lastDate ? diffDaysFromIso(s.lastDate) : null;
+      // 判定“最难的词”：累计答错 >= 1 次且正确率低于 70%
+      const isHard = wrong >= 1 && accuracy < 70;
+      return {
+        total,
+        correct,
+        wrong,
+        accuracy,
+        errorRate,
+        lastDate: s.lastDate || '',
+        intervalDays: Number(s.intervalDays) || 0,
+        daysSinceLast,
+        isHard
+      };
+    }
+
+    // 记录单次作答（在四选一、拼写默写、语境精练中作答时自动调用）
+    function recordWordPracticeResult(wordId, isCorrect) {
+      if (!wordId) return;
+      const today = getTodayIso();
+      const prev = wordStats[wordId] || {
+        total: 0,
+        correct: 0,
+        wrong: 0,
+        lastDate: '',
+        prevDate: '',
+        intervalDays: 0,
+        historyDates: []
+      };
+
+      const prevLastDate = prev.lastDate;
+      let nextInterval = prev.intervalDays || 0;
+      let nextPrevDate = prev.prevDate || '';
+
+      if (!prevLastDate) {
+        nextInterval = 0;
+      } else if (prevLastDate !== today) {
+        nextPrevDate = prevLastDate;
+        nextInterval = diffBetweenIsos(prevLastDate, today);
+      }
+
+      const history = Array.isArray(prev.historyDates) ? [...prev.historyDates] : [];
+      if (!history.includes(today)) {
+        history.push(today);
+      }
+
+      wordStats[wordId] = {
+        total: (prev.total || 0) + 1,
+        correct: (prev.correct || 0) + (isCorrect ? 1 : 0),
+        wrong: (prev.wrong || 0) + (isCorrect ? 0 : 1),
+        lastDate: today,
+        prevDate: nextPrevDate,
+        intervalDays: nextInterval,
+        historyDates: history.slice(-30)
+      };
+
+      saveWordStats();
+      recordWordStudied(wordId);
+    }
+
+    function getHardWordsList() {
+      return VOCAB_DATA
+        .filter(w => getWordStatMetrics(w.id).isHard)
+        .sort((a, b) => {
+          const sa = getWordStatMetrics(a.id);
+          const sb = getWordStatMetrics(b.id);
+          // 优先按正确率从低到高（错误率从高到低），其次按答错次数从多到少
+          if (sa.accuracy !== sb.accuracy) return sa.accuracy - sb.accuracy;
+          if (sb.wrong !== sa.wrong) return sb.wrong - sa.wrong;
+          return a.displayNo - b.displayNo;
+        });
+    }
+
     function loadLocalState() {
       try {
         const sc = localStorage.getItem(STORAGE_KEYS.CUSTOM_WORDS);
@@ -1672,6 +1848,8 @@
         if (sd) deletedBaseIds = new Set(JSON.parse(sd) || []);
         const sw = localStorage.getItem(STORAGE_KEYS.WRONG_IDS);
         if (sw) wrongIds = new Set(JSON.parse(sw) || []);
+        const sws = localStorage.getItem(STORAGE_KEYS.WORD_STATS);
+        if (sws) wordStats = JSON.parse(sws) || {};
         const sr = localStorage.getItem(STORAGE_KEYS.SPEECH_RATE);
         if (sr && !isNaN(parseFloat(sr))) currentSpeechRate = parseFloat(sr);
         const seb = localStorage.getItem(STORAGE_KEYS.EBBINGHAUS);
@@ -1693,10 +1871,12 @@
       rebuildVocabData();
     }
 
+    function saveWordStats() {
+      try { localStorage.setItem(STORAGE_KEYS.WORD_STATS, JSON.stringify(wordStats)); } catch (e) {}
+    }
     function saveDeckPositions() {
       try { localStorage.setItem(STORAGE_KEYS.DECK_POSITIONS, JSON.stringify(deckPositions)); } catch (e) {}
     }
-
     function saveCustomWords() {
       try { localStorage.setItem(STORAGE_KEYS.CUSTOM_WORDS, JSON.stringify(customWords)); } catch (e) {}
     }
@@ -1793,7 +1973,7 @@
       box.textContent = msg;
       box.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
     }
 
     function setSpeechRate(rate) {
@@ -1877,7 +2057,7 @@
     }
 
     // ==========================================
-    // 5. 导航与筛选栏渲染
+    // 5. 导航与筛选栏渲染（新增「🔥 最难的词」智能筛选）
     // ==========================================
     function switchTab(tabName) {
       clearTimeout(quizAutoTimer);
@@ -1917,6 +2097,10 @@
 
     function getFilteredWords() {
       if (currentFilter === 'all') return VOCAB_DATA;
+      if (currentFilter === 'hard') {
+        const hardList = getHardWordsList();
+        return hardList.length > 0 ? hardList : VOCAB_DATA;
+      }
       if (currentFilter === 'wrong') {
         const starred = VOCAB_DATA.filter(w => wrongIds.has(w.id));
         return starred.length > 0 ? starred : VOCAB_DATA;
@@ -1930,18 +2114,32 @@
 
       const batchMap = new Map();
       VOCAB_DATA.forEach(w => batchMap.set(w.batch, (batchMap.get(w.batch) || 0) + 1));
+      const hardCount = getHardWordsList().length;
       const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
 
-      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})` }];
+      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})`, extraClass: '' }];
       Array.from(batchMap.keys()).forEach(bKey => {
         const st = getBatchStatusInfo(bKey);
         const prefix = st.status === 'due' ? '🟠 ' : (st.status === 'mastered' ? '📁 ' : '');
-        items.push({ key: bKey, label: `${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})` });
+        items.push({
+          key: bKey,
+          label: `${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})`,
+          extraClass: ''
+        });
       });
-      items.push({ key: 'wrong', label: `⭐ 错题 (${validWrongCount})` });
+      items.push({
+        key: 'hard',
+        label: `🔥 最难的词 (${hardCount})`,
+        extraClass: 'hard-pill'
+      });
+      items.push({
+        key: 'wrong',
+        label: `⭐ 错题 (${validWrongCount})`,
+        extraClass: ''
+      });
 
       bar.innerHTML = items.map(it => `
-        <button onclick="setFilter('${it.key}')" class="pill-btn ${currentFilter === it.key ? 'active' : ''}">${it.label}</button>
+        <button onclick="setFilter('${it.key}')" class="pill-btn ${it.extraClass} ${currentFilter === it.key ? 'active' : ''}">${it.label}</button>
       `).join('');
 
       updateTopReviewButton();
@@ -1962,6 +2160,13 @@
     }
 
     function setFilter(filterKey, targetWordId = null) {
+      if (filterKey === 'hard') {
+        const hardCount = getHardWordsList().length;
+        if (hardCount === 0) {
+          showToast('目前还没有正确率低于 70% 的难词，继续保持！');
+          return;
+        }
+      }
       if (filterKey === 'wrong') {
         const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
         if (validWrongCount === 0) {
@@ -2231,28 +2436,35 @@
         return;
       }
 
-      box.innerHTML = displayList.map(w => `
-        <div class="global-search-item">
-          <div style="min-width:0; flex:1;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-size:11px; color:#8C8F89; font-weight:600;">#${w.displayNo}</span>
-              <span style="font-size:17px; font-weight:700; color:#3A3D3B;">${w.kr}</span>
-              <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 8px; border-radius:999px;">${w.pos}</span>
-              <span style="font-size:11px; color:#7A7D77;">${getBatchLabel(w.batch)}</span>
+      box.innerHTML = displayList.map(w => {
+        const st = getWordStatMetrics(w.id);
+        const badgeHtml = st.total > 0
+          ? `<span class="stat-badge ${st.isHard ? 'hard' : (st.accuracy < 85 ? 'mid' : 'good')}">正确率 ${st.accuracy}%</span>`
+          : '';
+        return `
+          <div class="global-search-item">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:11px; color:#8C8F89; font-weight:600;">#${w.displayNo}</span>
+                <span style="font-size:17px; font-weight:700; color:#3A3D3B;">${w.kr}</span>
+                <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 8px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:11px; color:#7A7D77;">${getBatchLabel(w.batch)}</span>
+                ${badgeHtml}
+              </div>
+              <div style="font-size:14px; font-weight:600; color:#4A4D4A; margin-top:4px;">${w.zh}</div>
+              ${w.clue ? `<div style="font-size:11px; color:#8C8F89; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">💡 ${w.clue}</div>` : ''}
             </div>
-            <div style="font-size:14px; font-weight:600; color:#4A4D4A; margin-top:4px;">${w.zh}</div>
-            ${w.clue ? `<div style="font-size:11px; color:#8C8F89; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">💡 ${w.clue}</div>` : ''}
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <button type="button" onclick="speakKorean('${w.kr}')" style="border:none; width:32px; height:32px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:14px; cursor:pointer;" title="朗读发音">🔊</button>
+              <button type="button" onclick="jumpToWordCard(${w.id}, '${w.batch}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">去卡片 →</button>
+            </div>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-            <button type="button" onclick="speakKorean('${w.kr}')" style="border:none; width:32px; height:32px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:14px; cursor:pointer;" title="朗读发音">🔊</button>
-            <button type="button" onclick="jumpToWordCard(${w.id}, '${w.batch}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">去卡片 →</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // ==========================================
-    // 7. 刷词卡片逻辑（含断点续刷 + 移动端左右滑动切卡）
+    // 7. 刷词卡片逻辑（含断点续刷 + 移动端左右滑动切卡 + 掌握度徽章）
     // ==========================================
     function applyFilterToDeck(shuffle = false, targetWordId = null) {
       let list = [...getFilteredWords()];
@@ -2332,6 +2544,28 @@
       document.getElementById('card-zh').textContent = w.zh;
       document.getElementById('card-clue').textContent = w.clue || '结合日常语境与发音记忆';
       document.getElementById('card-detail').textContent = w.detail || '';
+
+      // 更新卡片正反面的单字测试档案徽章
+      const wStat = getWordStatMetrics(w.id);
+      const accPill = document.getElementById('card-accuracy-pill');
+      const backStats = document.getElementById('card-back-stats');
+      if (accPill) {
+        if (wStat.total === 0) {
+          accPill.className = 'stat-badge untested';
+          accPill.textContent = '未测试';
+        } else {
+          accPill.className = `stat-badge ${wStat.isHard ? 'hard' : (wStat.accuracy < 85 ? 'mid' : 'good')}`;
+          accPill.textContent = `正确率 ${wStat.accuracy}% · 练${wStat.total}次`;
+        }
+      }
+      if (backStats) {
+        if (wStat.total === 0) {
+          backStats.textContent = '尚未在测验中作答 · 再次点击翻回正面';
+        } else {
+          const intervalTxt = wStat.intervalDays > 0 ? ` · 间隔 ${wStat.intervalDays} 天` : '';
+          backStats.textContent = `累计练 ${wStat.total} 次（对 ${wStat.correct} / 错 ${wStat.wrong} · 正确率 ${wStat.accuracy}%） · 最近 ${wStat.lastDate}${intervalTxt}`;
+        }
+      }
 
       const starBtn = document.getElementById('card-star-btn');
       if (starBtn) {
@@ -2461,7 +2695,7 @@
     }
 
     // ==========================================
-    // 8. 四选一快速测验（含答对自动下一题协调）
+    // 8. 四选一快速测验（自动记录作答档案 + 答对自动下一题）
     // ==========================================
     function setQuizDirection(dir) {
       quizDirection = dir;
@@ -2543,7 +2777,8 @@
       if (quizAnswered) return;
       quizAnswered = true;
       quizTotal++;
-      recordWordStudied(currentQuizWord?.id);
+      recordWordPracticeResult(currentQuizWord?.id, isCorrect);
+      const st = getWordStatMetrics(currentQuizWord?.id);
 
       document.querySelectorAll('.quiz-opt-btn').forEach(b => {
         b.disabled = true;
@@ -2557,9 +2792,10 @@
       const nextBtn = document.getElementById('quiz-next-btn');
       if (isCorrect) {
         quizScore++;
+        renderFilterBar();
         fb.style.background = 'rgba(107,130,120,0.15)';
         fb.style.color = '#2F443B';
-        fb.innerHTML = `<strong>✅ 回答正确！</strong>「${currentQuizWord.kr}」：${currentQuizWord.zh}`;
+        fb.innerHTML = `<strong>✅ 回答正确！</strong>「${currentQuizWord.kr}」：${currentQuizWord.zh} <span style="opacity:0.75; font-size:12px;">（累计正确率 ${st.accuracy}%）</span>`;
         if (nextBtn) nextBtn.classList.toggle('hidden', autoAdvancePractice);
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
@@ -2577,7 +2813,7 @@
         renderFilterBar();
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
-        fb.innerHTML = `<strong>❌ 答错了（已加入错题）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
+        fb.innerHTML = `<strong>❌ 答错了（已记入错题 · 正确率 ${st.accuracy}%）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
         if (nextBtn) nextBtn.classList.remove('hidden');
         speakKorean(currentQuizWord.kr);
         updateQuizScoreUI();
@@ -2590,7 +2826,7 @@
     }
 
     // ==========================================
-    // 9. 拼写默写
+    // 9. 拼写默写（自动记录作答档案）
     // ==========================================
     function refillSpellPool() {
       const list = [...getFilteredWords()];
@@ -2652,16 +2888,20 @@
       if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus(); return; }
 
       spellTotal++;
-      recordWordStudied(currentSpellWord.id);
-      if (userVal === targetVal) {
+      const isCorrect = userVal === targetVal;
+      recordWordPracticeResult(currentSpellWord.id, isCorrect);
+      const st = getWordStatMetrics(currentSpellWord.id);
+
+      if (isCorrect) {
         spellScore++;
+        renderFilterBar();
         const prev = currentSpellWord;
         speakKorean(prev.kr);
         const bar = document.getElementById('spell-last-correct-bar');
         const txt = document.getElementById('spell-last-correct-text');
         const aBtn = document.getElementById('spell-last-audio-btn');
         if (bar && txt) {
-          txt.textContent = `✅ 上一词正确：${prev.kr} — ${prev.zh}`;
+          txt.textContent = `✅ 上一词正确：${prev.kr} — ${prev.zh}（正确率 ${st.accuracy}%）`;
           bar.classList.remove('hidden');
         }
         if (aBtn) aBtn.onclick = () => speakKorean(prev.kr);
@@ -2677,7 +2917,7 @@
         const fb = document.getElementById('spell-feedback');
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
-        fb.innerHTML = `<strong>❌ 拼写有误（已加入错题）：</strong>你的输入 <span style="text-decoration:line-through;">${inp.value}</span> ➔ 正确：<strong>${currentSpellWord.kr}</strong>`;
+        fb.innerHTML = `<strong>❌ 拼写有误（已记入错题 · 正确率 ${st.accuracy}%）：</strong>你的输入 <span style="text-decoration:line-through;">${inp.value}</span> ➔ 正确：<strong>${currentSpellWord.kr}</strong>`;
         document.getElementById('spell-action-row').classList.add('hidden');
         document.getElementById('spell-bottom-bar').classList.remove('hidden');
       }
@@ -2691,7 +2931,7 @@
     }
 
     // ==========================================
-    // 10. 语境与语法精练（智能例句挖空 + 每组精选10题 + 错题收录 + 答对自动下一题）
+    // 10. 语境与语法精练（自动记录作答档案 + 智能例句挖空）
     // ==========================================
     function generateAutoContextForWord(word) {
       let samePos = VOCAB_DATA.filter(w => w.id !== word.id && w.pos === word.pos);
@@ -2749,11 +2989,11 @@
     function applyFilterToContext(shuffle = false) {
       clearTimeout(ctxAutoTimer);
       let list = [...BASE_CONTEXT_QUESTIONS];
-      if (currentFilter !== 'all' && currentFilter !== 'wrong') {
+      if (currentFilter !== 'all' && currentFilter !== 'wrong' && currentFilter !== 'hard') {
         const matched = list.filter(q => q.batch === currentFilter);
         if (matched.length > 0) list = matched;
         else list = buildSmartContextPool(getFilteredWords());
-      } else if (currentFilter === 'wrong') {
+      } else if (currentFilter === 'wrong' || currentFilter === 'hard') {
         list = buildSmartContextPool(getFilteredWords());
       }
       if (shuffle) list.sort(() => Math.random() - 0.5);
@@ -2794,6 +3034,12 @@
       if (ctxAnswered) return;
       ctxAnswered = true;
       const item = filteredContextList[ctxIndex];
+      const targetWordId = item.wordId || VOCAB_DATA.find(w => w.kr === item.answerKr)?.id;
+
+      if (targetWordId) {
+        recordWordPracticeResult(targetWordId, isCorrect);
+        renderFilterBar();
+      }
 
       document.querySelectorAll('.ctx-opt-btn').forEach(b => {
         b.disabled = true;
@@ -2810,7 +3056,7 @@
         expEl.textContent = item.explanation;
         expEl.classList.remove('hidden');
 
-        const speakTarget = item.answerKr || (VOCAB_DATA.find(w => w.id === item.wordId)?.kr) || '';
+        const speakTarget = item.answerKr || (VOCAB_DATA.find(w => w.id === targetWordId)?.kr) || '';
         speakKorean(speakTarget, () => {
           if (autoAdvancePractice && currentTab === 'context' && ctxAnswered) {
             ctxAutoTimer = setTimeout(() => {
@@ -2820,11 +3066,12 @@
         });
       } else {
         let addedHint = '';
-        if (item.wordId && VOCAB_DATA.some(w => w.id === item.wordId)) {
-          wrongIds.add(item.wordId);
+        if (targetWordId && VOCAB_DATA.some(w => w.id === targetWordId)) {
+          wrongIds.add(targetWordId);
           saveWrongIds();
           renderFilterBar();
-          addedHint = '（已自动收录至 ⭐ 错题本）\n';
+          const st = getWordStatMetrics(targetWordId);
+          addedHint = `（已收录至错题本 · 当前正确率 ${st.accuracy}%）\n`;
         }
         expEl.style.background = 'rgba(200,109,91,0.12)';
         expEl.style.borderColor = 'rgba(200,109,91,0.32)';
@@ -2852,8 +3099,19 @@
     }
 
     // ==========================================
-    // 11. 词表渲染与导入备份
+    // 11. 词表渲染（难度徽章 + 最近复习日期 + 按错误率排序）与 CSV/JSON 报表导出
     // ==========================================
+    function toggleListSortByError() {
+      listSortByError = !listSortByError;
+      const btn = document.getElementById('list-sort-error-btn');
+      if (btn) {
+        btn.classList.toggle('active', listSortByError);
+        btn.textContent = listSortByError ? '📉 已按错误率排序' : '📉 按错误率排序';
+      }
+      renderWordList();
+      showToast(listSortByError ? '已按错误率从高到低排列（错误率高优先）' : '已恢复默认编号排序');
+    }
+
     function setListMaskMode(mode) {
       listMaskMode = mode;
       ['none', 'kr', 'zh'].forEach(m => {
@@ -2885,7 +3143,9 @@
         saveDeletedBaseIds();
       }
       wrongIds.delete(id);
+      delete wordStats[id];
       saveWrongIds();
+      saveWordStats();
       rebuildVocabData();
       renderFilterBar();
       applyFilterToDeck(false);
@@ -2898,7 +3158,7 @@
       const container = document.getElementById('word-list-container');
       if (!container) return;
       const kw = (document.getElementById('search-input')?.value || '').trim().toLowerCase().replace(/^#/, '');
-      let list = getFilteredWords();
+      let list = [...getFilteredWords()];
       if (kw) {
         list = list.filter(w =>
           w.kr.toLowerCase().includes(kw) ||
@@ -2907,12 +3167,41 @@
           String(w.displayNo) === kw
         );
       }
+
+      if (listSortByError) {
+        list.sort((a, b) => {
+          const sa = getWordStatMetrics(a.id);
+          const sb = getWordStatMetrics(b.id);
+          // 未测试过的词排在已测试词之后
+          if (sa.total === 0 && sb.total === 0) return a.displayNo - b.displayNo;
+          if (sa.total === 0) return 1;
+          if (sb.total === 0) return -1;
+          // 错误率从高到低（即正确率从低到高），其次按答错次数从多到少
+          if (sb.errorRate !== sa.errorRate) return sb.errorRate - sa.errorRate;
+          if (sb.wrong !== sa.wrong) return sb.wrong - sa.wrong;
+          return a.displayNo - b.displayNo;
+        });
+      }
+
       if (list.length === 0) {
         container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#8C8F89;">没有找到匹配的单词</div>`;
         return;
       }
+
       container.innerHTML = list.map(w => {
         const isStar = wrongIds.has(w.id);
+        const st = getWordStatMetrics(w.id);
+
+        let statBadgeHtml = '';
+        if (st.total === 0) {
+          statBadgeHtml = `<span class="stat-badge untested">尚未练习</span>`;
+        } else {
+          const badgeCls = st.isHard ? 'hard' : (st.accuracy < 85 ? 'mid' : 'good');
+          const wrongPart = st.wrong > 0 ? ` · 错${st.wrong}次` : ` · 练${st.total}次`;
+          const datePart = st.lastDate ? ` · ${st.lastDate.slice(5)}` : '';
+          statBadgeHtml = `<span class="stat-badge ${badgeCls}">正确率 ${st.accuracy}%${wrongPart}${datePart}</span>`;
+        }
+
         const krHtml = listMaskMode === 'kr'
           ? `<span onclick="this.textContent='${w.kr}'; this.style.background='transparent'; this.style.color='#3A3D3B'" style="font-size:19px; font-weight:700; padding:2px 10px; border-radius:8px; background:#EAE6DF; color:transparent; cursor:pointer;">${w.kr}</span>`
           : `<span style="font-size:19px; font-weight:700; color:#3A3D3B;">${w.kr}</span>`;
@@ -2927,16 +3216,17 @@
                 <span style="font-size:12px; color:#8C8F89;">#${w.displayNo}</span>
                 ${krHtml}
               </div>
-              <div style="display:flex; align-items:center; gap:4px;">
+              <div style="display:flex; align-items:center; gap:4px; shrink:0;">
                 <button onclick="speakKorean('${w.kr}')" style="border:none; background:transparent; cursor:pointer; font-size:14px;">🔊</button>
                 <button onclick="toggleListStar(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:18px; color:${isStar ? '#D4A359' : '#C7C3BA'};">${isStar ? '★' : '☆'}</button>
                 <button onclick="deleteWordById(${w.id})" style="border:none; background:transparent; cursor:pointer; font-size:13px; color:#8C8F89;">🗑️</button>
               </div>
             </div>
             <div>
-              <div style="display:flex; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 10px; border-radius:999px;">${w.pos}</span>
                 <span style="font-size:12px; color:#8C8F89;">${getBatchLabel(w.batch)}</span>
+                ${statBadgeHtml}
               </div>
               ${zhHtml}
               ${w.clue ? `<p style="margin:6px 0 0; font-size:12px; color:#7A7D77; line-height:1.45;">💡 ${w.clue}</p>` : ''}
@@ -2966,6 +3256,9 @@
 
     function openImportModal() {
       document.getElementById('custom-word-count').textContent = customWords.length;
+      const trackedCount = VOCAB_DATA.filter(w => (wordStats[w.id]?.total || 0) > 0).length;
+      const trackedEl = document.getElementById('tracked-word-count');
+      if (trackedEl) trackedEl.textContent = trackedCount;
       populateImportTargetSelect();
       document.getElementById('import-modal').classList.remove('hidden');
     }
@@ -3018,8 +3311,79 @@
       showToast(`成功导入 ${addedCount} 个新词${targetDesc}！`);
     }
 
+    // 导出复习记录明细表（CSV / Excel 兼容 UTF-8 BOM）
+    function exportReviewReportCSV() {
+      const escapeCsv = (val) => {
+        const str = String(val ?? '');
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const headers = [
+        '编号',
+        '韩语单词',
+        '词性',
+        '中文释义',
+        '所属分组日期',
+        '是否难词/错题',
+        '总练习次数',
+        '答对次数',
+        '答错次数',
+        '正确率(%)',
+        '最近复习日期',
+        '距今未复习天数',
+        '上次复习间隔天数',
+        '历次复习日期记录'
+      ];
+
+      const rows = VOCAB_DATA.map(w => {
+        const st = getWordStatMetrics(w.id);
+        const rawRec = wordStats[w.id];
+        const historyStr = rawRec && Array.isArray(rawRec.historyDates) && rawRec.historyDates.length > 0
+          ? rawRec.historyDates.join(' / ')
+          : '';
+        return [
+          w.displayNo,
+          w.kr,
+          w.pos,
+          w.zh,
+          getBatchLabel(w.batch),
+          (st.isHard || wrongIds.has(w.id)) ? '是' : '否',
+          st.total,
+          st.correct,
+          st.wrong,
+          st.total > 0 ? `${st.accuracy}%` : '未测试',
+          st.lastDate || '未复习',
+          st.daysSinceLast !== null ? st.daysSinceLast : '-',
+          st.total > 1 ? st.intervalDays : (st.total === 1 ? 0 : '-'),
+          historyStr
+        ].map(escapeCsv).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `HangulZone_复习明细报表_${getTodayIso()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📊 已导出复习明细报表（CSV / Excel 可直接打开）');
+    }
+
     function exportBackupJSON() {
-      const payload = { app: 'HangulZone', exportedAt: new Date().toISOString(), customWords, deletedBaseIds: Array.from(deletedBaseIds), wrongIds: Array.from(wrongIds), ebbinghausRecords };
+      const payload = {
+        app: 'HangulZone',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        customWords,
+        deletedBaseIds: Array.from(deletedBaseIds),
+        wrongIds: Array.from(wrongIds),
+        wordStats,
+        ebbinghausRecords
+      };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3027,7 +3391,7 @@
       a.download = `HangulZone_backup_${getTodayIso()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已导出备份文件');
+      showToast('已导出 JSON 完整备份（含所有单字学习档案）');
     }
 
     function importBackupJSON(e) {
@@ -3040,11 +3404,21 @@
           if (Array.isArray(d.customWords)) customWords = d.customWords;
           if (Array.isArray(d.deletedBaseIds)) deletedBaseIds = new Set(d.deletedBaseIds);
           if (Array.isArray(d.wrongIds)) wrongIds = new Set(d.wrongIds);
+          if (d.wordStats && typeof d.wordStats === 'object') wordStats = d.wordStats;
           if (d.ebbinghausRecords) ebbinghausRecords = d.ebbinghausRecords;
-          saveCustomWords(); saveDeletedBaseIds(); saveWrongIds(); saveEbbinghaus();
-          rebuildVocabData(); renderFilterBar(); applyFilterToDeck(false); applyFilterToContext(false); renderCard(false); renderWordList();
+          saveCustomWords();
+          saveDeletedBaseIds();
+          saveWrongIds();
+          saveWordStats();
+          saveEbbinghaus();
+          rebuildVocabData();
+          renderFilterBar();
+          applyFilterToDeck(false);
+          applyFilterToContext(false);
+          renderCard(false);
+          renderWordList();
           closeImportModal();
-          showToast('备份恢复成功！');
+          showToast('备份恢复成功（含所有单词对错与复习日期档案）！');
         } catch (err) { showToast('备份文件格式错误'); }
         e.target.value = '';
       };
