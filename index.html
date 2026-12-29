@@ -1123,6 +1123,7 @@
             <span id="spell-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
             <span>正确：<strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
             <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
+            <button type="button" id="spell-checkin-btn" onclick="markCurrentBatchLearnedToday(currentSpellWord)" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">📅 完成今日复习</button>
           </div>
         </div>
 
@@ -2725,8 +2726,8 @@
       }).join('');
     }
 
-    function markCurrentBatchLearnedToday() {
-      const w = deckWords[deckIndex];
+    function markCurrentBatchLearnedToday(word) {
+      const w = word || deckWords[deckIndex];
       if (!w) return;
       const bKey = w.batch;
       const st = getBatchStatusInfo(bKey);
@@ -2739,6 +2740,7 @@
         saveEbbinghaus();
         renderFilterBar();
         renderCard(false);
+        updateSpellCheckinBtn();
         showToast(rec.stageIndex >= EBBINGHAUS_STAGES.length
           ? `📁 ${getBatchLabel(bKey)} 已完成全部周期，归档为已掌握！`
           : `✅ 已完成 ${getBatchLabel(bKey)} 今日复习！`);
@@ -2753,6 +2755,7 @@
       saveEbbinghaus();
       renderFilterBar();
       renderCard(false);
+      updateSpellCheckinBtn();
       showToast(`📅 已打卡 ${getBatchLabel(bKey)}，明天起按艾宾浩斯曲线推送复习`);
     }
 
@@ -3446,11 +3449,36 @@
       document.getElementById('spell-round-progress').textContent = `本轮剩余: ${spellPool.length}`;
     }
 
+
+    function updateSpellCheckinBtn() {
+      const btn = document.getElementById('spell-checkin-btn');
+      if (!btn || !currentSpellWord) return;
+      const st = getBatchStatusInfo(currentSpellWord.batch);
+      if (st.status === 'due') {
+        btn.textContent = '🟠 完成今日复习';
+        btn.style.background = 'rgba(212,163,89,0.22)';
+        btn.style.color = '#8A6526';
+      } else if (st.status === 'mastered') {
+        btn.textContent = '📁 已掌握';
+        btn.style.background = 'rgba(107,130,120,0.16)';
+        btn.style.color = 'var(--accent-dark)';
+      } else if (st.status === 'active') {
+        btn.textContent = '🟢 巩固中';
+        btn.style.background = 'rgba(255,255,255,0.75)';
+        btn.style.color = 'var(--accent-dark)';
+      } else {
+        btn.textContent = '📅 打卡今日已学';
+        btn.style.background = 'rgba(255,255,255,0.75)';
+        btn.style.color = 'var(--accent-dark)';
+      }
+    }
+
     function nextSpellWord(keepFocus = true) {
       if (spellPool.length === 0) refillSpellPool();
       currentSpellWord = spellPool.pop();
       spellAnswered = false;
       updateSpellScoreUI();
+      updateSpellCheckinBtn();
 
       document.getElementById('spell-pos').textContent = `${currentSpellWord.pos} · ${getBatchLabel(currentSpellWord.batch)}`;
       document.getElementById('spell-len').textContent = `${currentSpellWord.kr.replace(/\s+/g, '').length} 个音节`;
