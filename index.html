@@ -168,6 +168,45 @@
 
 
 
+
+    #bg-layer {
+      position: fixed; inset: 0; z-index: -1;
+      background-size: cover; background-position: center;
+      opacity: 0; transition: opacity 0.6s ease;
+    }
+    #bg-layer.on { opacity: 0.38; }
+    #bg-picker {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(30,40,50,0.42);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    #bg-picker.hidden { display: none; }
+    .bg-picker-sheet {
+      background: #FBFAF7; width: 100%; max-width: 520px;
+      border-radius: 24px 24px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .bg-picker-title { font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 14px; }
+    .bg-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .bg-option {
+      border: none; background: none; cursor: pointer; padding: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--text-sub);
+    }
+    .bg-thumb {
+      width: 100%; aspect-ratio: 3/4; border-radius: 14px;
+      background-size: cover; background-position: center;
+      border: 2px solid rgba(0,0,0,0.08);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .bg-thumb-none { background: #F2F0EB; }
+    .bg-thumb-random { background: linear-gradient(135deg,#BFE0F2,#F6D9A8); }
+    .bg-option.selected .bg-thumb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .bg-picker-close {
+      width: 100%; margin-top: 16px; border: none; cursor: pointer;
+      background: var(--bg-pill); color: var(--text-main);
+      font-size: 14px; font-weight: 700; padding: 12px 0; border-radius: 14px;
+    }
+
     #splash {
       position: fixed; inset: 0; z-index: 200;
       background: url('header-sea.jpg') center 58% / cover no-repeat;
@@ -841,6 +880,21 @@
   </aside>
 
 
+  <div id="bg-layer" aria-hidden="true"></div>
+  <div id="bg-picker" class="hidden" onclick="if(event.target===this)closeBgPicker()">
+    <div class="bg-picker-sheet">
+      <div class="bg-picker-title">选择背景</div>
+      <div class="bg-picker-grid">
+        <button class="bg-option" onclick="setBackground('none')"><span class="bg-thumb bg-thumb-none"></span>无背景</button>
+        <button class="bg-option" onclick="setBackground('bg-sea.jpg')"><span class="bg-thumb" style="background-image:url('bg-sea.jpg')"></span>海边</button>
+        <button class="bg-option" onclick="setBackground('bg-street.jpg')"><span class="bg-thumb" style="background-image:url('bg-street.jpg')"></span>街道</button>
+        <button class="bg-option" onclick="setBackground('bg-window.jpg')"><span class="bg-thumb" style="background-image:url('bg-window.jpg')"></span>窗边</button>
+        <button class="bg-option" onclick="setBackground('random')"><span class="bg-thumb bg-thumb-random">🎲</span>每次随机</button>
+      </div>
+      <button class="bg-picker-close" onclick="closeBgPicker()">关闭</button>
+    </div>
+  </div>
+
   <!-- 开屏：海边照片 + 每日一句，点一下或稍等自动消失 -->
   <div id="splash" onclick="dismissSplash()">
     <div class="splash-inner">
@@ -866,6 +920,7 @@
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
               🔊 常速
             </button>
+            <button onclick="openBgPicker()" title="选择背景" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
               ➕ 导入
             </button>
@@ -2905,6 +2960,38 @@
       if (zhEl) zhEl.textContent = zh;
       if (dateEl) dateEl.textContent = `${now.getFullYear()} · ${now.getMonth() + 1} · ${now.getDate()}`;
       setTimeout(dismissSplash, 3200);
+    })();
+
+
+    // 可选背景：无 / 三张海洋天空照片 / 每次打开随机
+    const BG_CHOICES = ['bg-sea.jpg', 'bg-street.jpg', 'bg-window.jpg'];
+    function applyBackground(choice) {
+      const layer = document.getElementById('bg-layer');
+      if (!layer) return;
+      let file = choice;
+      if (choice === 'random') file = BG_CHOICES[Math.floor(Math.random() * BG_CHOICES.length)];
+      if (!file || file === 'none') {
+        layer.classList.remove('on');
+        layer.style.backgroundImage = '';
+      } else {
+        layer.style.backgroundImage = `url('${file}')`;
+        layer.classList.add('on');
+      }
+      document.querySelectorAll('.bg-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.getAttribute('onclick')?.includes(`'${choice}'`));
+      });
+    }
+    function setBackground(choice) {
+      try { localStorage.setItem('hangulzone_background_v1', choice); } catch (e) {}
+      applyBackground(choice);
+      closeBgPicker();
+    }
+    function openBgPicker() { document.getElementById('bg-picker')?.classList.remove('hidden'); }
+    function closeBgPicker() { document.getElementById('bg-picker')?.classList.add('hidden'); }
+    (function initBackground() {
+      let saved = 'none';
+      try { saved = localStorage.getItem('hangulzone_background_v1') || 'none'; } catch (e) {}
+      applyBackground(saved);
     })();
 
     function renderCard(triggerAutoSpeak = false) {
