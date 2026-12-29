@@ -2761,7 +2761,7 @@
       return ''; // 巩固中/已掌握：今天已打过，不重复推进
     }
 
-    function completeRound(mode, bKey, correct, total) {
+    function completeRound(mode, bKey, correct, total, doCheckin = false) {
       if (!total) return;
       roundHistory.unshift({
         date: getTodayIso(), mode: mode,
@@ -2770,7 +2770,7 @@
       });
       roundHistory = roundHistory.slice(0, 200);
       try { localStorage.setItem('hangulzone_round_history_v1', JSON.stringify(roundHistory)); } catch(e) {}
-      const autoMsg = autoCheckinBatch(bKey);
+      const autoMsg = doCheckin ? autoCheckinBatch(bKey) : '';
       const scoreText = (correct === null || correct === undefined)
         ? `看完 ${total} 词`
         : `对 ${correct}/${total}（${Math.round(correct / total * 100)}%）`;
@@ -3552,7 +3552,7 @@
     function nextSpellWord(keepFocus = true) {
       if (spellPool.length === 0) {
         if (spellTotal > 0) {
-          completeRound('拼写默写', getRoundBatchKey(getFilteredWords()), spellScore, spellTotal);
+          completeRound('拼写默写', getRoundBatchKey(getFilteredWords()), spellScore, spellTotal, true);
           spellScore = 0; spellTotal = 0;
         }
         refillSpellPool();
