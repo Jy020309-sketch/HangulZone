@@ -1119,8 +1119,28 @@
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
           <label for="import-target-batch" style="font-size:13px; font-weight:600; color:var(--text-main);">📅 目标日期分组</label>
           <select id="import-target-batch" style="border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 12px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; cursor:pointer;">
-            <option value="auto">自动顺延分配新日期（每42词一组）</option>
+            <option value="auto">自动顺延分配新日期（每63词一组）</option>
           </select>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <label for="daily-goal-input" style="font-size:13px; font-weight:600; color:var(--text-main);">🎯 每天新词目标（词/天）</label>
+          <input id="daily-goal-input" type="number" min="1" max="500" value="63" onchange="updateDailyGoal(this.value)" style="width:84px; border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; text-align:center;" />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <label for="gemini-key-input" style="font-size:13px; font-weight:600; color:var(--text-main);">🎙️ Gemini 语音（真人感朗读）</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="gemini-key-input" type="password" placeholder="粘贴你的 Gemini API Key（只存在本机浏览器）" onchange="updateGeminiKey(this.value)" style="flex:1; min-width:180px; border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; outline:none;" />
+            <select id="gemini-voice-select" onchange="updateGeminiVoice(this.value)" style="border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; cursor:pointer;">
+              <option value="Aoede">Aoede · 轻盈女声</option>
+              <option value="Kore">Kore · 沉稳女声</option>
+              <option value="Leda">Leda · 年轻女声</option>
+              <option value="Sulafat">Sulafat · 温暖女声</option>
+              <option value="Zephyr">Zephyr · 明亮女声</option>
+            </select>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted);">Key 在 Google AI Studio 免费申请，只保存在你这台设备的浏览器里，不会上传到网站代码。没填 Key 或请求失败时自动用系统语音。</div>
         </div>
 
         <!-- 自定义手机主屏幕 App 图标 -->
@@ -1646,7 +1666,12 @@
       CUSTOM_ICON: 'hangulzone_custom_app_icon_v1',
       AUTO_SPEAK_CARD: 'hangulzone_auto_speak_card_v1',
       AUTO_NEXT_PRACTICE: 'hangulzone_auto_next_practice_v1',
-      DECK_POSITIONS: 'hangulzone_deck_positions_v1'
+      DECK_POSITIONS: 'hangulzone_deck_positions_v1',
+      DAILY_GOAL: 'hangulzone_daily_goal_v1',
+      BATCH_DATES: 'hangulzone_batch_dates_v1',
+      WRONG_BOOK: 'hangulzone_wrong_book_v1',
+      GEMINI_KEY: 'hangulzone_gemini_api_key_v1',
+      GEMINI_VOICE: 'hangulzone_gemini_voice_v1'
     };
 
     const EBBINGHAUS_STAGES = [1, 2, 4, 7, 15, 30];
@@ -1666,6 +1691,13 @@
     let autoSpeakCard = false;
     let autoAdvancePractice = true;
     let deckPositions = {};
+    let dailyGoal = 63; // 2027年1月起每天新词目标，可在导入弹窗修改
+    let batchDates = {};
+    let wrongBookIds = new Set();
+    let geminiApiKey = '';
+    let geminiVoice = 'Aoede';
+    const geminiAudioCache = new Map(); // text -> objectURL，同一词不重复请求
+    let currentAudioEl = null; // 真错题本（答错自动进、连对毕业），与星标收藏 wrongIds 分开 // batchKey -> 实际学习日期 ISO（新批次用真实日期，不再按11月26日起推算）
 
     let deckWords = [];
     let deckIndex = 0;
@@ -1721,11 +1753,44 @@
     }
 
     function getBatchLabel(batchKey) {
+      const iso = batchDates[batchKey];
+      if (iso) {
+        const [y, mo, d] = iso.split('-').map(Number);
+        return `${mo}월 ${d}일`;
+      }
       const m = String(batchKey || '').match(/^batch(\d+)$/);
       const idx = m ? parseInt(m[1], 10) - 1 : 0;
-      const baseDate = new Date(2026, 10, 26); // 11월 26일
+      const baseDate = new Date(2026, 10, 26); // 旧批次：11월 26일 起逐日顺延
       baseDate.setDate(baseDate.getDate() + idx);
       return `${baseDate.getMonth() + 1}월 ${baseDate.getDate()}일`;
+    }
+
+    function addDaysIso(iso, days) {
+      const [y, mo, d] = iso.split('-').map(Number);
+      const dt = new Date(y, mo - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function saveDailyGoal() {
+      try { localStorage.setItem(STORAGE_KEYS.DAILY_GOAL, String(dailyGoal)); } catch (e) {}
+    }
+    function saveBatchDates() {
+      try { localStorage.setItem(STORAGE_KEYS.BATCH_DATES, JSON.stringify(batchDates)); } catch (e) {}
+    }
+
+    // 旧数据迁移：无 batch 字段的自定义词原本按每42词自动分组（batch4起）。
+    // 改成63词/天之前，先把旧分组写死保存，避免已有词组被重新切分。
+    function migrateLegacyCustomBatches() {
+      let autoCounter = 0;
+      let changed = false;
+      customWords.forEach(cw => {
+        if (!cw.batch || !/^batch\d+$/.test(cw.batch)) {
+          cw.batch = `batch${4 + Math.floor(autoCounter / 42)}`;
+          autoCounter++;
+          changed = true;
+        }
+      });
+      if (changed) saveCustomWords();
     }
 
     function getBatchStatusInfo(batchKey) {
@@ -1809,6 +1874,16 @@
         history.push(today);
       }
 
+      let streak = prev.streak || 0;
+      let streakDays = Array.isArray(prev.streakDays) ? [...prev.streakDays] : [];
+      if (isCorrect) {
+        streak += 1;
+        if (!streakDays.includes(today)) streakDays.push(today);
+      } else {
+        streak = 0;
+        streakDays = [];
+      }
+
       wordStats[wordId] = {
         total: (prev.total || 0) + 1,
         correct: (prev.correct || 0) + (isCorrect ? 1 : 0),
@@ -1816,8 +1891,21 @@
         lastDate: today,
         prevDate: nextPrevDate,
         intervalDays: nextInterval,
-        historyDates: history.slice(-30)
+        historyDates: history.slice(-30),
+        streak,
+        streakDays: streakDays.slice(-7)
       };
+
+      // 错题本机制：答错自动进本；连对 3 次且跨至少 2 天，毕业移出
+      if (!isCorrect) {
+        if (!wrongBookIds.has(wordId)) { wrongBookIds.add(wordId); saveWrongBook(); }
+      } else if (wrongBookIds.has(wordId) && streak >= 3 && streakDays.length >= 2) {
+        wrongBookIds.delete(wordId);
+        saveWrongBook();
+        const w = VOCAB_DATA.find(x => x.id === wordId);
+        showToast(`🎓 「${w ? w.kr : ''}」连对 ${streak} 次，错题本毕业！还剩 ${wrongBookIds.size} 个`);
+        renderFilterBar();
+      }
 
       saveWordStats();
       recordWordStudied(wordId);
@@ -1862,7 +1950,25 @@
         if (sAutoNext !== null) autoAdvancePractice = sAutoNext === 'true';
         const sPos = localStorage.getItem(STORAGE_KEYS.DECK_POSITIONS);
         if (sPos) deckPositions = JSON.parse(sPos) || {};
+        const sGoal = localStorage.getItem(STORAGE_KEYS.DAILY_GOAL);
+        if (sGoal && !isNaN(parseInt(sGoal, 10))) dailyGoal = Math.max(1, parseInt(sGoal, 10));
+        const sBd = localStorage.getItem(STORAGE_KEYS.BATCH_DATES);
+        if (sBd) batchDates = JSON.parse(sBd) || {};
+        geminiApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+        geminiVoice = localStorage.getItem(STORAGE_KEYS.GEMINI_VOICE) || 'Aoede';
+        const swb = localStorage.getItem(STORAGE_KEYS.WRONG_BOOK);
+        if (swb) {
+          wrongBookIds = new Set(JSON.parse(swb) || []);
+        } else {
+          // 首次启用错题本：用历史答题记录播种——答错过的词进错题本，
+          // 只收藏没答错过的不进（星标收藏保持原样）
+          Object.keys(wordStats).forEach(id => {
+            if ((wordStats[id]?.wrong || 0) > 0) wrongBookIds.add(Number(id));
+          });
+          saveWrongBook();
+        }
       } catch (e) {}
+      migrateLegacyCustomBatches();
       rebuildVocabData();
     }
 
@@ -1877,6 +1983,9 @@
     }
     function saveDeletedBaseIds() {
       try { localStorage.setItem(STORAGE_KEYS.DELETED_BASE_IDS, JSON.stringify(Array.from(deletedBaseIds))); } catch (e) {}
+    }
+    function saveWrongBook() {
+      try { localStorage.setItem(STORAGE_KEYS.WRONG_BOOK, JSON.stringify(Array.from(wrongBookIds))); } catch (e) {}
     }
     function saveWrongIds() {
       try { localStorage.setItem(STORAGE_KEYS.WRONG_IDS, JSON.stringify(Array.from(wrongIds))); } catch (e) {}
@@ -1907,14 +2016,8 @@
       const activeBase = BASE_VOCAB_DATA.filter(w => !deletedBaseIds.has(w.id));
       const baseMaxBatch = 3;
 
-      let autoCounter = 0;
       const formattedCustom = customWords.map((cw, idx) => {
-        let assignedBatch = cw.batch;
-        if (!assignedBatch || !/^batch\d+$/.test(assignedBatch)) {
-          const batchNum = baseMaxBatch + 1 + Math.floor(autoCounter / 42);
-          assignedBatch = `batch${batchNum}`;
-          autoCounter++;
-        }
+        const assignedBatch = (cw.batch && /^batch\d+$/.test(cw.batch)) ? cw.batch : `batch${baseMaxBatch + 1}`;
         return {
           id: 10000 + idx + 1,
           customIdx: idx,
@@ -2020,7 +2123,80 @@
       showToast(autoAdvancePractice ? '⚡ 答对听完发音后将自动下一题' : '⏸️ 已切换为手动点下一题');
     }
 
+    function updateGeminiKey(val) {
+      geminiApiKey = (val || '').trim();
+      try { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiApiKey); } catch (e) {}
+      geminiAudioCache.clear();
+      showToast(geminiApiKey ? '🎙️ Gemini 语音已启用，点发音试试' : '已清除 Key，恢复系统语音');
+    }
+    function updateGeminiVoice(val) {
+      geminiVoice = val || 'Aoede';
+      try { localStorage.setItem(STORAGE_KEYS.GEMINI_VOICE, geminiVoice); } catch (e) {}
+      geminiAudioCache.clear();
+    }
+
+    function pcmBase64ToWavUrl(b64, rate = 24000) {
+      const bin = atob(b64);
+      const pcm = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) pcm[i] = bin.charCodeAt(i);
+      const buf = new ArrayBuffer(44 + pcm.length);
+      const v = new DataView(buf);
+      const wstr = (off, str) => { for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i)); };
+      wstr(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); wstr(8, 'WAVE');
+      wstr(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      wstr(36, 'data'); v.setUint32(40, pcm.length, true);
+      new Uint8Array(buf, 44).set(pcm);
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    async function speakWithGemini(text, onFinished) {
+      const cacheKey = geminiVoice + '|' + text;
+      let url = geminiAudioCache.get(cacheKey);
+      if (!url) {
+        const resp = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiApiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Read the following Korean word or sentence aloud naturally, at a clear learning pace: ${text}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: geminiVoice } } }
+              }
+            })
+          }
+        );
+        if (!resp.ok) throw new Error('Gemini TTS ' + resp.status);
+        const data = await resp.json();
+        const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+        if (!b64) throw new Error('Gemini TTS 无音频');
+        url = pcmBase64ToWavUrl(b64);
+        geminiAudioCache.set(cacheKey, url);
+      }
+      if (currentAudioEl) { currentAudioEl.pause(); }
+      const audio = new Audio(url);
+      currentAudioEl = audio;
+      audio.playbackRate = currentSpeechRate < 0.8 ? 0.75 : 1;
+      let called = false;
+      const finishOnce = () => { if (!called) { called = true; if (typeof onFinished === 'function') onFinished(); } };
+      audio.onended = () => setTimeout(finishOnce, 220);
+      audio.onerror = finishOnce;
+      if (typeof onFinished === 'function') setTimeout(finishOnce, 6000);
+      await audio.play();
+    }
+
     function speakKorean(text, onFinished = null) {
+      if (!text) { if (typeof onFinished === 'function') setTimeout(onFinished, 300); return; }
+      if (geminiApiKey) {
+        speakWithGemini(text, onFinished).catch(() => speakWithSystemVoice(text, onFinished));
+        return;
+      }
+      speakWithSystemVoice(text, onFinished);
+    }
+
+    function speakWithSystemVoice(text, onFinished = null) {
       if (!text || !('speechSynthesis' in window)) {
         if (typeof onFinished === 'function') setTimeout(onFinished, 850);
         return;
@@ -2100,6 +2276,15 @@
         const starred = VOCAB_DATA.filter(w => wrongIds.has(w.id));
         return starred.length > 0 ? starred : VOCAB_DATA;
       }
+      if (currentFilter === 'wrongbook') {
+        const list = VOCAB_DATA.filter(w => wrongBookIds.has(w.id));
+        list.sort((a, b) => {
+          const sa = wordStats[a.id] || {}, sb = wordStats[b.id] || {};
+          if ((sb.wrong || 0) !== (sa.wrong || 0)) return (sb.wrong || 0) - (sa.wrong || 0);
+          return (sa.streak || 0) - (sb.streak || 0);
+        });
+        return list.length > 0 ? list : VOCAB_DATA;
+      }
       return VOCAB_DATA.filter(w => w.batch === currentFilter);
     }
 
@@ -2128,8 +2313,13 @@
         extraClass: 'hard-pill'
       });
       items.push({
+        key: 'wrongbook',
+        label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`,
+        extraClass: 'hard-pill'
+      });
+      items.push({
         key: 'wrong',
-        label: `⭐ 错题 (${validWrongCount})`,
+        label: `⭐ 收藏 (${validWrongCount})`,
         extraClass: ''
       });
 
@@ -2165,9 +2355,17 @@
       if (filterKey === 'wrong') {
         const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
         if (validWrongCount === 0) {
-          showToast('当前还没有收藏或错题');
+          showToast('当前还没有收藏');
           return;
         }
+      }
+      if (filterKey === 'wrongbook') {
+        const cnt = VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length;
+        if (cnt === 0) {
+          showToast('🎓 错题本是空的，全部毕业了');
+          return;
+        }
+        showToast(`📕 错题专练：${cnt} 个词，连对3次（跨2天）毕业`);
       }
       clearTimeout(quizAutoTimer);
       clearTimeout(ctxAutoTimer);
@@ -2798,8 +2996,6 @@
           }
         });
       } else {
-        wrongIds.add(currentQuizWord.id);
-        saveWrongIds();
         renderFilterBar();
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
@@ -2906,8 +3102,6 @@
         nextSpellWord(true);
       } else {
         spellAnswered = true;
-        wrongIds.add(currentSpellWord.id);
-        saveWrongIds();
         renderFilterBar();
         updateSpellScoreUI();
         speakKorean(currentSpellWord.kr);
@@ -3076,9 +3270,6 @@
       } else {
         let addedHint = '';
         if (targetWordId && VOCAB_DATA.some(w => w.id === targetWordId)) {
-          wrongIds.add(targetWordId);
-          saveWrongIds();
-          renderFilterBar();
           const st = getWordStatMetrics(targetWordId);
           addedHint = `（已收录至错题本 · 当前正确率 ${st.accuracy}%）\n`;
         }
@@ -3250,7 +3441,7 @@
       const batchCountMap = new Map();
       VOCAB_DATA.forEach(w => batchCountMap.set(w.batch, (batchCountMap.get(w.batch) || 0) + 1));
 
-      let optsHtml = `<option value="auto">自动顺延分配新日期（每42词一组）</option>`;
+      let optsHtml = `<option value="auto">自动顺延分配新日期（每${dailyGoal}词一组）</option>`;
       batchKeys.forEach(bKey => {
         const cnt = batchCountMap.get(bKey) || 0;
         optsHtml += `<option value="${bKey}">追加到 ${getBatchLabel(bKey)}（当前 ${cnt} 词）</option>`;
@@ -3267,9 +3458,25 @@
       const trackedEl = document.getElementById('tracked-word-count');
       if (trackedEl) trackedEl.textContent = trackedCount;
       populateImportTargetSelect();
+      const goalInput = document.getElementById('daily-goal-input');
+      if (goalInput) goalInput.value = dailyGoal;
+      const keyInput = document.getElementById('gemini-key-input');
+      if (keyInput) keyInput.value = geminiApiKey;
+      const voiceSel = document.getElementById('gemini-voice-select');
+      if (voiceSel) voiceSel.value = geminiVoice;
       document.getElementById('import-modal').classList.remove('hidden');
     }
     function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
+
+    function updateDailyGoal(val) {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n >= 1) {
+        dailyGoal = Math.min(500, n);
+        saveDailyGoal();
+        populateImportTargetSelect();
+        showToast(`🎯 每天新词目标已设为 ${dailyGoal} 词`);
+      }
+    }
 
     function processImportText() {
       const raw = (document.getElementById('import-textarea')?.value || '').trim();
@@ -3278,6 +3485,12 @@
       const existingSet = new Set(VOCAB_DATA.map(w => w.kr.trim()));
       const lines = raw.split(/\r?\n/);
       let addedCount = 0;
+      // 自动分组：从现有最大批次的下一组开始，每 dailyGoal 词一组，
+      // 每组记真实日期（第一组为今天，一次导入多天则逐日顺延）
+      const maxBatchNum = getAllBatchKeys().reduce((mx, k) => Math.max(mx, parseInt(k.replace('batch', ''), 10) || 0), 3);
+      let autoBatchNum = maxBatchNum + 1;
+      let autoInBatch = 0;
+      const importStartIso = getTodayIso();
 
       lines.forEach(line => {
         const t = line.trim();
@@ -3298,7 +3511,15 @@
         if (kr && zh && /[가-힣]/.test(kr) && !existingSet.has(kr)) {
           existingSet.add(kr);
           const itemObj = { kr, pos, zh, clue, detail };
-          if (targetBatchVal !== 'auto') itemObj.batch = targetBatchVal;
+          if (targetBatchVal !== 'auto') {
+            itemObj.batch = targetBatchVal;
+          } else {
+            if (autoInBatch >= dailyGoal) { autoBatchNum++; autoInBatch = 0; }
+            const bk = `batch${autoBatchNum}`;
+            itemObj.batch = bk;
+            if (!batchDates[bk]) batchDates[bk] = addDaysIso(importStartIso, autoBatchNum - (maxBatchNum + 1));
+            autoInBatch++;
+          }
           customWords.push(itemObj);
           addedCount++;
         }
@@ -3306,6 +3527,7 @@
 
       if (addedCount === 0) { showToast('未识别到新的不重复韩语词条'); return; }
       saveCustomWords();
+      saveBatchDates();
       rebuildVocabData();
       renderFilterBar();
       applyFilterToDeck(false);
@@ -3382,11 +3604,14 @@
     function exportBackupJSON() {
       const payload = {
         app: 'HangulZone',
-        version: 2,
+        version: 3,
+        dailyGoal,
+        batchDates,
         exportedAt: new Date().toISOString(),
         customWords,
         deletedBaseIds: Array.from(deletedBaseIds),
         wrongIds: Array.from(wrongIds),
+        wrongBookIds: Array.from(wrongBookIds),
         wordStats,
         ebbinghausRecords
       };
@@ -3410,8 +3635,12 @@
           if (Array.isArray(d.customWords)) customWords = d.customWords;
           if (Array.isArray(d.deletedBaseIds)) deletedBaseIds = new Set(d.deletedBaseIds);
           if (Array.isArray(d.wrongIds)) wrongIds = new Set(d.wrongIds);
+          if (Array.isArray(d.wrongBookIds)) { wrongBookIds = new Set(d.wrongBookIds); saveWrongBook(); }
           if (d.wordStats && typeof d.wordStats === 'object') wordStats = d.wordStats;
           if (d.ebbinghausRecords) ebbinghausRecords = d.ebbinghausRecords;
+          if (d.dailyGoal && !isNaN(parseInt(d.dailyGoal, 10))) { dailyGoal = Math.max(1, parseInt(d.dailyGoal, 10)); saveDailyGoal(); }
+          if (d.batchDates && typeof d.batchDates === 'object') { batchDates = d.batchDates; saveBatchDates(); }
+          migrateLegacyCustomBatches();
           saveCustomWords();
           saveDeletedBaseIds();
           saveWrongIds();
