@@ -2211,6 +2211,18 @@
         document.body.classList.toggle('keyboard-open', keyboardOpen);
       }
       if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
+      // 输入框聚焦也算键盘弹起（主屏幕模式下 visualViewport 有时不报高度变化）
+      document.addEventListener('focusin', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          document.body.classList.add('keyboard-open');
+        }
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const ae = document.activeElement;
+          if (!ae || (ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA')) apply();
+        }, 100);
+      });
       window.addEventListener('orientationchange', () => setTimeout(apply, 300));
       apply();
     })();
