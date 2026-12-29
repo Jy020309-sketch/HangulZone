@@ -873,6 +873,24 @@
       text-align: center;
     }
     .toast-banner.show { opacity: 1; }
+    .round-complete-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(30, 40, 38, 0.35);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .round-complete-overlay.show { opacity: 1; pointer-events: auto; }
+    .round-complete-card {
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-radius: 28px; padding: 34px 44px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+      transform: scale(0.85); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 86vw;
+    }
+    .round-complete-overlay.show .round-complete-card { transform: scale(1); }
+    .round-complete-emoji { font-size: 52px; line-height: 1.1; }
+    .round-complete-title { font-size: 24px; font-weight: 800; color: #2F443B; margin-top: 8px; }
+    .round-complete-sub { font-size: 15px; font-weight: 600; color: #5E625E; margin-top: 8px; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -882,7 +900,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:14版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:15版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -969,7 +987,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:14版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:15版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1367,6 +1385,13 @@
   </div>
 
   <div id="toast-box" class="toast-banner">提示内容</div>
+  <div id="round-complete-overlay" class="round-complete-overlay" onclick="hideRoundComplete()">
+    <div class="round-complete-card">
+      <div class="round-complete-emoji">🎉</div>
+      <div class="round-complete-title" id="round-complete-title">本轮完成</div>
+      <div class="round-complete-sub" id="round-complete-sub"></div>
+    </div>
+  </div>
 
   <script>
     const scheduleBoot = () => {
@@ -2302,6 +2327,21 @@
       toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
     }
 
+    let roundCompleteTimer = null;
+    function showRoundComplete(title, sub) {
+      const ov = document.getElementById('round-complete-overlay');
+      if (!ov) { showToast(title + ' ' + sub); return; }
+      document.getElementById('round-complete-title').textContent = title;
+      document.getElementById('round-complete-sub').innerHTML = sub;
+      ov.classList.add('show');
+      clearTimeout(roundCompleteTimer);
+      roundCompleteTimer = setTimeout(hideRoundComplete, 2800);
+    }
+    function hideRoundComplete() {
+      document.getElementById('round-complete-overlay')?.classList.remove('show');
+      clearTimeout(roundCompleteTimer);
+    }
+
     function setSpeechRate(rate) {
       currentSpeechRate = rate;
       try { localStorage.setItem(STORAGE_KEYS.SPEECH_RATE, String(rate)); } catch (e) {}
@@ -2782,7 +2822,7 @@
       const scoreText = (correct === null || correct === undefined)
         ? `看完 ${total} 词`
         : `对 ${correct}/${total}（${Math.round(correct / total * 100)}%）`;
-      showToast(`🎉 本轮完成 · ${mode} ${bKey ? getBatchLabel(bKey) : ''} ${scoreText}${autoMsg}`);
+      showRoundComplete('本轮完成！', `${mode}${bKey ? ' · ' + getBatchLabel(bKey) : ''}<br>${scoreText}${autoMsg}`);
     }
 
     function markCurrentBatchLearnedToday(word) {
