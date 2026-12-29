@@ -2005,15 +2005,18 @@
         geminiApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
         geminiVoice = localStorage.getItem(STORAGE_KEYS.GEMINI_VOICE) || 'Aoede';
         const swb = localStorage.getItem(STORAGE_KEYS.WRONG_BOOK);
-        if (swb) {
+        const seeded = localStorage.getItem('hangulzone_wrongbook_seeded_v1');
+        if (swb && seeded) {
           wrongBookIds = new Set(JSON.parse(swb) || []);
         } else {
+          if (swb) wrongBookIds = new Set(JSON.parse(swb) || []);
           // 首次启用错题本：用历史答题记录播种——答错过的词进错题本，
           // 只收藏没答错过的不进（星标收藏保持原样）
           Object.keys(wordStats).forEach(id => {
             if ((wordStats[id]?.wrong || 0) > 0) wrongBookIds.add(Number(id));
           });
           saveWrongBook();
+          try { localStorage.setItem('hangulzone_wrongbook_seeded_v1', '1'); } catch (e) {}
         }
       } catch (e) {}
       migrateLegacyCustomBatches();
@@ -3755,6 +3758,15 @@
           if (Array.isArray(d.deletedBaseIds)) deletedBaseIds = new Set(d.deletedBaseIds);
           if (Array.isArray(d.wrongIds)) wrongIds = new Set(d.wrongIds);
           if (Array.isArray(d.wrongBookIds)) { wrongBookIds = new Set(d.wrongBookIds); saveWrongBook(); }
+          else if (d.wordStats) {
+            // 旧备份没有错题本字段：用备份里的答题记录播种
+            wrongBookIds = new Set();
+            Object.keys(d.wordStats).forEach(id => {
+              if ((d.wordStats[id]?.wrong || 0) > 0) wrongBookIds.add(Number(id));
+            });
+            saveWrongBook();
+          }
+          try { localStorage.setItem('hangulzone_wrongbook_seeded_v1', '1'); } catch (e) {}
           if (d.wordStats && typeof d.wordStats === 'object') wordStats = d.wordStats;
           if (d.ebbinghausRecords) ebbinghausRecords = d.ebbinghausRecords;
           if (d.dailyGoal && !isNaN(parseInt(d.dailyGoal, 10))) { dailyGoal = Math.max(1, parseInt(d.dailyGoal, 10)); saveDailyGoal(); }
