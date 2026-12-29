@@ -666,6 +666,28 @@
       box-shadow: 0 2px 10px rgba(58, 61, 59, 0.08), inset 0 1px 0 #fff;
     }
 
+    /* 移动端整页锁定：页面本身不上下滑，只有内容区内部滚动 */
+    @media (max-width: 767px) {
+      html, body {
+        height: var(--app-height, 100dvh);
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      .main-wrapper { min-height: 0; height: 100%; }
+      .content-area {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* 键盘弹起：底栏收起，内容区贴到键盘上方，不留空白 */
+      body.keyboard-open .mobile-bottom-nav { display: none; }
+      body.keyboard-open .content-area {
+        padding-bottom: 12px;
+        justify-content: flex-start;
+      }
+    }
+
     /* 弹窗遮罩 */
     .modal-backdrop {
       position: fixed;
@@ -2151,6 +2173,20 @@
       new Uint8Array(buf, 44).set(pcm);
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
+
+    // 跟踪可视高度：键盘弹起时把 App 高度收到键盘上方，并收起底栏
+    (function initViewportLock() {
+      const vv = window.visualViewport;
+      function apply() {
+        const h = vv ? vv.height : window.innerHeight;
+        document.documentElement.style.setProperty('--app-height', h + 'px');
+        const keyboardOpen = vv ? (window.innerHeight - vv.height > 120) : false;
+        document.body.classList.toggle('keyboard-open', keyboardOpen);
+      }
+      if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
+      window.addEventListener('orientationchange', () => setTimeout(apply, 300));
+      apply();
+    })();
 
     function stopSpeech() {
       speechToken++;
