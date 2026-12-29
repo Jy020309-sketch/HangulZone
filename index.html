@@ -882,7 +882,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:30版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:35版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -969,7 +969,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:30版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:35版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -2880,15 +2880,6 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <button onclick="setFilter('${bKey}'); closeReviewModal();" style="border:none; padding:6px 12px; border-radius:999px; background:#fff; color:var(--text-main); font-size:12px; font-weight:600; cursor:pointer;">去刷词</button>
               ${st.status === 'due' ? `<button onclick="completeBatchReview('${bKey}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">✓ 完成今日复习</button>` : ''}
-              <select onchange="if(this.value!==''){setBatchRetroDays('${bKey}', Number(this.value)); this.value='';}" style="border:1px solid var(--border-soft); background:#fff; border-radius:999px; padding:5px 10px; font-size:12px; color:var(--text-sub); cursor:pointer;">
-                <option value="">打卡 / 补录...</option>
-                <option value="0">今天刚学完</option>
-                <option value="1">1天前学完</option>
-                <option value="2">2天前学完</option>
-                <option value="4">4天前学完</option>
-                <option value="7">7天前学完</option>
-                <option value="15">15天前学完</option>
-              </select>
             </div>
           </div>
         `;
