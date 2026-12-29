@@ -166,6 +166,28 @@
       .top-header { padding: 14px 32px; }
     }
 
+
+    .sea-banner {
+      height: 96px;
+      border-radius: 20px;
+      background: url('header-sea.jpg') center 62% / cover no-repeat;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sea-banner::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(18,59,87,0.42), rgba(18,59,87,0.05) 65%);
+    }
+    .sea-banner-text {
+      position: absolute; left: 18px; bottom: 14px; z-index: 1; color: #fff;
+      text-shadow: 0 1px 8px rgba(10,40,60,0.45);
+    }
+    .sea-banner-title { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.15; }
+    .sea-banner-sub { font-size: 12px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
+    @media (max-width: 767px) { .sea-banner { height: 84px; border-radius: 18px; } }
+
     .top-inner {
       max-width: 960px;
       margin: 0 auto;
@@ -799,6 +821,12 @@
     <!-- 顶部栏 -->
     <header class="top-header">
       <div class="top-inner">
+        <div class="sea-banner" aria-hidden="true">
+          <div class="sea-banner-text">
+            <div class="sea-banner-title">HangulZone</div>
+            <div class="sea-banner-sub">오늘도 한 걸음 · 今天也向前一步</div>
+          </div>
+        </div>
         <!-- 移动端顶部标题 -->
         <div class="mob-brand-row mobile-only">
           <div style="display:flex; align-items:center; gap:8px;">
