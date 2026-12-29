@@ -1149,20 +1149,6 @@
           <input id="daily-goal-input" type="number" min="1" max="500" value="63" onchange="updateDailyGoal(this.value)" style="width:84px; border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; text-align:center;" />
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
-          <label for="gemini-key-input" style="font-size:13px; font-weight:600; color:var(--text-main);">🎙️ Gemini 语音（真人感朗读）</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="gemini-key-input" type="password" placeholder="粘贴你的 Gemini API Key（只存在本机浏览器）" onchange="updateGeminiKey(this.value)" style="flex:1; min-width:180px; border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; outline:none;" />
-            <select id="gemini-voice-select" onchange="updateGeminiVoice(this.value)" style="border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; cursor:pointer;">
-              <option value="Aoede">Aoede · 轻盈女声</option>
-              <option value="Kore">Kore · 沉稳女声</option>
-              <option value="Leda">Leda · 年轻女声</option>
-              <option value="Sulafat">Sulafat · 温暖女声</option>
-              <option value="Zephyr">Zephyr · 明亮女声</option>
-            </select>
-          </div>
-          <div style="font-size:11px; color:var(--text-muted);">Key 在 Google AI Studio 免费申请，只保存在你这台设备的浏览器里，不会上传到网站代码。没填 Key 或请求失败时自动用系统语音。</div>
-        </div>
 
         <!-- 自定义手机主屏幕 App 图标 -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft); flex-wrap:wrap;">
@@ -2290,7 +2276,7 @@
     let prefetchQueue = [];
     let prefetchRunning = false;
     function prefetchSpeech(texts) {
-      if (!geminiApiKey) return;
+      return; // 已换回系统语音，不再预取 Gemini 音频
       texts.forEach(t => { if (t && !prefetchQueue.includes(t)) prefetchQueue.push(t); });
       if (prefetchRunning) return;
       prefetchRunning = true;
@@ -2323,14 +2309,6 @@
     function speakKorean(text, onFinished = null) {
       if (!text) { if (typeof onFinished === 'function') setTimeout(onFinished, 300); return; }
       stopSpeech();
-      const token = speechToken;
-      if (geminiApiKey) {
-        unlockAudio();
-        speakWithGemini(text, onFinished, token).catch(() => {
-          if (token === speechToken) speakWithSystemVoice(text, onFinished);
-        });
-        return;
-      }
       speakWithSystemVoice(text, onFinished);
     }
 
