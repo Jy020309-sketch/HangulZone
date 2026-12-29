@@ -882,7 +882,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:48版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:53版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -969,7 +969,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:48版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:53版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -2767,9 +2767,13 @@
 
     function completeRound(mode, bKey, correct, total, doCheckin = false) {
       if (!total) return;
+      const stageDay = (doCheckin && bKey)
+        ? (ebbinghausRecords[bKey] ? EBBINGHAUS_STAGES[ebbinghausRecords[bKey].stageIndex] : 0)
+        : null;
       roundHistory.unshift({
         date: getTodayIso(), mode: mode,
         batch: bKey ? getBatchLabel(bKey) : '混合筛选',
+        batchKey: bKey || null, stageDay: stageDay,
         correct: correct, total: total
       });
       roundHistory = roundHistory.slice(0, 200);
@@ -2881,26 +2885,39 @@
 
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <button onclick="setFilter('${bKey}'); closeReviewModal();" style="border:none; padding:6px 12px; border-radius:999px; background:#fff; color:var(--text-main); font-size:12px; font-weight:600; cursor:pointer;">去刷词</button>
-              ${st.status === 'due' ? `<button onclick="completeBatchReview('${bKey}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">✓ 完成今日复习</button>` : ''}
             </div>
+            ${renderBatchNodesHtml(bKey)}
           </div>
         `;
-      }).join('') + renderRoundHistoryHtml();
+      }).join('');
     }
 
-    function renderRoundHistoryHtml() {
-      if (!roundHistory.length) return '';
-      const rows = roundHistory.slice(0, 20).map(r => {
-        const score = (r.correct === null || r.correct === undefined)
-          ? `看完 ${r.total} 词`
-          : `对 ${r.correct}/${r.total} · ${Math.round(r.correct / r.total * 100)}%`;
-        return `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-sub); padding:6px 2px; border-bottom:1px dashed var(--border-soft);">
-          <span>${r.date} · ${r.mode} · ${r.batch}</span><span style="font-weight:700; color:var(--accent-dark); white-space:nowrap;">${score}</span>
+    function renderBatchNodesHtml(bKey) {
+      const label = getBatchLabel(bKey);
+      const mine = roundHistory.filter(r => r.batchKey === bKey || (!r.batchKey && r.batch === label));
+      const spellByDay = {};
+      mine.filter(r => r.mode === '拼写默写' && r.stageDay !== null && r.stageDay !== undefined)
+        .forEach(r => { if (!(r.stageDay in spellByDay)) spellByDay[r.stageDay] = r; });
+      const rec = ebbinghausRecords[bKey];
+      const curStage = rec ? rec.stageIndex : -1;
+      const nodes = [0, ...EBBINGHAUS_STAGES].map((day, i) => {
+        const r = spellByDay[day];
+        const isCur = (day === 0 && !rec) || (day > 0 && curStage === i - 1);
+        const pct = r ? Math.round(r.correct / r.total * 100) + '%' : '—';
+        const bg = r ? 'rgba(107,130,120,0.18)' : (isCur ? 'rgba(212,163,89,0.25)' : 'rgba(0,0,0,0.04)');
+        const col = r ? 'var(--accent-dark)' : (isCur ? '#8A6526' : 'var(--text-muted)');
+        return `<div style="flex:1; min-width:0; text-align:center; background:${bg}; border-radius:10px; padding:5px 2px;">
+          <div style="font-size:10px; color:var(--text-muted);">${day === 0 ? '首学' : '第' + day + '天'}</div>
+          <div style="font-size:12px; font-weight:700; color:${col};">${pct}</div>
         </div>`;
       }).join('');
-      return `<div style="margin-top:14px;">
-        <div style="font-size:13px; font-weight:700; color:var(--text-main); margin-bottom:4px;">📒 最近轮次记录（自动记，不用抄本子）</div>
-        ${rows}
+      const others = mine.filter(r => r.mode !== '拼写默写').slice(0, 6).map(r =>
+        `<div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub); padding:3px 2px;">
+          <span>${r.date} · ${r.mode}</span><span style="font-weight:700; color:var(--accent-dark);">对 ${r.correct}/${r.total} · ${Math.round(r.correct / r.total * 100)}%</span>
+        </div>`).join('');
+      return `<div style="flex-basis:100%;">
+        <div style="display:flex; gap:5px;">${nodes}</div>
+        ${others ? `<div style="margin-top:6px;">${others}</div>` : ''}
       </div>`;
     }
 
