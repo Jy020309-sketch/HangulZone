@@ -804,8 +804,10 @@
       /* 键盘弹起：底栏收起，内容区贴到键盘上方，不留空白 */
       body.keyboard-open .mobile-bottom-nav { display: none; }
       body.keyboard-open .content-area {
-        padding-bottom: 12px;
+        padding-bottom: 8px;
+        justify-content: flex-end;
       }
+      body.keyboard-open .top-header { display: none; }
     }
 
     /* 弹窗遮罩 */
