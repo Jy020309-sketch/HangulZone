@@ -900,7 +900,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:33版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:38版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -987,7 +987,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:33版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:38版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1102,21 +1102,18 @@
 
       <!-- 2. 四选一快速测验（下一题按钮固定在上方状态栏右侧，无底部冗余按钮） -->
       <section id="view-quiz" class="hidden panel-box apple-card">
-        <div class="panel-header">
-          <div style="display:grid; grid-template-columns:1fr 1fr; background:#EAE6DF; padding:4px; border-radius:12px; width:168px;">
-            <button onclick="setQuizDirection('kr2zh')" id="dir-kr2zh" style="border:none; border-radius:9px; padding:6px; font-size:13px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">韩 ➔ 汉</button>
-            <button onclick="setQuizDirection('zh2kr')" id="dir-zh2kr" style="border:none; border-radius:9px; padding:6px; font-size:13px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">汉 ➔ 韩</button>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; background:#EAE6DF; padding:3px; border-radius:10px; width:136px;">
+            <button onclick="setQuizDirection('kr2zh')" id="dir-kr2zh" style="border:none; border-radius:8px; padding:5px; font-size:12px; font-weight:600; background:#FAF9F6; color:#3A3D3B; cursor:pointer;">韩→汉</button>
+            <button onclick="setQuizDirection('zh2kr')" id="dir-zh2kr" style="border:none; border-radius:8px; padding:5px; font-size:12px; font-weight:600; background:transparent; color:#7A7D77; cursor:pointer;">汉→韩</button>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--text-muted); font-weight:500;">
-            <button onclick="toggleAutoAdvancePractice()" id="quiz-auto-next-btn" class="auto-toggle-pill active" title="答对听完发音后自动进入下一题">⚡ 答对自动下一题</button>
-            <span id="quiz-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
-            <span>得分：<strong id="quiz-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="quiz-total">0</span></span>
-            <button onclick="resetCurrentQuizRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
-            <button id="quiz-next-btn" onclick="nextQuizQuestion()" style="border:none; padding:6px 14px; border-radius:12px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
-              下一题 →
-            </button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button onclick="toggleAutoAdvancePractice()" id="quiz-auto-next-btn" class="auto-toggle-pill active" title="答对自动下一题" style="padding:6px 10px;">⚡</button>
+            <button onclick="resetCurrentQuizRound()" title="重置本轮" style="border:none; padding:6px 10px; border-radius:12px; background:#EAE6DF; color:#5E625E; font-size:14px; cursor:pointer;">↺</button>
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" title="下一题" style="border:none; padding:6px 10px; border-radius:12px; background:var(--accent); color:#fff; font-size:14px; font-weight:700; cursor:pointer;">→</button>
           </div>
         </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">得分 <strong id="quiz-score" style="color:var(--text-main);">0</strong>/<span id="quiz-total">0</span> · <span id="quiz-round-progress">剩余 0</span></div>
 
         <div style="text-align:center; padding:8px 0;">
           <span id="quiz-pos-hint" style="display:inline-block; font-size:13px; font-weight:500; padding:4px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E; margin-bottom:10px;">名词</span>
@@ -2363,7 +2360,7 @@
       const cBtn = document.getElementById('ctx-auto-next-btn');
       if (qBtn) {
         qBtn.classList.toggle('active', autoAdvancePractice);
-        qBtn.textContent = autoAdvancePractice ? '⚡ 答对自动下一题' : '⏸️ 手动切下一题';
+        qBtn.textContent = autoAdvancePractice ? '⚡' : '⏸️';
       }
       if (cBtn) {
         cBtn.classList.toggle('active', autoAdvancePractice);
@@ -3446,7 +3443,7 @@
     function updateQuizScoreUI() {
       document.getElementById('quiz-score').textContent = quizScore;
       document.getElementById('quiz-total').textContent = quizRoundSize || quizTotal;
-      document.getElementById('quiz-round-progress').textContent = `本轮剩余: ${quizPool.length}`;
+      document.getElementById('quiz-round-progress').textContent = `剩余 ${quizPool.length}`;
     }
 
     function nextQuizQuestion() {
