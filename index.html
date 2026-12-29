@@ -1747,6 +1747,17 @@
       }
     };
     let currentAudioEl = null;
+    let sharedAudioEl = null; // 复用同一个播放器，iOS 只认手势里解锁过的那个
+    const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    function unlockAudio() {
+      if (!sharedAudioEl) sharedAudioEl = new Audio();
+      // 在点击手势里先播一下静音，把播放器解锁，之后异步拿到的音频才能播
+      try {
+        sharedAudioEl.src = SILENT_WAV;
+        const p = sharedAudioEl.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
     let speechToken = 0; // 朗读序号：翻卡或新朗读后，旧的迟到音频直接作废 // 真错题本（答错自动进、连对毕业），与星标收藏 wrongIds 分开 // batchKey -> 实际学习日期 ISO（新批次用真实日期，不再按11月26日起推算）
 
     let deckWords = [];
@@ -2295,8 +2306,10 @@
     async function speakWithGemini(text, onFinished, token) {
       const url = await fetchGeminiAudioUrl(text);
       if (token !== speechToken) return; // 已经翻到下一张，迟到的语音不播
-      if (currentAudioEl) { currentAudioEl.pause(); }
-      const audio = new Audio(url);
+      if (!sharedAudioEl) sharedAudioEl = new Audio();
+      const audio = sharedAudioEl;
+      audio.pause();
+      audio.src = url;
       currentAudioEl = audio;
       audio.playbackRate = currentSpeechRate < 0.8 ? 0.75 : 1;
       let called = false;
@@ -2312,6 +2325,7 @@
       stopSpeech();
       const token = speechToken;
       if (geminiApiKey) {
+        unlockAudio();
         speakWithGemini(text, onFinished, token).catch(() => {
           if (token === speechToken) speakWithSystemVoice(text, onFinished);
         });
