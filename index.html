@@ -1117,13 +1117,15 @@
 
       <!-- 3. 拼写默写（点击“听发音默写”或“显示线索”在手机端和桌面端均保持键盘不收起） -->
       <section id="view-spell" class="hidden panel-box apple-card">
-        <div class="panel-header">
-          <div style="font-size:14px; font-weight:600; color:var(--text-main);">⌨️ 看义 / 听音韩语拼写</div>
-          <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); font-weight:500;">
+        <div class="panel-header" style="flex-direction:column; align-items:stretch; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="font-size:14px; font-weight:600; color:var(--text-main); white-space:nowrap;">⌨️ 看义 / 听音韩语拼写</div>
+            <button type="button" id="spell-checkin-btn" onclick="markCurrentBatchLearnedToday(currentSpellWord)" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">📅 完成今日复习</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); font-weight:500; white-space:nowrap;">
             <span id="spell-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
             <span>正确：<strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
             <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
-            <button type="button" id="spell-checkin-btn" onclick="markCurrentBatchLearnedToday(currentSpellWord)" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">📅 完成今日复习</button>
           </div>
         </div>
 
