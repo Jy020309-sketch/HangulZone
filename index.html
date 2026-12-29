@@ -175,7 +175,7 @@
       background-size: cover; background-position: center;
       opacity: 0; transition: opacity 0.6s ease;
     }
-    #bg-layer.on { opacity: 0.55; }
+    #bg-layer.on { opacity: var(--bg-opacity, 0.55); }
     #bg-picker {
       position: fixed; inset: 0; z-index: 150;
       background: rgba(30,40,50,0.42);
@@ -202,6 +202,14 @@
     .bg-thumb-none { background: #F2F0EB; }
     .bg-thumb-random { background: linear-gradient(135deg,#BFE0F2,#F6D9A8); }
     .bg-option.selected .bg-thumb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+    .bg-opacity-row {
+      display: flex; align-items: center; gap: 12px; margin-top: 18px;
+      font-size: 13px; font-weight: 700; color: var(--text-sub);
+    }
+    .bg-opacity-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
+    #bg-opacity-val { min-width: 42px; text-align: right; }
+
     .bg-picker-close {
       width: 100%; margin-top: 16px; border: none; cursor: pointer;
       background: var(--bg-pill); color: var(--text-main);
@@ -557,26 +565,26 @@
 
     /* 有背景图时：卡片变毛玻璃半透明，透出背景 */
     body.has-bg .card-front {
-      background: rgba(255, 255, 255, 0.28) !important;
+      background: rgba(255, 255, 255, var(--card-alpha, 0.28)) !important;
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       border: 1px solid rgba(255, 255, 255, 0.65);
     }
     body.has-bg .card-back {
-      background: linear-gradient(145deg, rgba(74,98,88,0.48), rgba(58,80,71,0.48));
+      background: linear-gradient(145deg, rgba(74,98,88,var(--back-alpha, 0.48)), rgba(58,80,71,var(--back-alpha, 0.48)));
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
     }
     body.has-bg .apple-card, body.has-bg .panel-box,
     body.has-bg .top-header, body.has-bg .desktop-sidebar {
-      background: rgba(255, 255, 255, 0.28) !important;
+      background: rgba(255, 255, 255, var(--card-alpha, 0.28)) !important;
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
     }
     body.has-bg .card-back { text-shadow: 0 1px 10px rgba(20,40,34,0.55); }
     body.has-bg .card-front { text-shadow: 0 1px 8px rgba(255,255,255,0.65); }
     body.has-bg .ctrl-btn, body.has-bg .mobile-bottom-nav {
-      background: rgba(255, 255, 255, 0.38) !important;
+      background: rgba(255, 255, 255, calc(var(--card-alpha, 0.28) + 0.1)) !important;
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
     }
@@ -923,6 +931,11 @@
         <button class="bg-option" onclick="setBackground('bg-snow.jpg')"><span class="bg-thumb" style="background-image:url('bg-snow.jpg')"></span>雪夜</button>
         <button class="bg-option" onclick="setBackground('bg-bubbles.jpg')"><span class="bg-thumb" style="background-image:url('bg-bubbles.jpg')"></span>泡泡</button>
         <button class="bg-option" onclick="setBackground('random')"><span class="bg-thumb bg-thumb-random">🎲</span>每次随机</button>
+      </div>
+      <div class="bg-opacity-row">
+        <span>透明度</span>
+        <input type="range" id="bg-opacity" min="0" max="100" value="55" oninput="setBgOpacity(this.value)">
+        <span id="bg-opacity-val">55%</span>
       </div>
       <button class="bg-picker-close" onclick="closeBgPicker()">关闭</button>
     </div>
@@ -3020,6 +3033,25 @@
       applyBackground(choice);
       closeBgPicker();
     }
+
+    function setBgOpacity(v) {
+      const pct = Math.max(0, Math.min(100, Number(v) || 0));
+      const root = document.documentElement.style;
+      root.setProperty('--bg-opacity', (pct / 100).toFixed(2));
+      root.setProperty('--card-alpha', Math.max(0.06, 0.55 - pct * 0.005).toFixed(2));
+      root.setProperty('--back-alpha', Math.max(0.18, 0.75 - pct * 0.005).toFixed(2));
+      const val = document.getElementById('bg-opacity-val');
+      if (val) val.textContent = pct + '%';
+      const slider = document.getElementById('bg-opacity');
+      if (slider && Number(slider.value) !== pct) slider.value = pct;
+      try { localStorage.setItem('hangulzone_bg_opacity_v1', String(pct)); } catch (e) {}
+    }
+    (function initBgOpacity() {
+      let saved = 55;
+      try { saved = Number(localStorage.getItem('hangulzone_bg_opacity_v1')) || 55; } catch (e) {}
+      setBgOpacity(saved);
+    })();
+
     function openBgPicker() { document.getElementById('bg-picker')?.classList.remove('hidden'); }
     function closeBgPicker() { document.getElementById('bg-picker')?.classList.add('hidden'); }
     (function initBackground() {
