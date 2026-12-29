@@ -1697,7 +1697,8 @@
     let geminiApiKey = '';
     let geminiVoice = 'Aoede';
     const geminiAudioCache = new Map(); // text -> objectURL，同一词不重复请求
-    let currentAudioEl = null; // 真错题本（答错自动进、连对毕业），与星标收藏 wrongIds 分开 // batchKey -> 实际学习日期 ISO（新批次用真实日期，不再按11月26日起推算）
+    let currentAudioEl = null;
+    let speechToken = 0; // 朗读序号：翻卡或新朗读后，旧的迟到音频直接作废 // 真错题本（答错自动进、连对毕业），与星标收藏 wrongIds 分开 // batchKey -> 实际学习日期 ISO（新批次用真实日期，不再按11月26日起推算）
 
     let deckWords = [];
     let deckIndex = 0;
@@ -1719,6 +1720,7 @@
     let spellAnswered = false;
 
     let filteredContextList = [];
+    let lastContextWordIds = new Set(); // 上一组语境题的词，换一组时优先避开
     let ctxIndex = 0;
     let ctxAnswered = false;
     let ctxAutoTimer = null;
@@ -2150,7 +2152,13 @@
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
 
-    async function speakWithGemini(text, onFinished) {
+    function stopSpeech() {
+      speechToken++;
+      if (currentAudioEl) { try { currentAudioEl.pause(); } catch (e) {} currentAudioEl = null; }
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    async function speakWithGemini(text, onFinished, token) {
       const cacheKey = geminiVoice + '|' + text;
       let url = geminiAudioCache.get(cacheKey);
       if (!url) {
@@ -2175,6 +2183,7 @@
         url = pcmBase64ToWavUrl(b64);
         geminiAudioCache.set(cacheKey, url);
       }
+      if (token !== speechToken) return; // 已经翻到下一张，迟到的语音不播
       if (currentAudioEl) { currentAudioEl.pause(); }
       const audio = new Audio(url);
       currentAudioEl = audio;
@@ -2189,8 +2198,12 @@
 
     function speakKorean(text, onFinished = null) {
       if (!text) { if (typeof onFinished === 'function') setTimeout(onFinished, 300); return; }
+      stopSpeech();
+      const token = speechToken;
       if (geminiApiKey) {
-        speakWithGemini(text, onFinished).catch(() => speakWithSystemVoice(text, onFinished));
+        speakWithGemini(text, onFinished, token).catch(() => {
+          if (token === speechToken) speakWithSystemVoice(text, onFinished);
+        });
         return;
       }
       speakWithSystemVoice(text, onFinished);
@@ -2686,6 +2699,7 @@
     }
 
     function renderCard(triggerAutoSpeak = false) {
+      stopSpeech();
       if (!deckWords || deckWords.length === 0) applyFilterToDeck(false);
       const w = deckWords[deckIndex];
       if (!w) return;
@@ -3176,7 +3190,7 @@
       };
     }
 
-    function buildSmartContextPool(words) {
+    function buildSmartContextPool(words, avoidIds = null) {
       const withEx = [];
       const withoutEx = [];
       words.forEach(w => {
@@ -3185,21 +3199,23 @@
       });
       withEx.sort(() => Math.random() - 0.5);
       withoutEx.sort(() => Math.random() - 0.5);
-      const selected = [...withEx, ...withoutEx].slice(0, 10);
+      let pool = [...withEx, ...withoutEx];
+      if (avoidIds && avoidIds.size > 0 && pool.length > 10) {
+        // 换一组：没出过的词排前面，上一组的词只在不够10个时才补进来
+        const fresh = pool.filter(w => !avoidIds.has(w.id));
+        const seen = pool.filter(w => avoidIds.has(w.id));
+        pool = [...fresh, ...seen];
+      }
+      const selected = pool.slice(0, 10);
+      lastContextWordIds = new Set(selected.map(w => w.id));
       return selected.map(w => generateAutoContextForWord(w));
     }
 
     function applyFilterToContext(shuffle = false) {
       clearTimeout(ctxAutoTimer);
-      let list = [...BASE_CONTEXT_QUESTIONS];
-      if (currentFilter !== 'all' && currentFilter !== 'wrong' && currentFilter !== 'hard') {
-        const matched = list.filter(q => q.batch === currentFilter);
-        if (matched.length > 0) list = matched;
-        else list = buildSmartContextPool(getFilteredWords());
-      } else if (currentFilter === 'wrong' || currentFilter === 'hard') {
-        list = buildSmartContextPool(getFilteredWords());
-      }
-      if (shuffle) list.sort(() => Math.random() - 0.5);
+      // 一律从当前筛选的词里现抽10个（旧版在「全部」时只打乱内置25题，
+      // 换一组永远是同一批）；shuffle 时避开上一组的词
+      const list = buildSmartContextPool(getFilteredWords(), shuffle ? lastContextWordIds : null);
       filteredContextList = list;
       ctxIndex = 0;
       ctxAnswered = false;
