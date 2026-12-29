@@ -167,6 +167,30 @@
     }
 
 
+
+    #splash {
+      position: fixed; inset: 0; z-index: 200;
+      background: url('header-sea.jpg') center 58% / cover no-repeat;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.7s ease;
+      cursor: pointer;
+    }
+    #splash::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(16,52,80,0.18), rgba(16,52,80,0.45));
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .splash-inner {
+      position: relative; z-index: 1; text-align: center; color: #fff;
+      padding: 0 32px; text-shadow: 0 2px 14px rgba(8,36,58,0.55);
+      animation: splashUp 0.9s ease both;
+    }
+    @keyframes splashUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .splash-title { font-size: 34px; font-weight: 800; letter-spacing: 0.02em; }
+    .splash-ko { font-size: 21px; font-weight: 700; margin-top: 22px; line-height: 1.5; }
+    .splash-zh { font-size: 15px; font-weight: 600; opacity: 0.94; margin-top: 8px; }
+    .splash-date { font-size: 12px; font-weight: 600; opacity: 0.8; margin-top: 26px; letter-spacing: 0.12em; }
+
     .sea-banner {
       height: 96px;
       border-radius: 20px;
@@ -816,17 +840,22 @@
     </div>
   </aside>
 
+
+  <!-- 开屏：海边照片 + 每日一句，点一下或稍等自动消失 -->
+  <div id="splash" onclick="dismissSplash()">
+    <div class="splash-inner">
+      <div class="splash-title">HangulZone</div>
+      <div class="splash-ko" id="splash-ko"></div>
+      <div class="splash-zh" id="splash-zh"></div>
+      <div class="splash-date" id="splash-date"></div>
+    </div>
+  </div>
+
   <!-- 右侧主工作区 -->
   <div class="main-wrapper">
     <!-- 顶部栏 -->
     <header class="top-header">
       <div class="top-inner">
-        <div class="sea-banner" aria-hidden="true">
-          <div class="sea-banner-text">
-            <div class="sea-banner-title">HangulZone</div>
-            <div class="sea-banner-sub">오늘도 한 걸음 · 今天也向前一步</div>
-          </div>
-        </div>
         <!-- 移动端顶部标题 -->
         <div class="mob-brand-row mobile-only">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -2825,6 +2854,58 @@
       }
       isFlipped = false;
     }
+
+
+    // 每日一句：按日期轮换，同一天打开都是同一句
+    const DAILY_SENTENCES = [
+      ['오늘도 한 걸음', '今天也向前一步'],
+      ['천천히, 하지만 꾸준히', '慢慢来，但不停下来'],
+      ['바다는 매일 다르다', '大海每天都不一样'],
+      ['작은 단어가 모여 문장이 된다', '小小的词聚起来就成了句子'],
+      ['오늘의 단어가 내일의 문장', '今天的词，是明天的句子'],
+      ['포기하지 않으면 언젠가 닿는다', '不放弃，终会抵达'],
+      ['하늘은 맑고 마음도 맑게', '天空晴朗，心也晴朗'],
+      ['한 번 더, 한 번만 더', '再来一次，就再一次'],
+      ['기억은 반복에서 온다', '记忆来自重复'],
+      ['오늘 외운 단어는 사라지지 않는다', '今天背的词不会消失'],
+      ['파도처럼 꾸준히', '像海浪一样持续'],
+      ['실수는 배움의 증거', '犯错是学习过的证据'],
+      ['지금 이 순간에 집중', '专注于此时此刻'],
+      ['조금씩 나아지고 있다', '正在一点点变好'],
+      ['단어 하나가 세상 하나', '一个词，一个世界'],
+      ['쉬어 가도 괜찮아', '休息一下也没关系'],
+      ['내일의 나는 오늘의 나에게 고마워할 거야', '明天的我会感谢今天的我'],
+      ['바람이 불어도 배는 나아간다', '风再大，船也向前'],
+      ['오늘도 한국어로 생각해 보기', '今天也试着用韩语想一想'],
+      ['완벽하지 않아도 괜찮아', '不完美也没关系'],
+      ['새로운 단어는 새로운 문', '新词是一扇新门'],
+      ['햇살처럼 따뜻하게', '像阳光一样温暖'],
+      ['어제보다 한 단어 더', '比昨天多一个词'],
+      ['마음이 가벼워지는 공부', '让心变轻的学习'],
+      ['길은 걸으면서 만들어진다', '路是走出来的'],
+      ['오늘의 노력이 내일의 실력', '今天的努力是明天的实力'],
+      ['천천히 읽고 깊이 기억하기', '慢慢读，深深记'],
+      ['바다를 보며 숨 고르기', '看着大海，调整呼吸'],
+      ['할 수 있다고 믿는 순간 반은 이룬 것', '相信能做到的那一刻，已经完成一半'],
+      ['오늘도 수고했어', '今天也辛苦了'],
+      ['단어장 너머의 세상을 꿈꾸며', '梦想着单词本之外的世界']
+    ];
+    function dismissSplash() {
+      const el = document.getElementById('splash');
+      if (el) el.classList.add('hide');
+    }
+    (function initSplash() {
+      const now = new Date();
+      const dayIndex = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const [ko, zh] = DAILY_SENTENCES[dayIndex % DAILY_SENTENCES.length];
+      const koEl = document.getElementById('splash-ko');
+      const zhEl = document.getElementById('splash-zh');
+      const dateEl = document.getElementById('splash-date');
+      if (koEl) koEl.textContent = ko;
+      if (zhEl) zhEl.textContent = zh;
+      if (dateEl) dateEl.textContent = `${now.getFullYear()} · ${now.getMonth() + 1} · ${now.getDate()}`;
+      setTimeout(dismissSplash, 3200);
+    })();
 
     function renderCard(triggerAutoSpeak = false) {
       stopSpeech();
