@@ -3259,9 +3259,6 @@
 
     function nextCard() {
       if (deckWords.length === 0) return;
-      if (deckIndex === deckWords.length - 1) {
-        completeRound('刷词卡片', getRoundBatchKey(deckWords), null, deckWords.length);
-      }
       isFlipped = false;
       deckIndex = (deckIndex + 1) % deckWords.length;
       renderCard(true);
