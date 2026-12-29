@@ -554,6 +554,25 @@
       box-shadow: 0 10px 30px rgba(80, 101, 92, 0.25);
     }
 
+
+    /* 有背景图时：卡片变毛玻璃半透明，透出背景 */
+    body.has-bg .card-front {
+      background: rgba(255, 255, 255, 0.45) !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+    body.has-bg .card-back {
+      background: linear-gradient(145deg, rgba(100,123,113,0.72), rgba(80,101,92,0.72));
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+    body.has-bg .ctrl-btn, body.has-bg .mobile-bottom-nav {
+      background: rgba(255, 255, 255, 0.55) !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+    }
+
     .card-controls {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2976,6 +2995,7 @@
       if (!layer) return;
       let file = choice;
       if (choice === 'random') file = BG_CHOICES[Math.floor(Math.random() * BG_CHOICES.length)];
+      document.body.classList.toggle('has-bg', !!(file && file !== 'none'));
       if (!file || file === 'none') {
         layer.classList.remove('on');
         layer.style.backgroundImage = '';
