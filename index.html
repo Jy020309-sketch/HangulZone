@@ -2207,7 +2207,9 @@
       function apply() {
         const h = vv ? vv.height : window.innerHeight;
         document.documentElement.style.setProperty('--app-height', h + 'px');
-        const keyboardOpen = vv ? (window.innerHeight - vv.height > 120) : false;
+        const ae = document.activeElement;
+        const focused = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+        const keyboardOpen = focused || (vv ? (window.innerHeight - vv.height > 120) : false);
         document.body.classList.toggle('keyboard-open', keyboardOpen);
       }
       if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
