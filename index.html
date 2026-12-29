@@ -1938,6 +1938,11 @@
     let ctxIndex = 0;
     let ctxAnswered = false;
     let ctxAutoTimer = null;
+    let ctxRoundScore = 0;
+    let ctxRoundTotal = 0;
+    let ctxCoveredIds = new Set(); // 语境题已覆盖的词，攒满整批才算过完一轮
+    let roundHistory = [];
+    try { roundHistory = JSON.parse(localStorage.getItem('hangulzone_round_history_v1') || '[]'); } catch(e) { roundHistory = []; }
 
     let listMaskMode = 'none';
     let listSortByError = false;
@@ -2651,6 +2656,7 @@
       clearTimeout(quizAutoTimer);
       clearTimeout(ctxAutoTimer);
       currentFilter = filterKey;
+      ctxRoundScore = 0; ctxRoundTotal = 0; ctxCoveredIds = new Set();
       closeDateDropdown();
       renderFilterBar();
       applyFilterToDeck(false, targetWordId);
@@ -2726,6 +2732,49 @@
           </button>
         `;
       }).join('');
+    }
+
+
+    // ===== 过完一轮：自动打卡 + 记录本轮对错比例（不用再记在本子上）=====
+    function getRoundBatchKey(words) {
+      if (!words || words.length === 0) return null;
+      const b = words[0].batch;
+      return words.every(w => w.batch === b) ? b : null; // 混合批次不自动打卡
+    }
+
+    function autoCheckinBatch(bKey) {
+      if (!bKey) return '';
+      const st = getBatchStatusInfo(bKey);
+      const today = getTodayIso();
+      if (st.status === 'due') {
+        const rec = ebbinghausRecords[bKey];
+        rec.stageIndex += 1;
+        rec.lastReviewedDate = today;
+        saveEbbinghaus(); renderFilterBar(); renderCard(false); updateSpellCheckinBtn();
+        return rec.stageIndex >= EBBINGHAUS_STAGES.length ? '，已归档为已掌握📁' : '，今日复习已自动打卡✅';
+      }
+      if (st.status === 'unstarted' || !ebbinghausRecords[bKey]) {
+        ebbinghausRecords[bKey] = { learnedDate: today, stageIndex: 0, lastReviewedDate: today };
+        saveEbbinghaus(); renderFilterBar(); renderCard(false); updateSpellCheckinBtn();
+        return '，已自动打卡今日已学📅';
+      }
+      return ''; // 巩固中/已掌握：今天已打过，不重复推进
+    }
+
+    function completeRound(mode, bKey, correct, total) {
+      if (!total) return;
+      roundHistory.unshift({
+        date: getTodayIso(), mode: mode,
+        batch: bKey ? getBatchLabel(bKey) : '混合筛选',
+        correct: correct, total: total
+      });
+      roundHistory = roundHistory.slice(0, 200);
+      try { localStorage.setItem('hangulzone_round_history_v1', JSON.stringify(roundHistory)); } catch(e) {}
+      const autoMsg = autoCheckinBatch(bKey);
+      const scoreText = (correct === null || correct === undefined)
+        ? `看完 ${total} 词`
+        : `对 ${correct}/${total}（${Math.round(correct / total * 100)}%）`;
+      showToast(`🎉 本轮完成 · ${mode} ${bKey ? getBatchLabel(bKey) : ''} ${scoreText}${autoMsg}`);
     }
 
     function markCurrentBatchLearnedToday(word) {
@@ -2841,7 +2890,23 @@
             </div>
           </div>
         `;
+      }).join('') + renderRoundHistoryHtml();
+    }
+
+    function renderRoundHistoryHtml() {
+      if (!roundHistory.length) return '';
+      const rows = roundHistory.slice(0, 20).map(r => {
+        const score = (r.correct === null || r.correct === undefined)
+          ? `看完 ${r.total} 词`
+          : `对 ${r.correct}/${r.total} · ${Math.round(r.correct / r.total * 100)}%`;
+        return `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-sub); padding:6px 2px; border-bottom:1px dashed var(--border-soft);">
+          <span>${r.date} · ${r.mode} · ${r.batch}</span><span style="font-weight:700; color:var(--accent-dark); white-space:nowrap;">${score}</span>
+        </div>`;
       }).join('');
+      return `<div style="margin-top:14px;">
+        <div style="font-size:13px; font-weight:700; color:var(--text-main); margin-bottom:4px;">📒 最近轮次记录（自动记，不用抄本子）</div>
+        ${rows}
+      </div>`;
     }
 
     // 全局快速查词弹窗
@@ -3194,6 +3259,9 @@
 
     function nextCard() {
       if (deckWords.length === 0) return;
+      if (deckIndex === deckWords.length - 1) {
+        completeRound('刷词卡片', getRoundBatchKey(deckWords), null, deckWords.length);
+      }
       isFlipped = false;
       deckIndex = (deckIndex + 1) % deckWords.length;
       renderCard(true);
@@ -3335,7 +3403,13 @@
       if (document.activeElement && document.activeElement.blur) {
         document.activeElement.blur();
       }
-      if (quizPool.length === 0) refillQuizPool();
+      if (quizPool.length === 0) {
+        if (quizTotal > 0) {
+          completeRound('四选一', getRoundBatchKey(getFilteredWords()), quizScore, quizTotal);
+          quizScore = 0; quizTotal = 0;
+        }
+        refillQuizPool();
+      }
       currentQuizWord = quizPool.pop();
       quizAnswered = false;
       updateQuizScoreUI();
@@ -3476,7 +3550,13 @@
     }
 
     function nextSpellWord(keepFocus = true) {
-      if (spellPool.length === 0) refillSpellPool();
+      if (spellPool.length === 0) {
+        if (spellTotal > 0) {
+          completeRound('拼写默写', getRoundBatchKey(getFilteredWords()), spellScore, spellTotal);
+          spellScore = 0; spellTotal = 0;
+        }
+        refillSpellPool();
+      }
       currentSpellWord = spellPool.pop();
       spellAnswered = false;
       updateSpellScoreUI();
@@ -3673,6 +3753,14 @@
       if (targetWordId) {
         recordWordPracticeResult(targetWordId, isCorrect);
         renderFilterBar();
+      }
+      ctxRoundTotal += 1;
+      if (isCorrect) ctxRoundScore += 1;
+      if (targetWordId) ctxCoveredIds.add(targetWordId);
+      const ctxWords = getFilteredWords();
+      if (ctxWords.length > 0 && ctxWords.every(w => ctxCoveredIds.has(w.id))) {
+        completeRound('语境精练', getRoundBatchKey(ctxWords), ctxRoundScore, ctxRoundTotal);
+        ctxRoundScore = 0; ctxRoundTotal = 0; ctxCoveredIds = new Set();
       }
 
       document.querySelectorAll('.ctx-opt-btn').forEach(b => {
@@ -4044,7 +4132,8 @@
         wrongIds: Array.from(wrongIds),
         wrongBookIds: Array.from(wrongBookIds),
         wordStats,
-        ebbinghausRecords
+        ebbinghausRecords,
+        roundHistory
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -4067,6 +4156,7 @@
           if (Array.isArray(d.deletedBaseIds)) deletedBaseIds = new Set(d.deletedBaseIds);
           if (Array.isArray(d.wrongIds)) wrongIds = new Set(d.wrongIds);
           if (Array.isArray(d.wrongBookIds)) { wrongBookIds = new Set(d.wrongBookIds); saveWrongBook(); }
+          if (Array.isArray(d.roundHistory)) { roundHistory = d.roundHistory; try { localStorage.setItem('hangulzone_round_history_v1', JSON.stringify(roundHistory)); } catch(e) {} }
           else if (d.wordStats) {
             // 旧备份没有错题本字段：用备份里的答题记录播种
             wrongBookIds = new Set();
