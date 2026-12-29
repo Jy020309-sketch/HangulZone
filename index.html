@@ -882,7 +882,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:35版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:48版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -969,7 +969,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:35版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 02:48版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1928,6 +1928,8 @@
     let quizTotal = 0;
     let quizAnswered = false;
     let quizAutoTimer = null;
+    let quizRoundSize = 0;
+    let spellRoundSize = 0;
 
     let spellPool = [];
     let currentSpellWord = null;
@@ -3370,6 +3372,7 @@
         [list[i], list[j]] = [list[j], list[i]];
       }
       quizPool = list;
+      quizRoundSize = list.length;
     }
 
     function resetCurrentQuizRound(silent = false) {
@@ -3384,7 +3387,7 @@
 
     function updateQuizScoreUI() {
       document.getElementById('quiz-score').textContent = quizScore;
-      document.getElementById('quiz-total').textContent = quizTotal;
+      document.getElementById('quiz-total').textContent = quizRoundSize || quizTotal;
       document.getElementById('quiz-round-progress').textContent = `本轮剩余: ${quizPool.length}`;
     }
 
@@ -3497,6 +3500,7 @@
         [list[i], list[j]] = [list[j], list[i]];
       }
       spellPool = list;
+      spellRoundSize = list.length;
     }
 
     function resetCurrentSpellRound(silent = false) {
@@ -3511,7 +3515,7 @@
 
     function updateSpellScoreUI() {
       document.getElementById('spell-score').textContent = spellScore;
-      document.getElementById('spell-total').textContent = spellTotal;
+      document.getElementById('spell-total').textContent = spellRoundSize || spellTotal;
       document.getElementById('spell-round-progress').textContent = `本轮剩余: ${spellPool.length}`;
     }
 
@@ -3746,10 +3750,8 @@
       }
       ctxRoundTotal += 1;
       if (isCorrect) ctxRoundScore += 1;
-      if (targetWordId) ctxCoveredIds.add(targetWordId);
-      const ctxWords = getFilteredWords();
-      if (ctxWords.length > 0 && ctxWords.every(w => ctxCoveredIds.has(w.id))) {
-        completeRound('语境精练', getRoundBatchKey(ctxWords), ctxRoundScore, ctxRoundTotal);
+      if (ctxRoundTotal >= 10) {
+        completeRound('语境精练', getRoundBatchKey(getFilteredWords()), ctxRoundScore, ctxRoundTotal);
         ctxRoundScore = 0; ctxRoundTotal = 0; ctxCoveredIds = new Set();
       }
 
@@ -3769,13 +3771,12 @@
         expEl.classList.remove('hidden');
 
         const speakTarget = item.answerKr || (VOCAB_DATA.find(w => w.id === targetWordId)?.kr) || '';
-        speakKorean(speakTarget, () => {
-          if (autoAdvancePractice && currentTab === 'context' && ctxAnswered) {
-            ctxAutoTimer = setTimeout(() => {
-              if (currentTab === 'context' && ctxAnswered) nextContextQuestion();
-            }, 650);
-          }
-        });
+        speakKorean(speakTarget);
+        if (autoAdvancePractice && currentTab === 'context') {
+          ctxAutoTimer = setTimeout(() => {
+            if (currentTab === 'context' && ctxAnswered) nextContextQuestion();
+          }, 600);
+        }
       } else {
         let addedHint = '';
         if (targetWordId && VOCAB_DATA.some(w => w.id === targetWordId)) {
