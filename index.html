@@ -208,7 +208,7 @@
       font-size: 13px; font-weight: 700; color: var(--text-sub);
     }
     .bg-opacity-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
-    #bg-opacity-val { min-width: 42px; text-align: right; }
+    #bg-opacity-val, #card-opacity-val { min-width: 42px; text-align: right; }
 
     .bg-picker-close {
       width: 100%; margin-top: 16px; border: none; cursor: pointer;
@@ -933,9 +933,14 @@
         <button class="bg-option" onclick="setBackground('random')"><span class="bg-thumb bg-thumb-random">🎲</span>每次随机</button>
       </div>
       <div class="bg-opacity-row">
-        <span>透明度</span>
+        <span>背景</span>
         <input type="range" id="bg-opacity" min="0" max="100" value="55" oninput="setBgOpacity(this.value)">
         <span id="bg-opacity-val">55%</span>
+      </div>
+      <div class="bg-opacity-row">
+        <span>白层</span>
+        <input type="range" id="card-opacity" min="0" max="100" value="72" oninput="setCardOpacity(this.value)">
+        <span id="card-opacity-val">72%</span>
       </div>
       <button class="bg-picker-close" onclick="closeBgPicker()">关闭</button>
     </div>
@@ -3036,22 +3041,33 @@
 
     function setBgOpacity(v) {
       const pct = Math.max(0, Math.min(100, Number(v) || 0));
-      const root = document.documentElement.style;
-      root.setProperty('--bg-opacity', (pct / 100).toFixed(2));
-      root.setProperty('--card-alpha', Math.max(0.06, 0.55 - pct * 0.005).toFixed(2));
-      root.setProperty('--back-alpha', Math.max(0.18, 0.75 - pct * 0.005).toFixed(2));
+      document.documentElement.style.setProperty('--bg-opacity', (pct / 100).toFixed(2));
       const val = document.getElementById('bg-opacity-val');
       if (val) val.textContent = pct + '%';
       const slider = document.getElementById('bg-opacity');
       if (slider && Number(slider.value) !== pct) slider.value = pct;
       try { localStorage.setItem('hangulzone_bg_opacity_v1', String(pct)); } catch (e) {}
     }
+    function setCardOpacity(v) {
+      const pct = Math.max(0, Math.min(100, Number(v) || 0));
+      const root = document.documentElement.style;
+      root.setProperty('--card-alpha', Math.max(0.03, 1 - pct / 100).toFixed(2));
+      root.setProperty('--back-alpha', Math.max(0.1, 1.1 - pct / 100).toFixed(2));
+      const val = document.getElementById('card-opacity-val');
+      if (val) val.textContent = pct + '%';
+      const slider = document.getElementById('card-opacity');
+      if (slider && Number(slider.value) !== pct) slider.value = pct;
+      try { localStorage.setItem('hangulzone_card_opacity_v1', String(pct)); } catch (e) {}
+    }
     (function initBgOpacity() {
-      let saved = 55;
-      try { saved = Number(localStorage.getItem('hangulzone_bg_opacity_v1')) || 55; } catch (e) {}
-      setBgOpacity(saved);
+      let bg = 55, card = 72;
+      try {
+        bg = Number(localStorage.getItem('hangulzone_bg_opacity_v1')) || 55;
+        card = Number(localStorage.getItem('hangulzone_card_opacity_v1')) || 72;
+      } catch (e) {}
+      setBgOpacity(bg);
+      setCardOpacity(card);
     })();
-
     function openBgPicker() { document.getElementById('bg-picker')?.classList.remove('hidden'); }
     function closeBgPicker() { document.getElementById('bg-picker')?.classList.add('hidden'); }
     (function initBackground() {
