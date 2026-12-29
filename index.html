@@ -900,7 +900,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:15版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:20版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -987,7 +987,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:15版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:20版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1387,7 +1387,7 @@
   <div id="toast-box" class="toast-banner">提示内容</div>
   <div id="round-complete-overlay" class="round-complete-overlay" onclick="hideRoundComplete()">
     <div class="round-complete-card">
-      <div class="round-complete-emoji">🎉</div>
+      <div class="round-complete-emoji">🥳</div>
       <div class="round-complete-title" id="round-complete-title">本轮完成</div>
       <div class="round-complete-sub" id="round-complete-sub"></div>
     </div>
@@ -3708,7 +3708,7 @@
         if (krExMatch && krExMatch[1].includes(word.kr)) {
           const blankedKr = krExMatch[1].trim().replace(word.kr, '(     )');
           const zhTrans = zhExMatch ? `\n（${zhExMatch[1].trim()}）` : '';
-          questionText = `“${blankedKr}”${zhTrans}`;
+          questionText = `( )에 들어갈 말로 가장 알맞은 것을 고르십시오.\n“${blankedKr}”${zhTrans}`;
           tagText = `${word.pos} · 语境填空`;
           hasClozeExample = true;
         }
@@ -3730,16 +3730,21 @@
       };
     }
 
+    function canClozeWord(w) {
+      if (!w.detail) return false;
+      const m = w.detail.match(/[“"：:]\s*([가-힣0-9\s,.?!~]+?)(?:（|\(|$)/);
+      return !!(m && m[1].includes(w.kr));
+    }
+
     function buildSmartContextPool(words, avoidIds = null) {
-      const withEx = [];
-      const withoutEx = [];
-      words.forEach(w => {
-        if (w.detail && w.detail.includes(w.kr)) withEx.push(w);
-        else withoutEx.push(w);
-      });
-      withEx.sort(() => Math.random() - 0.5);
-      withoutEx.sort(() => Math.random() - 0.5);
-      let pool = [...withEx, ...withoutEx];
+      // 只出例句挖空题，不再用「选中文释义」兜底
+      let pool = words.filter(canClozeWord);
+      if (pool.length < 10) {
+        const extra = VOCAB_DATA.filter(w => canClozeWord(w) && !pool.includes(w));
+        extra.sort(() => Math.random() - 0.5);
+        pool = [...pool, ...extra.slice(0, 10 - pool.length)];
+      }
+      pool.sort(() => Math.random() - 0.5);
       if (avoidIds && avoidIds.size > 0 && pool.length > 10) {
         // 换一组：没出过的词排前面，上一组的词只在不够10个时才补进来
         const fresh = pool.filter(w => !avoidIds.has(w.id));
