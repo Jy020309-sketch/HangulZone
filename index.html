@@ -1718,7 +1718,35 @@
     let wrongBookIds = new Set();
     let geminiApiKey = '';
     let geminiVoice = 'Aoede';
-    const geminiAudioCache = new Map(); // text -> objectURL，同一词不重复请求
+    const geminiAudioCache = new Map(); // voice|text -> objectURL
+    const geminiInflight = new Map(); // voice|text -> Promise，避免重复请求
+    // 语音存进 IndexedDB，关掉页面再打开也不用重新生成
+    const audioDB = {
+      db: null,
+      open() {
+        if (this.db) return Promise.resolve(this.db);
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open('hangulzone-audio', 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('audio');
+            req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      },
+      async get(key) {
+        const db = await this.open(); if (!db) return null;
+        return new Promise((resolve) => {
+          const r = db.transaction('audio').objectStore('audio').get(key);
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => resolve(null);
+        });
+      },
+      async put(key, blob) {
+        const db = await this.open(); if (!db) return;
+        try { db.transaction('audio', 'readwrite').objectStore('audio').put(blob, key); } catch (e) {}
+      }
+    };
     let currentAudioEl = null;
     let speechToken = 0; // 朗读序号：翻卡或新朗读后，旧的迟到音频直接作废 // 真错题本（答错自动进、连对毕业），与星标收藏 wrongIds 分开 // batchKey -> 实际学习日期 ISO（新批次用真实日期，不再按11月26日起推算）
 
@@ -2159,7 +2187,7 @@
       geminiAudioCache.clear();
     }
 
-    function pcmBase64ToWavUrl(b64, rate = 24000) {
+    function pcmBase64ToWavBlob(b64, rate = 24000) {
       const bin = atob(b64);
       const pcm = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) pcm[i] = bin.charCodeAt(i);
@@ -2171,7 +2199,7 @@
       v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
       wstr(36, 'data'); v.setUint32(40, pcm.length, true);
       new Uint8Array(buf, 44).set(pcm);
-      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      return new Blob([buf], { type: 'audio/wav' });
     }
 
     // 跟踪可视高度：键盘弹起时把 App 高度收到键盘上方，并收起底栏
@@ -2194,10 +2222,17 @@
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
     }
 
-    async function speakWithGemini(text, onFinished, token) {
+    function fetchGeminiAudioUrl(text) {
       const cacheKey = geminiVoice + '|' + text;
-      let url = geminiAudioCache.get(cacheKey);
-      if (!url) {
+      if (geminiAudioCache.has(cacheKey)) return Promise.resolve(geminiAudioCache.get(cacheKey));
+      if (geminiInflight.has(cacheKey)) return geminiInflight.get(cacheKey);
+      const p = (async () => {
+        const saved = await audioDB.get(cacheKey);
+        if (saved) {
+          const url = URL.createObjectURL(saved);
+          geminiAudioCache.set(cacheKey, url);
+          return url;
+        }
         const resp = await fetch(
           'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',
           {
@@ -2216,9 +2251,36 @@
         const data = await resp.json();
         const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
         if (!b64) throw new Error('Gemini TTS 无音频');
-        url = pcmBase64ToWavUrl(b64);
+        const blob = pcmBase64ToWavBlob(b64);
+        audioDB.put(cacheKey, blob);
+        const url = URL.createObjectURL(blob);
         geminiAudioCache.set(cacheKey, url);
-      }
+        return url;
+      })();
+      geminiInflight.set(cacheKey, p);
+      p.catch(() => {}).finally(() => geminiInflight.delete(cacheKey));
+      return p;
+    }
+
+    // 预取接下来几张卡的语音，滑到时直接播，不等生成
+    let prefetchQueue = [];
+    let prefetchRunning = false;
+    function prefetchSpeech(texts) {
+      if (!geminiApiKey) return;
+      texts.forEach(t => { if (t && !prefetchQueue.includes(t)) prefetchQueue.push(t); });
+      if (prefetchRunning) return;
+      prefetchRunning = true;
+      (async () => {
+        while (prefetchQueue.length > 0) {
+          const t = prefetchQueue.shift();
+          try { await fetchGeminiAudioUrl(t); } catch (e) { /* 预取失败不打扰 */ }
+        }
+        prefetchRunning = false;
+      })();
+    }
+
+    async function speakWithGemini(text, onFinished, token) {
+      const url = await fetchGeminiAudioUrl(text);
       if (token !== speechToken) return; // 已经翻到下一张，迟到的语音不播
       if (currentAudioEl) { currentAudioEl.pause(); }
       const audio = new Audio(url);
@@ -2736,6 +2798,11 @@
 
     function renderCard(triggerAutoSpeak = false) {
       stopSpeech();
+      // 预取当前和接下来两张卡的发音，快速滑卡也不卡
+      try {
+        const upcoming = [0, 1, 2].map(i => deckWords[(deckIndex + i) % deckWords.length]?.kr).filter(Boolean);
+        prefetchSpeech(upcoming);
+      } catch (e) {}
       if (!deckWords || deckWords.length === 0) applyFilterToDeck(false);
       const w = deckWords[deckIndex];
       if (!w) return;
