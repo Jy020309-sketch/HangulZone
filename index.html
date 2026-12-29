@@ -889,6 +889,11 @@
         <button class="bg-option" onclick="setBackground('bg-sea.jpg')"><span class="bg-thumb" style="background-image:url('bg-sea.jpg')"></span>海边</button>
         <button class="bg-option" onclick="setBackground('bg-street.jpg')"><span class="bg-thumb" style="background-image:url('bg-street.jpg')"></span>街道</button>
         <button class="bg-option" onclick="setBackground('bg-window.jpg')"><span class="bg-thumb" style="background-image:url('bg-window.jpg')"></span>窗边</button>
+        <button class="bg-option" onclick="setBackground('bg-beach.jpg')"><span class="bg-thumb" style="background-image:url('bg-beach.jpg')"></span>沙滩</button>
+        <button class="bg-option" onclick="setBackground('bg-slope.jpg')"><span class="bg-thumb" style="background-image:url('bg-slope.jpg')"></span>坡道</button>
+        <button class="bg-option" onclick="setBackground('bg-sunrise.jpg')"><span class="bg-thumb" style="background-image:url('bg-sunrise.jpg')"></span>日出窗</button>
+        <button class="bg-option" onclick="setBackground('bg-snow.jpg')"><span class="bg-thumb" style="background-image:url('bg-snow.jpg')"></span>雪夜</button>
+        <button class="bg-option" onclick="setBackground('bg-bubbles.jpg')"><span class="bg-thumb" style="background-image:url('bg-bubbles.jpg')"></span>泡泡</button>
         <button class="bg-option" onclick="setBackground('random')"><span class="bg-thumb bg-thumb-random">🎲</span>每次随机</button>
       </div>
       <button class="bg-picker-close" onclick="closeBgPicker()">关闭</button>
@@ -2964,7 +2969,7 @@
 
 
     // 可选背景：无 / 三张海洋天空照片 / 每次打开随机
-    const BG_CHOICES = ['bg-sea.jpg', 'bg-street.jpg', 'bg-window.jpg'];
+    const BG_CHOICES = ['bg-sea.jpg', 'bg-street.jpg', 'bg-window.jpg', 'bg-beach.jpg', 'bg-slope.jpg', 'bg-sunrise.jpg', 'bg-snow.jpg', 'bg-bubbles.jpg'];
     function applyBackground(choice) {
       const layer = document.getElementById('bg-layer');
       if (!layer) return;
