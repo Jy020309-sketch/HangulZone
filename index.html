@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:36版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:40版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,7 +1043,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:36版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:40版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -4222,7 +4222,7 @@
     }
 
     function openImportModal() {
-      document.getElementById('custom-word-count').textContent = customWords.length;
+      const cwEl = document.getElementById('custom-word-count'); if (cwEl) cwEl.textContent = customWords.length;
       const trackedCount = VOCAB_DATA.filter(w => (wordStats[w.id]?.total || 0) > 0).length;
       const trackedEl = document.getElementById('tracked-word-count');
       if (trackedEl) trackedEl.textContent = trackedCount;
@@ -4454,7 +4454,7 @@
       applyFilterToContext(false);
       renderCard(false);
       renderWordList();
-      document.getElementById('custom-word-count').textContent = '0';
+      const cwEl2 = document.getElementById('custom-word-count'); if (cwEl2) cwEl2.textContent = '0';
       showToast('已清空自定义导入词');
     }
 
