@@ -390,6 +390,7 @@
       justify-content: flex-start;
     }
     .content-area > section { margin-top: auto; margin-bottom: auto; }
+    #wrongbook-reminder:not(.hidden) + section { margin-top: 0; }
     @media (min-width: 768px) {
       .content-area { padding: 28px 32px; }
     }
@@ -797,6 +798,7 @@
       gap: 6px;
       transition: all 0.2s ease;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .sort-toggle-btn.active {
       background: rgba(200, 109, 91, 0.15);
@@ -954,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:30版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:39版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1041,7 +1043,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:30版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:39版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1068,15 +1070,16 @@
           </div>
         </div>
         <div id="month-date-bar" class="filter-scroll no-scrollbar" style="margin-top:6px;"></div>
-        <div id="wrongbook-reminder" class="hidden" onclick="goWrongbookFromReminder()" style="margin-top:8px; padding:9px 12px; border-radius:12px; background:rgba(214,120,90,0.16); color:#9A4A2E; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <span id="wrongbook-reminder-text"></span>
-          <span style="white-space:nowrap;">去练 →</span>
-        </div>
+        
       </div>
     </header>
 
     <!-- 主内容区 -->
     <main class="content-area">
+      <div id="wrongbook-reminder" class="hidden" onclick="goWrongbookFromReminder()" style="margin:0 auto 14px; max-width:720px; width:100%; padding:9px 12px; border-radius:12px; background:rgba(214,120,90,0.16); color:#9A4A2E; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span id="wrongbook-reminder-text"></span>
+          <span style="white-space:nowrap;">去练 →</span>
+        </div>
 
       <!-- 1. 刷词卡片 -->
       <section id="view-flashcard" class="flashcard-wrap">
@@ -1272,7 +1275,7 @@
       <!-- 5. 全部单词总表 -->
       <section id="view-list" class="hidden list-wrap">
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <div style="position:relative; flex:1; min-width:210px;">
+          <div style="position:relative; flex:1; min-width:0;">
             <input
               type="text"
               id="search-input"
@@ -2736,8 +2739,6 @@
         expandedMonth = batchKeys.includes(currentFilter) ? monthOf(currentFilter) : months[months.length - 1];
       }
       const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})`, extraClass: '', onclick: "setFilter('all')" }];
-      items.push({ key: 'wrongbook', label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`, extraClass: 'hard-pill', onclick: "setFilter('wrongbook')" });
-      items.push({ key: 'wrong', label: `⭐ 收藏 (${validWrongCount})`, extraClass: '', onclick: "setFilter('wrong')" });
       months.forEach(mk => {
         const mo = parseInt(mk.slice(5, 7), 10);
         const hasDue = batchKeys.some(k => monthOf(k) === mk && getBatchStatusInfo(k).status === 'due');
@@ -2749,6 +2750,8 @@
         });
       });
 
+      items.push({ key: 'wrongbook', label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`, extraClass: 'hard-pill', onclick: "setFilter('wrongbook')" });
+      items.push({ key: 'wrong', label: `⭐ 收藏 (${validWrongCount})`, extraClass: '', onclick: "setFilter('wrong')" });
       bar.innerHTML = items.map(it => `
         <button onclick="${it.onclick}" class="pill-btn ${it.extraClass} ${(currentFilter === it.key || it.key === 'month:' + expandedMonth) ? 'active' : ''}">${it.label}</button>
       `).join('');
