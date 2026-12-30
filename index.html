@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:43版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:48版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,12 +1043,13 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:43版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:48版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
               🔊 常速
             </button>
+            <button onclick="toggleUiLang()" id="ui-lang-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer; white-space:nowrap;">🇰🇷 한국어</button>
             <button onclick="openBgPicker()" title="选择背景" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
               ➕ 导入
@@ -2362,8 +2363,8 @@
       const total = VOCAB_DATA.length;
       const dLabel = document.getElementById('desk-list-tab-label');
       const mLabel = document.getElementById('mob-list-tab-label');
-      if (dLabel) dLabel.textContent = `${total}词总表`;
-      if (mLabel) mLabel.textContent = `${total}词总表`;
+      if (dLabel) dLabel.textContent = uiLang === 'ko' ? `단어장 ${total}` : `${total}词总表`;
+      if (mLabel) mLabel.textContent = uiLang === 'ko' ? `단어장 ${total}` : `${total}词总表`;
     }
 
     function getAllBatchKeys() {
@@ -2712,6 +2713,41 @@
       return VOCAB_DATA.filter(w => w.batch === currentFilter);
     }
 
+    let uiLang = 'zh';
+    try { uiLang = localStorage.getItem('hangulzone_ui_lang_v1') || 'zh'; } catch (e) {}
+    const UI_TEXT = {
+      '全部': '전체', '错题专练': '오답 연습', '收藏': '즐겨찾기',
+      '复习计划': '복습 계획', '今日复习': '오늘 복습',
+      '刷词卡片': '단어 카드', '四选一': '객관식', '四选一快测': '객관식',
+      '拼写默写': '받아쓰기', '语境精练': '문맥 연습',
+      '自动发音': '자동 발음', '完成今日复习': '오늘 복습 완료',
+      '已掌握': '마스터 완료', '巩固中': '복습 중', '打卡今日已学': '오늘 학습 완료',
+      '全部显示': '모두 표시', '隐藏韩语': '한국어 숨기기', '隐藏汉语': '중국어 숨기기',
+      '按错误率排序': '오답률순 정렬', '已按错误率排序': '오답률순 정렬됨',
+      '背景': '배경', '导入': '가져오기', '常速': '보통 속도', '慢速': '느린 속도'
+    };
+    function L(zh) { return uiLang === 'ko' ? (UI_TEXT[zh] || zh) : zh; }
+    function toggleUiLang() {
+      uiLang = uiLang === 'ko' ? 'zh' : 'ko';
+      try { localStorage.setItem('hangulzone_ui_lang_v1', uiLang); } catch (e) {}
+      applyUiLang();
+    }
+    function applyUiLang() {
+      const btn = document.getElementById('ui-lang-btn');
+      if (btn) btn.textContent = uiLang === 'ko' ? '🇨🇳 中文' : '🇰🇷 한국어';
+      document.querySelectorAll('.mob-nav-btn span:last-child, .desk-nav-btn span:last-child').forEach(el => {
+        if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
+        el.textContent = L(el.dataset.zh);
+      });
+      ['mask-btn-none','mask-btn-kr','mask-btn-zh'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!el.dataset.zh) el.dataset.zh = el.textContent.replace('🙈 ','').trim();
+        el.textContent = (id === 'mask-btn-none' ? '' : '🙈 ') + L(el.dataset.zh);
+      });
+      renderFilterBar(); renderCard(false); updateSpellCheckinBtn();
+      if (typeof updateListTabLabels === 'function') updateListTabLabels();
+    }
     let expandedMonth = null; // null=未定，默认展开当前筛选组所在月份；''=收起
     function getBatchIso(batchKey) {
       if (batchDates[batchKey]) return batchDates[batchKey];
@@ -2738,7 +2774,7 @@
       if (expandedMonth === null) {
         expandedMonth = batchKeys.includes(currentFilter) ? monthOf(currentFilter) : months[months.length - 1];
       }
-      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})`, extraClass: '', onclick: "setFilter('all')" }];
+      const items = [{ key: 'all', label: `${L('全部')} (${VOCAB_DATA.length})`, extraClass: '', onclick: "setFilter('all')" }];
       months.forEach(mk => {
         const mo = parseInt(mk.slice(5, 7), 10);
         const hasDue = batchKeys.some(k => monthOf(k) === mk && getBatchStatusInfo(k).status === 'due');
@@ -2750,8 +2786,8 @@
         });
       });
 
-      items.push({ key: 'wrongbook', label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`, extraClass: 'hard-pill', onclick: "setFilter('wrongbook')" });
-      items.push({ key: 'wrong', label: `⭐ 收藏 (${validWrongCount})`, extraClass: '', onclick: "setFilter('wrong')" });
+      items.push({ key: 'wrongbook', label: `📕 ${L('错题专练')} (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`, extraClass: 'hard-pill', onclick: "setFilter('wrongbook')" });
+      items.push({ key: 'wrong', label: `⭐ ${L('收藏')} (${validWrongCount})`, extraClass: '', onclick: "setFilter('wrong')" });
       bar.innerHTML = items.map(it => `
         <button onclick="${it.onclick}" class="pill-btn ${it.extraClass} ${(currentFilter === it.key || it.key === 'month:' + expandedMonth) ? 'active' : ''}">${it.label}</button>
       `).join('');
@@ -2763,7 +2799,7 @@
           dateBar.innerHTML = batchKeys.filter(k => monthOf(k) === expandedMonth).map(bKey => {
             const st = getBatchStatusInfo(bKey);
             const prefix = st.status === 'due' ? '🟠 ' : (st.status === 'mastered' ? '📁 ' : '');
-            return `<button onclick="setFilter('${bKey}')" class="pill-btn ${currentFilter === bKey ? 'active' : ''}">${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})</button>`;
+            return `<button onclick="setFilter('${bKey}')" class="pill-btn ${currentFilter === bKey ? 'active' : ''}">${prefix}${parseInt(getBatchIso(bKey).slice(8,10),10)}일 (${batchMap.get(bKey)})</button>`;
           }).join('');
           const activeDate = dateBar.querySelector('.pill-btn.active');
           if (activeDate) {
@@ -2785,10 +2821,10 @@
       const dueKeys = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'due');
       if (dueKeys.length > 0) {
         btn.className = 'review-pill-btn';
-        btn.textContent = `🧠 今日复习 (${dueKeys.length})`;
+        btn.textContent = `🧠 ${L('今日复习')} (${dueKeys.length})`;
       } else {
         btn.className = 'review-pill-btn clear';
-        btn.textContent = '🧠 复习计划';
+        btn.textContent = `🧠 ${L('复习计划')}`;
       }
     }
 
@@ -3350,19 +3386,19 @@
       const checkinBtn = document.getElementById('card-checkin-btn');
       if (checkinBtn) {
         if (st.status === 'due') {
-          checkinBtn.textContent = '🟠 完成今日复习';
+          checkinBtn.textContent = `🟠 ${L('完成今日复习')}`;
           checkinBtn.style.background = 'rgba(212,163,89,0.22)';
           checkinBtn.style.color = '#8A6526';
         } else if (st.status === 'mastered') {
-          checkinBtn.textContent = '📁 已掌握';
+          checkinBtn.textContent = `📁 ${L('已掌握')}`;
           checkinBtn.style.background = 'rgba(107,130,120,0.16)';
           checkinBtn.style.color = 'var(--accent-dark)';
         } else if (st.status === 'active') {
-          checkinBtn.textContent = '🟢 巩固中';
+          checkinBtn.textContent = `🟢 ${L('巩固中')}`;
           checkinBtn.style.background = 'rgba(255,255,255,0.75)';
           checkinBtn.style.color = 'var(--accent-dark)';
         } else {
-          checkinBtn.textContent = '📅 打卡今日已学';
+          checkinBtn.textContent = `📅 ${L('打卡今日已学')}`;
           checkinBtn.style.background = 'rgba(255,255,255,0.75)';
           checkinBtn.style.color = 'var(--accent-dark)';
         }
@@ -3701,15 +3737,15 @@
       if (!btn || !currentSpellWord) return;
       const st = getBatchStatusInfo(currentSpellWord.batch);
       if (st.status === 'due') {
-        btn.textContent = '🟠 完成今日复习';
+        btn.textContent = `🟠 ${L('完成今日复习')}`;
         btn.style.background = 'rgba(212,163,89,0.22)';
         btn.style.color = '#8A6526';
       } else if (st.status === 'mastered') {
-        btn.textContent = '📁 已掌握';
+        btn.textContent = `📁 ${L('已掌握')}`;
         btn.style.background = 'rgba(107,130,120,0.16)';
         btn.style.color = 'var(--accent-dark)';
       } else if (st.status === 'active') {
-        btn.textContent = '🟢 巩固中';
+        btn.textContent = `🟢 ${L('巩固中')}`;
         btn.style.background = 'rgba(255,255,255,0.75)';
         btn.style.color = 'var(--accent-dark)';
       } else {
@@ -4046,6 +4082,7 @@
       saveWordStats();
       rebuildVocabData();
       renderFilterBar();
+      applyUiLang();
       applyFilterToDeck(false);
       renderCard(false);
       renderWordList();
