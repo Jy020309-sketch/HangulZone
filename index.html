@@ -389,7 +389,7 @@
       flex-direction: column;
       justify-content: flex-start;
     }
-    .content-area > section { margin-top: auto; margin-bottom: auto; }
+    .content-area > section { margin-top: 0; margin-bottom: auto; }
     #wrongbook-reminder:not(.hidden) + section { margin-top: 0; }
     @media (min-width: 768px) {
       .content-area { padding: 28px 32px; }
@@ -865,7 +865,7 @@
       }
       body.keyboard-open .top-header { display: none; }
       body.keyboard-open .content-area { justify-content: flex-start; }
-      body.keyboard-open .content-area > section { margin-top: auto; margin-bottom: 0; }
+      body.keyboard-open .content-area > section { margin-top: 0; margin-bottom: 0; }
       body.keyboard-open #spell-last-correct-bar { display: none !important; }
       body.keyboard-open .content-area { padding-top: calc(10px + env(safe-area-inset-top)); overflow: hidden; }
     }
@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:16版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:23版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:16版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:23版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1233,7 +1233,7 @@
             type="text"
             id="spell-input"
             lang="ko"
-            inputmode="text"
+            inputmode="none" readonly
             enterkeyhint="next"
             autocomplete="off"
             autocorrect="off"
@@ -1245,6 +1245,15 @@
           <div id="spell-action-row" style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
             <button type="button" ontouchstart="keepSpellKeyboardFocus(event, revealFirstChar)" onmousedown="event.preventDefault()" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
             <button type="submit" style="border:none; padding:14px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">核对拼写 ✓</button>
+          </div>
+          <div id="hangul-kb" style="display:flex; flex-direction:column; gap:6px; padding:10px; border-radius:20px; background:color-mix(in srgb, var(--accent) 8%, rgba(255,255,255,0.55)); backdrop-filter:blur(14px);">
+            <div style="display:grid; grid-template-columns:repeat(10,1fr); gap:5px;" data-kb-row="ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ"></div>
+            <div style="display:grid; grid-template-columns:repeat(9,1fr); gap:5px; padding:0 4%;" data-kb-row="ㅁㄴㅇㄹㅎㅗㅓㅏㅣ"></div>
+            <div style="display:grid; grid-template-columns:1.4fr repeat(7,1fr) 1.4fr; gap:5px;">
+              <button type="button" data-kb-shift style="border:none; border-radius:12px; padding:13px 0; background:rgba(255,255,255,0.75); font-size:16px; font-weight:700; color:#3A3D3B;">⇧</button>
+              <span data-kb-row="ㅋㅌㅊㅍㅠㅜㅡ" style="display:contents;"></span>
+              <button type="button" data-kb-back style="border:none; border-radius:12px; padding:13px 0; background:rgba(255,255,255,0.75); font-size:16px; font-weight:700; color:#3A3D3B;">⌫</button>
+            </div>
           </div>
         </form>
 
@@ -2535,7 +2544,6 @@
         const ae = document.activeElement;
         const inputFocused = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
         const keyboardOpen = inputFocused || (vv ? (window.innerHeight - vv.height > 120) : false);
-        if (keyboardOpen) document.documentElement.style.setProperty('--app-height', (window.innerHeight - 340) + 'px');
         document.body.classList.toggle('keyboard-open', keyboardOpen);
       }
       if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
@@ -4653,6 +4661,54 @@
     } else {
       scheduleBoot();
     }
-  </script>
+  
+    (function initHangulKb(){
+      const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+      const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const SHIFT={'ㅂ':'ㅃ','ㅈ':'ㅉ','ㄷ':'ㄸ','ㄱ':'ㄲ','ㅅ':'ㅆ','ㅐ':'ㅒ','ㅔ':'ㅖ'};
+      const COMBINE={'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+      const JCOMB={'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+      let shift=false;
+      function decompose(ch){const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171)return null;return{cho:Math.floor(c/588),jung:Math.floor(c%588/28),jong:c%28};}
+      function compose(a,b,c){return String.fromCharCode(0xAC00+a*588+b*28+c);}
+      function input(jamo){
+        const inp=document.getElementById('spell-input'); if(!inp)return;
+        let v=inp.value; const last=v.slice(-1); const d=last?decompose(last):null;
+        const isVowel=JUNG.includes(jamo);
+        if(!isVowel){
+          if(d&&d.jong===0&&JONG.includes(jamo)){v=v.slice(0,-1)+compose(d.cho,d.jung,JONG.indexOf(jamo));}
+          else if(d&&d.jong>0&&JCOMB[JONG[d.jong]+jamo]){v=v.slice(0,-1)+compose(d.cho,d.jung,JONG.indexOf(JCOMB[JONG[d.jong]+jamo]));}
+          else v+=jamo;
+        }else{
+          if(last&&CHO.includes(last)){v=v.slice(0,-1)+compose(CHO.indexOf(last),JUNG.indexOf(jamo),0);}
+          else if(d&&d.jong===0&&COMBINE[JUNG[d.jung]+jamo]){v=v.slice(0,-1)+compose(d.cho,JUNG.indexOf(COMBINE[JUNG[d.jung]+jamo]),0);}
+          else if(d&&d.jong>0){const jong=JONG[d.jong];const split=Object.entries(JCOMB).find(([k,val])=>val===jong);
+            if(split){v=v.slice(0,-1)+compose(d.cho,d.jung,JONG.indexOf(split[0][0]))+compose(CHO.indexOf(split[0][1]),JUNG.indexOf(jamo),0);}
+            else v=v.slice(0,-1)+compose(d.cho,d.jung,0)+compose(CHO.indexOf(jong),JUNG.indexOf(jamo),0);}
+          else v+=jamo;
+        }
+        inp.value=v;
+      }
+      function back(){
+        const inp=document.getElementById('spell-input'); if(!inp||!inp.value)return;
+        let v=inp.value; const last=v.slice(-1); const d=decompose(last);
+        if(!d){inp.value=v.slice(0,-1);return;}
+        if(d.jong>0){const jong=JONG[d.jong];const split=Object.entries(JCOMB).find(([k,val])=>val===jong);
+          inp.value=v.slice(0,-1)+compose(d.cho,d.jung,split?JONG.indexOf(split[0][0]):0);}
+        else{const jung=JUNG[d.jung];const split=Object.entries(COMBINE).find(([k,val])=>val===jung);
+          inp.value=split?v.slice(0,-1)+compose(d.cho,JUNG.indexOf(split[0][0]),0):v.slice(0,-1)+CHO[d.cho];}
+      }
+      function render(){
+        document.querySelectorAll('[data-kb-row]').forEach(row=>{
+          row.innerHTML=[...row.dataset.kbRow].map(k=>`<button type="button" data-kb-key="${k}" style="border:none; border-radius:12px; padding:13px 0; background:rgba(255,255,255,0.88); box-shadow:0 1px 2px rgba(58,61,59,0.08); font-size:17px; font-weight:600; color:#3A3D3B; cursor:pointer;">${shift&&SHIFT[k]?SHIFT[k]:k}</button>`).join('');
+        });
+        document.querySelectorAll('[data-kb-key]').forEach(b=>b.onclick=()=>{input(shift&&SHIFT[b.dataset.kbKey]?SHIFT[b.dataset.kbKey]:b.dataset.kbKey); if(shift){shift=false;render();}});
+      }
+      document.querySelector('[data-kb-shift]').onclick=()=>{shift=!shift;render();};
+      document.querySelector('[data-kb-back]').onclick=back;
+      render();
+    })();
+</script>
 </body>
 </html>
