@@ -900,7 +900,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:48版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:52版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -987,7 +987,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 03:48版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:52版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -2045,12 +2045,15 @@
         return { status: 'mastered', emoji: '📁', text: '已掌握' };
       }
       const targetDays = EBBINGHAUS_STAGES[rec.stageIndex];
-      const elapsed = diffDaysFromIso(rec.learnedDate);
-      const today = getTodayIso();
-      if (elapsed >= targetDays && rec.lastReviewedDate !== today) {
+      const prevDays = rec.stageIndex > 0 ? EBBINGHAUS_STAGES[rec.stageIndex - 1] : 0;
+      const gap = targetDays - prevDays;
+      const sinceLast = diffDaysFromIso(rec.lastReviewedDate || rec.learnedDate);
+      if (sinceLast >= gap) {
         return { status: 'due', emoji: '🟠', text: `第${targetDays}天到期` };
       }
-      return { status: 'active', emoji: '🟢', text: `第${rec.stageIndex + 1}轮巩固中` };
+      const nextDate = new Date((rec.lastReviewedDate || rec.learnedDate) + 'T00:00:00');
+      nextDate.setDate(nextDate.getDate() + gap);
+      return { status: 'active', emoji: '🟢', text: `下次 ${nextDate.getMonth() + 1}月${nextDate.getDate()}日` };
     }
 
     function getWordStatMetrics(wordId) {
