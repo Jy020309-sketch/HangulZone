@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 00:34版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 01:36版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,7 +1043,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 00:34版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 01:36版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -4272,9 +4272,10 @@
         if (t.startsWith('|') && t.endsWith('|')) {
           const cols = t.slice(1, -1).split('|').map(c => c.replace(/\*\*/g, '').trim());
           if (cols.length >= 4) { kr = cols[1]; pos = cols[2] || '词汇'; zh = cols[3]; clue = cols[4] || ''; detail = cols[5] || ''; }
-        } else if (t.includes(',') && /^\d+\s*,/.test(t)) {
+        } else if (t.includes(',')) {
           const cols = t.split(',').map(c => c.trim());
-          if (cols.length >= 4) { kr = cols[1]; pos = cols[2] || '词汇'; zh = cols[3]; clue = cols[4] || ''; detail = cols.slice(5).join('，'); }
+          const off = /^\d+$/.test(cols[0]) ? 1 : 0;
+          if (cols.length >= 3 + off) { kr = cols[off]; pos = cols[1 + off] || '词汇'; zh = cols[2 + off]; clue = cols[3 + off] || ''; detail = cols.slice(4 + off).join('，'); }
         } else {
           const m = t.match(/^([가-힣\s]+?)\s*[-:：]\s*(.+)$/);
           if (m) { kr = m[1].trim(); zh = m[2].trim(); }
