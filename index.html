@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:48版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:52版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:48版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:52版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -2542,7 +2542,7 @@
       // 输入框聚焦也算键盘弹起（主屏幕模式下 visualViewport 有时不报高度变化）
       document.addEventListener('focusin', (e) => {
         if (e.target && e.target.id === 'spell-input') {
-          document.body.classList.add('keyboard-open');
+         
           setTimeout(apply, 350);
         }
       });
@@ -3793,7 +3793,7 @@
             document.getElementById('spell-zh').textContent = cur.zh;
             const clueBox = document.getElementById('spell-clue-box');
             clueBox.textContent = cur.clue || '暂无额外构词提示'; clueBox.classList.add('hidden');
-            document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden'); document.body.classList.add('keyboard-open');
+            document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden');
             document.getElementById('spell-action-row').classList.remove('hidden');
             const inp = document.getElementById('spell-input'); if (inp) inp.value = '';
             if (!silent) showToast('已恢复拼写进度');
@@ -3861,7 +3861,7 @@
       clueBox.textContent = currentSpellWord.clue || '暂无额外构词提示';
       clueBox.classList.add('hidden');
 
-      document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden'); document.body.classList.add('keyboard-open');
+      document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden');
       document.getElementById('spell-action-row').classList.remove('hidden');
 
       const inp = document.getElementById('spell-input');
