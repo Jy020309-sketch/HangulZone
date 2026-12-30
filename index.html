@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:35版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:48版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:35版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:48版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -2533,15 +2533,15 @@
         const h = vv ? vv.height : window.innerHeight;
         document.documentElement.style.setProperty('--app-height', h + 'px');
         const ae = document.activeElement;
-        const inputFocused = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
-        const keyboardOpen = inputFocused || (vv ? (window.innerHeight - vv.height > 120) : false);
+        const inputFocused = ae && ae.id === 'spell-input';
+        const keyboardOpen = !!inputFocused;
         if (keyboardOpen) document.documentElement.style.setProperty('--app-height', (window.innerHeight - 380) + 'px');
         document.body.classList.toggle('keyboard-open', keyboardOpen);
       }
       if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
       // 输入框聚焦也算键盘弹起（主屏幕模式下 visualViewport 有时不报高度变化）
       document.addEventListener('focusin', (e) => {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        if (e.target && e.target.id === 'spell-input') {
           document.body.classList.add('keyboard-open');
           setTimeout(apply, 350);
         }
@@ -2549,7 +2549,7 @@
       document.addEventListener('focusout', () => {
         setTimeout(() => {
           const ae = document.activeElement;
-          if (!ae || (ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA')) apply();
+          if (!ae || ae.id !== 'spell-input') apply();
         }, 100);
       });
       window.addEventListener('orientationchange', () => setTimeout(apply, 300));
