@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:09版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:10版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,13 +1043,13 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:09版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:10版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
+            <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
               🔊 常速
             </button>
-            <button onclick="openBgPicker()" title="选择背景" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
+            <button onclick="openBgPicker()" title="选择背景" style="border:none; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
               ➕ 导入
             </button>
@@ -1121,7 +1121,7 @@
 
               <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
                 <h2 id="card-kr" style="margin:0; font-size:48px; font-weight:700; letter-spacing:-0.02em; color:#3A3D3B;">김치</h2>
-                <button onclick="speakCurrentCard(event)" style="border:none; padding:8px 18px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:14px; font-weight:600; cursor:pointer;">
+                <button onclick="speakCurrentCard(event)" style="border:none; padding:8px 18px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:14px; font-weight:600; cursor:pointer;">
                   🔊 朗读发音
                 </button>
               </div>
@@ -1202,7 +1202,7 @@
             <button type="button" id="spell-checkin-btn" onclick="markCurrentBatchLearnedToday(currentSpellWord)" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">📅 完成今日复习</button>
           </div>
           <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); font-weight:500; white-space:nowrap;">
-            <span id="spell-round-progress" style="background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
+            <span id="spell-round-progress" style="background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
             <span>正确：<strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
             <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
           </div>
@@ -1222,7 +1222,7 @@
         </div>
 
         <form onsubmit="handleSpellSubmit(event)" style="display:flex; flex-direction:column; gap:14px; max-width:560px; width:100%; margin:0 auto;">
-          <div id="spell-last-correct-bar" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:13px; background:rgba(107,130,120,0.14); color:#2F443B; border:1px solid rgba(107,130,120,0.25); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div id="spell-last-correct-bar" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:13px; background:color-mix(in srgb, var(--accent) 14%, transparent); color:#2F443B; border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <span id="spell-last-correct-text" style="font-weight:600;"></span>
             <button type="button" id="spell-last-audio-btn" style="border:none; padding:4px 10px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:12px; font-weight:600; cursor:pointer;">🔊 重听</button>
           </div>
@@ -1269,7 +1269,7 @@
 
         <div id="ctx-options" class="options-grid"></div>
 
-        <div id="ctx-explanation" class="hidden" style="border-radius:16px; padding:16px; font-size:14px; line-height:1.6; background:rgba(107,130,120,0.12); color:#3A3D3B; border:1px solid rgba(107,130,120,0.28); white-space:pre-line;"></div>
+        <div id="ctx-explanation" class="hidden" style="border-radius:16px; padding:16px; font-size:14px; line-height:1.6; background:color-mix(in srgb, var(--accent) 12%, transparent); color:#3A3D3B; border:1px solid color-mix(in srgb, var(--accent) 28%, transparent); white-space:pre-line;"></div>
       </section>
 
       <!-- 5. 全部单词总表 -->
@@ -1395,7 +1395,7 @@
         <!-- 设置：界面语言 + 主屏幕图标 -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
           <span style="font-size:13px; font-weight:600; color:var(--text-main);">🌐 界面语言</span>
-          <button type="button" onclick="toggleUiLang()" id="ui-lang-btn" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:13px; font-weight:700; cursor:pointer;">🇰🇷 한국어</button>
+          <button type="button" onclick="toggleUiLang()" id="ui-lang-btn" style="border:none; padding:6px 14px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:13px; font-weight:700; cursor:pointer;">🇰🇷 한국어</button>
         </div>
         <div style="display:flex; align-items:center; gap:10px; background:#F2F0EB; padding:8px 14px; border-radius:14px; border:1px solid var(--border-soft);">
           <img id="custom-icon-preview" src="" alt="图标" style="width:32px; height:32px; border-radius:9px; object-fit:cover; background:#6B8278; flex-shrink:0;" />
@@ -1420,7 +1420,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input type="file" id="backup-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
             <button type="button" onclick="exportReviewReportCSV()" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer;">📊 导出复习明细 (CSV)</button>
-            <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-weight:600; cursor:pointer;">📥 恢复备份</button>
+            <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; cursor:pointer;">📥 恢复备份</button>
             <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer;">📤 JSON备份</button>
             <button type="button" onclick="clearCustomWords()" style="border:none; padding:6px 12px; border-radius:999px; background:rgba(200,109,91,0.15); color:#A84E3D; font-weight:600; cursor:pointer;">清空自定义词</button>
           </div>
@@ -3073,7 +3073,7 @@
               <div style="font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px;">
                 <span>${st.emoji}</span>
                 <span>${getBatchLabel(bKey)}</span>
-                <span style="font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:rgba(107,130,120,0.14); color:var(--accent-dark);">${st.text}</span>
+                <span style="font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent-dark);">${st.text}</span>
               </div>
             </div>
 
@@ -3098,7 +3098,7 @@
         const r = spellByDay[day];
         const isCur = (day === 0 && !rec) || (day > 0 && curStage === i - 1);
         const pct = r ? Math.round(r.correct / r.total * 100) + '%' : '—';
-        const bg = r ? 'rgba(107,130,120,0.18)' : (isCur ? 'rgba(212,163,89,0.25)' : 'rgba(0,0,0,0.04)');
+        const bg = r ? 'color-mix(in srgb, var(--accent) 18%, transparent)' : (isCur ? 'rgba(212,163,89,0.25)' : 'rgba(0,0,0,0.04)');
         const col = r ? 'var(--accent-dark)' : (isCur ? '#8A6526' : 'var(--text-muted)');
         return `<div style="flex:1; min-width:0; text-align:center; background:${bg}; border-radius:10px; padding:5px 2px;">
           <div style="font-size:10px; color:var(--text-muted);">${day === 0 ? '首学' : '第' + day + '天'}</div>
@@ -3189,7 +3189,7 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:11px; color:#8C8F89; font-weight:600;">#${w.displayNo}</span>
                 <span style="font-size:17px; font-weight:700; color:#3A3D3B;">${w.kr}</span>
-                <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 8px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 8px; border-radius:999px;">${w.pos}</span>
                 <span style="font-size:11px; color:#7A7D77;">${getBatchLabel(w.batch)}</span>
                 ${badgeHtml}
               </div>
@@ -3403,7 +3403,7 @@
           checkinBtn.style.color = '#8A6526';
         } else if (st.status === 'mastered') {
           checkinBtn.textContent = `📁 ${L('已掌握')}`;
-          checkinBtn.style.background = 'rgba(107,130,120,0.16)';
+          checkinBtn.style.background = 'color-mix(in srgb, var(--accent) 16%, transparent)';
           checkinBtn.style.color = 'var(--accent-dark)';
         } else if (st.status === 'active') {
           checkinBtn.textContent = `🟢 ${L('巩固中')}`;
@@ -3677,7 +3677,7 @@
       if (isCorrect) {
         quizScore++;
         renderFilterBar();
-        fb.style.background = 'rgba(107,130,120,0.15)';
+        fb.style.background = 'color-mix(in srgb, var(--accent) 15%, transparent)';
         fb.style.color = '#2F443B';
         fb.innerHTML = `<strong>✅ 回答正确！</strong>「${currentQuizWord.kr}」：${currentQuizWord.zh} <span style="opacity:0.75; font-size:12px;">（累计正确率 ${st.accuracy}%）</span>`;
         updateQuizScoreUI();
@@ -3754,7 +3754,7 @@
         btn.style.color = '#8A6526';
       } else if (st.status === 'mastered') {
         btn.textContent = `📁 ${L('已掌握')}`;
-        btn.style.background = 'rgba(107,130,120,0.16)';
+        btn.style.background = 'color-mix(in srgb, var(--accent) 16%, transparent)';
         btn.style.color = 'var(--accent-dark)';
       } else if (st.status === 'active') {
         btn.textContent = `🟢 ${L('巩固中')}`;
@@ -4001,8 +4001,8 @@
 
       const expEl = document.getElementById('ctx-explanation');
       if (isCorrect) {
-        expEl.style.background = 'rgba(107,130,120,0.12)';
-        expEl.style.borderColor = 'rgba(107,130,120,0.28)';
+        expEl.style.background = 'color-mix(in srgb, var(--accent) 12%, transparent)';
+        expEl.style.borderColor = 'color-mix(in srgb, var(--accent) 28%, transparent)';
         expEl.textContent = item.explanation;
         expEl.classList.remove('hidden');
 
@@ -4169,7 +4169,7 @@
             </div>
             <div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:rgba(107,130,120,0.15); padding:2px 10px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 10px; border-radius:999px;">${w.pos}</span>
                 <span style="font-size:12px; color:#8C8F89;">${getBatchLabel(w.batch)}</span>
                 ${statBadgeHtml}
               </div>
