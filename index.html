@@ -845,8 +845,19 @@
 
     /* 移动端整页锁定：页面本身不上下滑，只有内容区内部滚动 */
     @media (max-width: 767px) {
-      html, body {
-        height: var(--app-height, 100dvh);
+      html {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      body {
+        position: fixed;
+        top: var(--app-offset-top, 0px);
+        left: 0;
+        right: 0;
+        height: var(--app-height, 100%);
+        min-height: 0;
         overflow: hidden;
         overscroll-behavior: none;
       }
@@ -857,17 +868,22 @@
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
       }
-      /* 键盘弹起：底栏收起，内容区贴到键盘上方，不留空白 */
-      body.keyboard-open .mobile-bottom-nav { display: none; }
+      /* 键盘弹起：收起顶栏与底栏，将拼写卡片稳稳贴在键盘正上方 */
+      body.keyboard-open .mobile-bottom-nav,
+      body.keyboard-open .top-header {
+        display: none;
+      }
       body.keyboard-open .content-area {
+        padding-top: calc(8px + env(safe-area-inset-top));
         padding-bottom: 8px;
         justify-content: flex-start;
+        overflow-y: auto;
       }
-      body.keyboard-open .top-header { display: none; }
-      body.keyboard-open .content-area { justify-content: flex-start; }
-      body.keyboard-open .content-area > section { margin-top: 0; margin-bottom: 0; }
+      body.keyboard-open .content-area > section {
+        margin-top: auto;
+        margin-bottom: 0;
+      }
       body.keyboard-open #spell-last-correct-bar { display: none !important; }
-      body.keyboard-open .content-area { padding-top: calc(10px + env(safe-area-inset-top)); overflow: hidden; }
     }
 
     /* 弹窗遮罩 */
@@ -2527,30 +2543,100 @@
     }
 
     // 跟踪可视高度：键盘弹起时把 App 高度收到键盘上方，并收起底栏
+    let syncViewportLayout = () => {};
     (function initViewportLock() {
       const vv = window.visualViewport;
-      function apply() {
-        const ae = document.activeElement;
-        const inputFocused = ae && ae.id === 'spell-input';
-        const keyboardOpen = !!inputFocused;
-        document.documentElement.style.setProperty('--app-height', (keyboardOpen ? window.innerHeight - 380 : window.innerHeight) + 'px');
-        document.body.classList.toggle('keyboard-open', keyboardOpen);
+      const FALLBACK_KB_HEIGHT = 380; // iPhone 16 键盘 + 表单工具栏兜底高度
+      let fullHeight = Math.max(window.innerHeight, vv ? Math.round(vv.height) : 0);
+      let rafId = 0;
+      let pendingTimer = null;
+
+      function isMobileViewport() {
+        return window.innerWidth <= 767;
       }
-      if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
-      // 输入框聚焦也算键盘弹起（主屏幕模式下 visualViewport 有时不报高度变化）
+
+      function apply() {
+        if (!isMobileViewport()) {
+          document.body.classList.remove('keyboard-open');
+          document.documentElement.style.removeProperty('--app-height');
+          document.documentElement.style.removeProperty('--app-offset-top');
+          return;
+        }
+
+        const ae = document.activeElement;
+        const spellView = document.getElementById('view-spell');
+        const spellVisible = !!(spellView && !spellView.classList.contains('hidden'));
+        const keyboardOpen = !!(spellVisible && ae && ae.id === 'spell-input');
+
+        const innerH = window.innerHeight;
+        const vvH = vv ? Math.round(vv.height) : 0;
+        const vvTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+
+        if (!keyboardOpen) {
+          const closedH = Math.max(innerH, vvH);
+          if (closedH > 300) fullHeight = closedH;
+          document.body.classList.remove('keyboard-open');
+          document.documentElement.style.setProperty('--app-height', fullHeight + 'px');
+          document.documentElement.style.setProperty('--app-offset-top', '0px');
+          if (window.scrollY !== 0) window.scrollTo(0, 0);
+          return;
+        }
+
+        // 互斥二选一：visualViewport 真实收缩时直接采用 vv.height，不再减 380；
+        // 仅当主屏幕模式下 visualViewport 未回报收缩时，才用基准整屏高度减 380 兜底
+        const vvShrank = !!(vv && vvH > 200 && (fullHeight - vvH) >= 120);
+        const targetHeight = vvShrank ? vvH : Math.max(280, fullHeight - FALLBACK_KB_HEIGHT);
+        const targetOffsetTop = vvShrank ? vvTop : 0;
+
+        document.body.classList.add('keyboard-open');
+        document.documentElement.style.setProperty('--app-height', targetHeight + 'px');
+        document.documentElement.style.setProperty('--app-offset-top', targetOffsetTop + 'px');
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+      }
+
+      function applyNow() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => { rafId = 0; apply(); });
+      }
+
+      function scheduleDelayed(delay) {
+        if (pendingTimer) clearTimeout(pendingTimer);
+        pendingTimer = setTimeout(() => {
+          pendingTimer = null;
+          applyNow();
+        }, delay);
+      }
+
+      syncViewportLayout = () => {
+        if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        apply();
+      };
+
+      if (vv) {
+        vv.addEventListener('resize', applyNow);
+        vv.addEventListener('scroll', applyNow);
+      }
+
       document.addEventListener('focusin', (e) => {
         if (e.target && e.target.id === 'spell-input') {
-         
-          setTimeout(apply, 350);
+          applyNow();
+          scheduleDelayed(320);
         }
       });
-      document.addEventListener('focusout', () => {
-        setTimeout(() => {
-          const ae = document.activeElement;
-          if (!ae || ae.id !== 'spell-input') apply();
-        }, 100);
+
+      document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.id === 'spell-input') {
+          scheduleDelayed(80);
+        }
       });
-      window.addEventListener('orientationchange', () => setTimeout(apply, 300));
+
+      window.addEventListener('resize', applyNow);
+      window.addEventListener('orientationchange', () => {
+        fullHeight = 0;
+        scheduleDelayed(300);
+      });
+
       apply();
     })();
 
@@ -2676,7 +2762,6 @@
     // ==========================================
     function switchTab(tabName) {
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      document.body.classList.remove('keyboard-open');
       clearTimeout(quizAutoTimer);
       clearTimeout(ctxAutoTimer);
       currentTab = tabName;
@@ -2688,6 +2773,7 @@
         const mBtn = document.getElementById(`tab-${v}`);
         if (mBtn) mBtn.classList.toggle('active', v === tabName);
       });
+      syncViewportLayout();
 
       if (tabName === 'quiz') {
         if (!initializedTabs.quiz) {
