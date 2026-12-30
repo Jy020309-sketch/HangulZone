@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:40版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:46版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,7 +1043,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:40版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 23:46版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1394,11 +1394,11 @@
 
         <!-- 数据报表与备份导出操作栏 -->
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted); background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; width:100%;">
             <input type="file" id="backup-file-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
-            <button type="button" onclick="exportReviewReportCSV()" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer;">📊 导出复习明细 (CSV)</button>
-            <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; cursor:pointer;">📥 恢复备份</button>
-            <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer;">📤 JSON备份</button>
+            <button type="button" onclick="exportReviewReportCSV()" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; flex:1; white-space:nowrap;">📊 导出复习明细 (CSV)</button>
+            <button type="button" onclick="document.getElementById('backup-file-input').click()" style="border:none; padding:6px 12px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; cursor:pointer; flex:1; white-space:nowrap;">📥 恢复备份</button>
+            <button type="button" onclick="exportBackupJSON()" style="border:none; padding:6px 12px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-weight:600; cursor:pointer; flex:1; white-space:nowrap;">📤 JSON备份</button>
           </div>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
