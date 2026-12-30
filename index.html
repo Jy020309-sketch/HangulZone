@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:13版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:16版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:13版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 05:16版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -2535,6 +2535,7 @@
         const ae = document.activeElement;
         const inputFocused = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
         const keyboardOpen = inputFocused || (vv ? (window.innerHeight - vv.height > 120) : false);
+        if (keyboardOpen) document.documentElement.style.setProperty('--app-height', (window.innerHeight - 340) + 'px');
         document.body.classList.toggle('keyboard-open', keyboardOpen);
       }
       if (vv) { vv.addEventListener('resize', apply); vv.addEventListener('scroll', apply); }
