@@ -900,7 +900,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:52版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:58版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -987,7 +987,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:52版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 15:58版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1012,6 +1012,10 @@
               </svg>
             </button>
           </div>
+        </div>
+        <div id="wrongbook-reminder" class="hidden" onclick="goWrongbookFromReminder()" style="margin-top:8px; padding:9px 12px; border-radius:12px; background:rgba(214,120,90,0.16); color:#9A4A2E; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span id="wrongbook-reminder-text"></span>
+          <span style="white-space:nowrap;">去练 →</span>
         </div>
       </div>
     </header>
@@ -2153,6 +2157,10 @@
         renderFilterBar();
       }
 
+      if (currentFilter === 'wrongbook') {
+        try { localStorage.setItem('hangulzone_wrongbook_last_practice_v1', today); } catch (e) {}
+        checkWrongbookReminder();
+      }
       saveWordStats();
       recordWordStudied(wordId);
     }
@@ -2314,6 +2322,25 @@
     // 4. 提示、语音与自动模式开关
     // ==========================================
     let toastTimer = null;
+    function checkWrongbookReminder() {
+      const box = document.getElementById('wrongbook-reminder');
+      if (!box) return;
+      const count = VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length;
+      let last = '';
+      try { last = localStorage.getItem('hangulzone_wrongbook_last_practice_v1') || ''; } catch (e) {}
+      const overdue = !last || diffDaysFromIso(last) >= 7;
+      if (count > 0 && overdue) {
+        document.getElementById('wrongbook-reminder-text').textContent = `📕 错题本 ${count} 个词，${last ? '已经一周没练了' : '还没练过'}`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function goWrongbookFromReminder() {
+      setFilter('wrongbook');
+    }
+
     function showToast(msg) {
       const box = document.getElementById('toast-box');
       if (!box) return;
@@ -2614,6 +2641,9 @@
         const list = VOCAB_DATA.filter(w => wrongBookIds.has(w.id));
         list.sort((a, b) => {
           const sa = wordStats[a.id] || {}, sb = wordStats[b.id] || {};
+          const ra = sa.total ? (sa.wrong || 0) / sa.total : 0;
+          const rb = sb.total ? (sb.wrong || 0) / sb.total : 0;
+          if (rb !== ra) return rb - ra;
           if ((sb.wrong || 0) !== (sa.wrong || 0)) return (sb.wrong || 0) - (sa.wrong || 0);
           return (sa.streak || 0) - (sb.streak || 0);
         });
@@ -4394,6 +4424,7 @@
             applyAppIconUrl(getDefaultFlowerIconDataUrl());
           }
         } catch (e) {}
+        checkWrongbookReminder();
         const dueKeys = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'due');
         if (dueKeys.length > 0) {
           showToast(`🧠 今日有 ${dueKeys.map(getBatchLabel).join('、')} 到期复习！`);
