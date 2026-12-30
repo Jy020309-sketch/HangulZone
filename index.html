@@ -959,7 +959,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 03:59版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:02版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1046,7 +1046,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 03:59版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:02版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -3758,7 +3758,41 @@
       spellRoundSize = list.length;
     }
 
+    function saveSpellProgress() {
+      try {
+        localStorage.setItem('hangulzone_spell_progress_v1', JSON.stringify({
+          filter: currentFilter, poolIds: spellPool.map(w => w.id),
+          currentId: currentSpellWord ? currentSpellWord.id : null,
+          score: spellScore, total: spellTotal, roundSize: spellRoundSize
+        }));
+      } catch (e) {}
+    }
     function resetCurrentSpellRound(silent = false) {
+      // 有未过完的拼写进度且筛选一致则恢复
+      try {
+        const saved = JSON.parse(localStorage.getItem('hangulzone_spell_progress_v1') || 'null');
+        if (saved && saved.filter === currentFilter && saved.total > 0 && saved.poolIds && saved.poolIds.length >= 0 && saved.currentId) {
+          const byId = new Map(VOCAB_DATA.map(w => [w.id, w]));
+          const pool = saved.poolIds.map(id => byId.get(id)).filter(Boolean);
+          const cur = byId.get(saved.currentId);
+          if (cur && pool.length + saved.total >= saved.roundSize - 1) {
+            spellPool = pool; spellScore = saved.score; spellTotal = saved.total; spellRoundSize = saved.roundSize;
+            currentSpellWord = cur; spellAnswered = false;
+            document.getElementById('spell-last-correct-bar')?.classList.add('hidden');
+            updateSpellScoreUI(); updateSpellCheckinBtn();
+            document.getElementById('spell-pos').textContent = `${cur.pos} · ${getBatchLabel(cur.batch)}`;
+            document.getElementById('spell-len').textContent = `${cur.kr.replace(/\s+/g, '').length} 个音节`;
+            document.getElementById('spell-zh').textContent = cur.zh;
+            const clueBox = document.getElementById('spell-clue-box');
+            clueBox.textContent = cur.clue || '暂无额外构词提示'; clueBox.classList.add('hidden');
+            document.getElementById('spell-bottom-bar').classList.add('hidden');
+            document.getElementById('spell-action-row').classList.remove('hidden');
+            const inp = document.getElementById('spell-input'); if (inp) inp.value = '';
+            if (!silent) showToast('已恢复拼写进度');
+            return;
+          }
+        }
+      } catch (e) {}
       spellScore = 0;
       spellTotal = 0;
       refillSpellPool();
@@ -3827,6 +3861,7 @@
         inp.value = '';
         if (keepFocus) inp.focus({ preventScroll: true });
       }
+      saveSpellProgress();
     }
 
     function handleSpellSubmit(e) {
@@ -3840,6 +3875,7 @@
       if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus({ preventScroll: true }); return; }
 
       spellTotal++;
+      saveSpellProgress();
       const isCorrect = userVal === targetVal;
       recordWordPracticeResult(currentSpellWord.id, isCorrect);
       const st = getWordStatMetrics(currentSpellWord.id);
