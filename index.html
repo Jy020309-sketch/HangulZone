@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:50版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:51版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -987,7 +987,7 @@
         🔥 今日已刷 0 词 · 📁 0 组
       </div>
       <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:13px; font-weight:600; padding:10px 14px; border-radius:16px; cursor:pointer;">
-        ➕ 导入新词 / 备份
+        ⚙️ 导入与设置
       </button>
     </div>
   </aside>
@@ -1043,15 +1043,14 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:50版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 22:51版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
               🔊 常速
             </button>
-            <button onclick="openBgPicker()" title="选择背景" style="border:none; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
-              ➕ 导入
+              ⚙️
             </button>
           </div>
         </div>
@@ -1412,6 +1411,11 @@
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
           <label for="daily-goal-input" style="font-size:13px; font-weight:600; color:var(--text-main);">🎯 每天新词目标（词/天）</label>
           <input id="daily-goal-input" type="number" min="1" max="500" value="63" onchange="updateDailyGoal(this.value)" style="width:84px; border:1px solid var(--border-soft); background:#FAF9F6; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; color:var(--accent-dark); outline:none; text-align:center;" />
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <span style="font-size:13px; font-weight:600; color:var(--text-main);">🎨 背景</span>
+          <button type="button" onclick="closeImportModal(); openBgPicker();" style="border:none; padding:6px 14px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:13px; font-weight:700; cursor:pointer;">选择</button>
         </div>
 
         <!-- 设置：界面语言 + 主屏幕图标 -->
