@@ -954,7 +954,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:12版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:21版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1041,7 +1041,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:12版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:21版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
@@ -1067,6 +1067,7 @@
             </button>
           </div>
         </div>
+        <div id="month-date-bar" class="filter-scroll no-scrollbar" style="margin-top:6px;"></div>
         <div id="wrongbook-reminder" class="hidden" onclick="goWrongbookFromReminder()" style="margin-top:8px; padding:9px 12px; border-radius:12px; background:rgba(214,120,90,0.16); color:#9A4A2E; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <span id="wrongbook-reminder-text"></span>
           <span style="white-space:nowrap;">去练 →</span>
@@ -2713,6 +2714,17 @@
       return VOCAB_DATA.filter(w => w.batch === currentFilter);
     }
 
+    let expandedMonth = null; // null=未定，默认展开当前筛选组所在月份；''=收起
+    function getBatchIso(batchKey) {
+      if (batchDates[batchKey]) return batchDates[batchKey];
+      const m = String(batchKey || '').match(/^batch(\d+)$/);
+      const idx = m ? parseInt(m[1], 10) - 1 : 0;
+      return addDaysIso('2026-11-26', idx);
+    }
+    function toggleMonth(monthKey) {
+      expandedMonth = (expandedMonth === monthKey) ? '' : monthKey;
+      renderFilterBar();
+    }
     function renderFilterBar() {
       const bar = document.getElementById('filter-bar');
       if (!bar) return;
@@ -2722,39 +2734,49 @@
       const hardCount = getHardWordsList().length;
       const validWrongCount = VOCAB_DATA.filter(w => wrongIds.has(w.id)).length;
 
-      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})`, extraClass: '' }];
-      Array.from(batchMap.keys()).forEach(bKey => {
-        const st = getBatchStatusInfo(bKey);
-        const prefix = st.status === 'due' ? '🟠 ' : (st.status === 'mastered' ? '📁 ' : '');
+      const batchKeys = Array.from(batchMap.keys());
+      const monthOf = k => getBatchIso(k).slice(0, 7);
+      const months = [...new Set(batchKeys.map(monthOf))].sort();
+      if (expandedMonth === null) {
+        expandedMonth = batchKeys.includes(currentFilter) ? monthOf(currentFilter) : months[months.length - 1];
+      }
+      const items = [{ key: 'all', label: `全部 (${VOCAB_DATA.length})`, extraClass: '', onclick: "setFilter('all')" }];
+      items.push({ key: 'wrongbook', label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`, extraClass: 'hard-pill', onclick: "setFilter('wrongbook')" });
+      items.push({ key: 'wrong', label: `⭐ 收藏 (${validWrongCount})`, extraClass: '', onclick: "setFilter('wrong')" });
+      months.forEach(mk => {
+        const mo = parseInt(mk.slice(5, 7), 10);
+        const hasDue = batchKeys.some(k => monthOf(k) === mk && getBatchStatusInfo(k).status === 'due');
         items.push({
-          key: bKey,
-          label: `${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})`,
-          extraClass: ''
+          key: 'month:' + mk,
+          label: `${hasDue ? '🟠 ' : ''}${mo}월 ${expandedMonth === mk ? '▴' : '▾'}`,
+          extraClass: '',
+          onclick: `toggleMonth('${mk}')`
         });
-      });
-      items.push({
-        key: 'wrongbook',
-        label: `📕 错题专练 (${VOCAB_DATA.filter(w => wrongBookIds.has(w.id)).length})`,
-        extraClass: 'hard-pill'
-      });
-      items.push({
-        key: 'wrong',
-        label: `⭐ 收藏 (${validWrongCount})`,
-        extraClass: ''
       });
 
       bar.innerHTML = items.map(it => `
-        <button onclick="setFilter('${it.key}')" class="pill-btn ${it.extraClass} ${currentFilter === it.key ? 'active' : ''}">${it.label}</button>
+        <button onclick="${it.onclick}" class="pill-btn ${it.extraClass} ${(currentFilter === it.key || it.key === 'month:' + expandedMonth) ? 'active' : ''}">${it.label}</button>
       `).join('');
-      const activePill = bar.querySelector('.pill-btn.active');
-      if (activePill) {
-        const barRect = bar.getBoundingClientRect();
-        const pillRect = activePill.getBoundingClientRect();
-        if (pillRect.left < barRect.left || pillRect.right > barRect.right) {
-          activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      const dateBar = document.getElementById('month-date-bar');
+      if (dateBar) {
+        if (expandedMonth) {
+          dateBar.style.display = 'flex';
+          dateBar.innerHTML = batchKeys.filter(k => monthOf(k) === expandedMonth).map(bKey => {
+            const st = getBatchStatusInfo(bKey);
+            const prefix = st.status === 'due' ? '🟠 ' : (st.status === 'mastered' ? '📁 ' : '');
+            return `<button onclick="setFilter('${bKey}')" class="pill-btn ${currentFilter === bKey ? 'active' : ''}">${prefix}${getBatchLabel(bKey)} (${batchMap.get(bKey)})</button>`;
+          }).join('');
+          const activeDate = dateBar.querySelector('.pill-btn.active');
+          if (activeDate) {
+            const r = dateBar.getBoundingClientRect(), p = activeDate.getBoundingClientRect();
+            if (p.left < r.left || p.right > r.right) activeDate.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        } else {
+          dateBar.style.display = 'none';
+          dateBar.innerHTML = '';
         }
       }
-
       updateTopReviewButton();
       updateSidebarStats();
     }
@@ -2773,6 +2795,8 @@
     }
 
     function setFilter(filterKey, targetWordId = null) {
+      if (['all', 'wrongbook', 'wrong'].includes(filterKey)) expandedMonth = '';
+      else if (/^batch\d+$/.test(filterKey)) expandedMonth = getBatchIso(filterKey).slice(0, 7);
       if (filterKey === 'hard') {
         const hardCount = getHardWordsList().length;
         if (hardCount === 0) {
