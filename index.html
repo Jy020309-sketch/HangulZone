@@ -956,7 +956,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:48版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:53版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1043,13 +1043,12 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:48版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/30 21:53版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="setSpeechRate(currentSpeechRate < 0.8 ? 0.85 : 0.6)" id="mob-rate-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">
               🔊 常速
             </button>
-            <button onclick="toggleUiLang()" id="ui-lang-btn" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer; white-space:nowrap;">🇰🇷 한국어</button>
             <button onclick="openBgPicker()" title="选择背景" style="border:none; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; cursor:pointer;">🎨 背景</button>
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
               ➕ 导入
@@ -1374,8 +1373,7 @@
     <div class="modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-soft);">
         <div>
-          <h3 style="margin:0; font-size:18px; font-weight:700;">📥 批量导入新词 & 学习报表</h3>
-          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">支持 CSV / Markdown 表格导入，以及导出 Excel 复习明细报表与 JSON 完整备份</p>
+          <h3 style="margin:0; font-size:18px; font-weight:700;">📥 导入与设置</h3>
         </div>
         <button onclick="closeImportModal()" style="border:none; width:32px; height:32px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer;">✕</button>
       </div>
@@ -1394,21 +1392,17 @@
         </div>
 
 
-        <!-- 自定义手机主屏幕 App 图标 -->
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft); flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img id="custom-icon-preview" src="" alt="主屏幕图标预览" style="width:44px; height:44px; border-radius:12px; object-fit:cover; border:1px solid rgba(58,61,59,0.12); background:#6B8278; flex-shrink:0;" />
-            <div>
-              <div style="font-size:13px; font-weight:600; color:var(--text-main);">📱 主屏幕桌面图标（离线内置）</div>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">默认适配网页的莫兰迪鼠尾草绿纯色图标，也可随时从相册选图更换</div>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <input type="file" id="icon-file-input" accept="image/*" class="hidden" onchange="handleCustomIconUpload(event)" />
-            <button type="button" onclick="document.getElementById('icon-file-input').click()" style="border:none; padding:6px 11px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">🖼️ 选图更换</button>
-            <button type="button" onclick="downloadAppleTouchIcon()" style="border:none; padding:6px 10px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:12px; font-weight:600; cursor:pointer;" title="下载为 apple-touch-icon.png 放入网站根目录可让 iOS 100% 识别">💾 导出PNG</button>
-            <button type="button" onclick="resetCustomAppIcon()" style="border:none; padding:6px 10px; border-radius:999px; background:#EAE6DF; color:#7A7D77; font-size:12px; font-weight:600; cursor:pointer;">↺ 恢复默认</button>
-          </div>
+        <!-- 设置：界面语言 + 主屏幕图标 -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F2F0EB; padding:10px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <span style="font-size:13px; font-weight:600; color:var(--text-main);">🌐 界面语言</span>
+          <button type="button" onclick="toggleUiLang()" id="ui-lang-btn" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(107,130,120,0.15); color:var(--accent-dark); font-size:13px; font-weight:700; cursor:pointer;">🇰🇷 한국어</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; background:#F2F0EB; padding:8px 14px; border-radius:14px; border:1px solid var(--border-soft);">
+          <img id="custom-icon-preview" src="" alt="图标" style="width:32px; height:32px; border-radius:9px; object-fit:cover; background:#6B8278; flex-shrink:0;" />
+          <span style="font-size:13px; font-weight:600; color:var(--text-main); flex:1;">📱 主屏幕图标</span>
+          <input type="file" id="icon-file-input" accept="image/*" class="hidden" onchange="handleCustomIconUpload(event)" />
+          <button type="button" onclick="document.getElementById('icon-file-input').click()" style="border:none; padding:6px 11px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">选图</button>
+          <button type="button" onclick="resetCustomAppIcon()" style="border:none; padding:6px 10px; border-radius:999px; background:#EAE6DF; color:#7A7D77; font-size:12px; font-weight:600; cursor:pointer;">恢复</button>
         </div>
 
         <textarea
