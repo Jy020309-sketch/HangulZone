@@ -867,7 +867,7 @@
       body.keyboard-open .content-area { justify-content: flex-end; }
       body.keyboard-open .content-area > section { margin-top: 0; margin-bottom: 0; }
       body.keyboard-open #spell-feedback, body.keyboard-open #spell-last-correct-bar { display: none !important; }
-      body.keyboard-open .content-area { padding-top: calc(10px + env(safe-area-inset-top)); }
+      body.keyboard-open .content-area { padding-top: calc(10px + env(safe-area-inset-top)); overflow: hidden; }
     }
 
     /* 弹窗遮罩 */
@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:33版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:42版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:33版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:42版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1228,6 +1228,7 @@
             <button type="button" id="spell-last-audio-btn" style="border:none; padding:4px 10px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:12px; font-weight:600; cursor:pointer;">🔊 重听</button>
           </div>
 
+          <div id="spell-feedback" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:14px; line-height:1.5; text-align:center;"></div>
           <input
             type="text"
             id="spell-input"
@@ -1249,7 +1250,7 @@
         </form>
 
         <div id="spell-bottom-bar" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-          <div id="spell-feedback" style="flex:1; min-width:220px; border-radius:16px; padding:14px; font-size:14px; line-height:1.5;"></div>
+          
           
         </div>
       </section>
@@ -3792,7 +3793,7 @@
             document.getElementById('spell-zh').textContent = cur.zh;
             const clueBox = document.getElementById('spell-clue-box');
             clueBox.textContent = cur.clue || '暂无额外构词提示'; clueBox.classList.add('hidden');
-            document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden');
+            document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden');
             document.getElementById('spell-action-row').classList.remove('hidden');
             const inp = document.getElementById('spell-input'); if (inp) inp.value = '';
             if (!silent) showToast('已恢复拼写进度');
@@ -3860,7 +3861,7 @@
       clueBox.textContent = currentSpellWord.clue || '暂无额外构词提示';
       clueBox.classList.add('hidden');
 
-      document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden');
+      document.getElementById('spell-bottom-bar').classList.add('hidden'); document.getElementById('spell-next-top')?.classList.add('hidden'); document.getElementById('spell-feedback')?.classList.add('hidden');
       document.getElementById('spell-action-row').classList.remove('hidden');
 
       const inp = document.getElementById('spell-input');
@@ -3869,8 +3870,6 @@
         if (keepFocus) inp.focus({ preventScroll: true });
       }
       saveSpellProgress();
-      const ca = document.querySelector('.content-area');
-      if (ca) requestAnimationFrame(() => { ca.scrollTop = ca.scrollHeight; });
     }
 
     function handleSpellSubmit(e) {
@@ -3909,12 +3908,12 @@
         updateSpellScoreUI();
         speakKorean(currentSpellWord.kr);
 
-        const fb = document.getElementById('spell-feedback');
+        const fb = document.getElementById('spell-feedback'); fb.classList.remove('hidden');
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
         fb.innerHTML = `<strong>❌ 拼写有误（已记入错题 · 正确率 ${st.accuracy}%）：</strong>你的输入 <span style="text-decoration:line-through;">${inp.value}</span> ➔ 正确：<strong>${currentSpellWord.kr}</strong>`;
         document.getElementById('spell-action-row').classList.add('hidden');
-        document.getElementById('spell-bottom-bar').classList.remove('hidden'); document.getElementById('spell-next-top')?.classList.remove('hidden'); const ca2=document.querySelector('.content-area'); if(ca2) requestAnimationFrame(()=>{ca2.scrollTop=ca2.scrollHeight;});
+        document.getElementById('spell-bottom-bar').classList.remove('hidden'); document.getElementById('spell-next-top')?.classList.remove('hidden');
       }
     }
 
