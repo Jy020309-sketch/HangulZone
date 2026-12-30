@@ -960,7 +960,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:44版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:47版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1047,7 +1047,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:44版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">12/31 04:47版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1241,7 +1241,7 @@
             spellcheck="false"
             placeholder="切换韩语键盘输入拼写（确认键自动连击）..."
             style="width:100%; height:100%; text-align:center; font-size:26px; font-weight:700; padding:16px; border-radius:18px; border:2px solid var(--border-soft); background:#F2F0EB; color:#3A3D3B; outline:none;"
-          /><div id="spell-feedback" class="hidden" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); border-radius:999px; padding:6px 12px; font-size:15px; font-weight:700; pointer-events:none;"></div></div>
+          /><div id="spell-feedback" class="hidden" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; font-size:24px; font-weight:700; pointer-events:none; background:#F2F0EB; border-radius:18px;"></div></div>
 
           <div id="spell-action-row" style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
             <button type="button" ontouchstart="keepSpellKeyboardFocus(event, revealFirstChar)" onmousedown="event.preventDefault()" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
@@ -3718,7 +3718,7 @@
         renderFilterBar();
         fb.style.background = 'color-mix(in srgb, var(--accent) 15%, transparent)';
         fb.style.color = '#2F443B';
-        fb.innerHTML = `➔ ${currentSpellWord.kr}`;
+        fb.innerHTML = `<span style="text-decoration:line-through; color:#B0553F;">${inp.value}</span><span>➔</span><span style="color:#2F6B4F;">${currentSpellWord.kr}</span>`;
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
 
