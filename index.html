@@ -461,29 +461,34 @@
     }
     .date-trigger-btn:hover { background: rgba(107, 130, 120, 0.24); }
 
-    /* 紧凑自适应宽度的竖向日期下拉浮层 */
+    /* 紧凑自适应宽度的全圆角胶囊日期下拉浮层（毛玻璃跟随主题） */
     .date-dropdown-menu {
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
       width: max-content;
-      min-width: 112px;
-      max-height: 240px;
+      min-width: 120px;
+      max-height: 248px;
       overflow-y: auto;
-      border-radius: 16px;
-      padding: 5px;
+      border-radius: 24px;
+      padding: 6px;
       z-index: 45;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 30px rgba(58, 61, 59, 0.14);
     }
 
     .date-dropdown-item {
       width: 100%;
       border: none;
       background: transparent;
-      padding: 8px 12px;
-      border-radius: 11px;
+      padding: 7px 14px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-main);
@@ -493,13 +498,55 @@
       white-space: nowrap;
       cursor: pointer;
       text-align: left;
-      transition: background 0.15s;
+      transition: all 0.18s ease;
     }
-    .date-dropdown-item:hover { background: rgba(58, 61, 59, 0.06); }
+    .date-dropdown-item:hover { background: rgba(58, 61, 59, 0.07); }
     .date-dropdown-item.active {
       background: var(--accent);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(107, 130, 120, 0.25);
     }
+
+    /* 语境精练：中文翻译默认隐藏、点击显隐且占位恒定避免选项跳动 */
+    .ctx-zh-toggle {
+      position: relative;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(58, 61, 59, 0.05);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.18s ease;
+    }
+    .ctx-zh-toggle:active { background: rgba(58, 61, 59, 0.09); }
+    .ctx-zh-text {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-sub);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .ctx-zh-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .ctx-zh-toggle.revealed {
+      background: rgba(107, 130, 120, 0.09);
+    }
+    .ctx-zh-toggle.revealed .ctx-zh-text { opacity: 1; }
+    .ctx-zh-toggle.revealed .ctx-zh-hint { opacity: 0; }
 
     .progress-track {
       width: 100%;
@@ -2975,6 +3022,8 @@
         const posText = formatPos((item.tag || '').split('·')[0].trim());
         const cEl = document.getElementById('ctx-counter');
         if (cEl) cEl.textContent = `${ctxIndex + 1}/${filteredContextList.length}${posText ? ' · ' + posText : ''}`;
+        const zhHint = document.getElementById('ctx-zh-hint');
+        if (zhHint) zhHint.textContent = ko ? '중국어 번역 보기' : '点击查看中文翻译';
       }
       if (initializedTabs.list) renderWordList();
     }
@@ -4242,7 +4291,41 @@
       ctxAnswered = false;
       const posText = formatPos((item.tag || '').split('·')[0].trim());
       document.getElementById('ctx-counter').textContent = `${ctxIndex + 1}/${filteredContextList.length}${posText ? ' · ' + posText : ''}`;
-      document.getElementById('ctx-question').textContent = item.question;
+      const qEl = document.getElementById('ctx-question');
+      const qStr = String(item.question || '');
+      const nlIdx = qStr.indexOf('\n');
+      let krLine = qStr;
+      let zhLine = '';
+      if (nlIdx !== -1) {
+        const after = qStr.slice(nlIdx + 1).trim();
+        if (/^[（(].+[）)]$/.test(after)) {
+          krLine = qStr.slice(0, nlIdx).trim();
+          zhLine = after;
+        }
+      }
+      if (zhLine) {
+        const hintLabel = uiLang === 'ko' ? '중국어 번역 보기' : '点击查看中文翻译';
+        qEl.innerHTML = '';
+        const krDiv = document.createElement('div');
+        krDiv.textContent = krLine;
+        const zhWrap = document.createElement('div');
+        zhWrap.id = 'ctx-zh-toggle';
+        zhWrap.className = 'ctx-zh-toggle';
+        zhWrap.onclick = toggleCtxTranslation;
+        const zhSpan = document.createElement('span');
+        zhSpan.className = 'ctx-zh-text';
+        zhSpan.textContent = zhLine;
+        const hintSpan = document.createElement('span');
+        hintSpan.id = 'ctx-zh-hint';
+        hintSpan.className = 'ctx-zh-hint';
+        hintSpan.textContent = hintLabel;
+        zhWrap.appendChild(zhSpan);
+        zhWrap.appendChild(hintSpan);
+        qEl.appendChild(krDiv);
+        qEl.appendChild(zhWrap);
+      } else {
+        qEl.textContent = qStr;
+      }
 
       const expEl = document.getElementById('ctx-explanation');
       expEl.textContent = item.explanation;
@@ -4255,6 +4338,11 @@
           <span>${optText}</span>
         </button>
       `).join('');
+    }
+
+    function toggleCtxTranslation() {
+      const wrap = document.getElementById('ctx-zh-toggle');
+      if (wrap) wrap.classList.toggle('revealed');
     }
 
     function handleContextChoice(btn, isCorrect) {
