@@ -1124,7 +1124,7 @@
     <main class="content-area">
       <div id="wrongbook-reminder" class="hidden" onclick="goWrongbookFromReminder()" style="margin:0 auto 14px; max-width:720px; width:100%; padding:9px 12px; border-radius:12px; background:rgba(214,120,90,0.16); color:#9A4A2E; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <span id="wrongbook-reminder-text"></span>
-          <span style="white-space:nowrap;">去练 →</span>
+          <span id="wrongbook-reminder-cta" style="white-space:nowrap;">去练 →</span>
         </div>
 
       <!-- 1. 刷词卡片 -->
@@ -1167,30 +1167,30 @@
 
               <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
                 <h2 id="card-kr" style="margin:0; font-size:48px; font-weight:700; letter-spacing:-0.02em; color:#3A3D3B;">김치</h2>
-                <button onclick="speakCurrentCard(event)" style="border:none; padding:8px 18px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:14px; font-weight:600; cursor:pointer;">
+                <button id="card-speak-front-btn" onclick="speakCurrentCard(event)" style="border:none; padding:8px 18px; border-radius:999px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-size:14px; font-weight:600; cursor:pointer;">
                   🔊 朗读发音
                 </button>
               </div>
 
-              <p style="margin:0; font-size:12px; color:#8C8F89;">点击翻转释义 · 手机左右滑动 / 键盘 ← → 切词</p>
+              <p id="card-flip-hint" style="margin:0; font-size:12px; color:#8C8F89;">点击翻转释义 · 手机左右滑动 / 键盘 ← → 切词</p>
             </div>
 
             <!-- 背面 -->
             <div class="card-face card-back">
               <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:12px;">
                 <span id="card-kr-back" style="font-size:26px; font-weight:700;">김치</span>
-                <button onclick="speakCurrentCard(event)" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.18); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+                <button id="card-speak-back-btn" onclick="speakCurrentCard(event)" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.18); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
                   🔊 听发音
                 </button>
               </div>
 
               <div style="margin:auto 0; display:flex; flex-direction:column; gap:14px;">
                 <div>
-                  <div style="font-size:11px; letter-spacing:0.06em; color:rgba(255,255,255,0.68); margin-bottom:4px;">中文释义</div>
+                  <div id="card-zh-label" style="font-size:11px; letter-spacing:0.06em; color:rgba(255,255,255,0.68); margin-bottom:4px;">中文释义</div>
                   <div id="card-zh" style="font-size:26px; font-weight:700; line-height:1.35;">泡菜</div>
                 </div>
                 <div style="background:rgba(0,0,0,0.16); border-radius:18px; padding:14px 16px; border:1px solid rgba(255,255,255,0.12);">
-                  <div style="font-size:12px; color:#F3D9A4; font-weight:600; margin-bottom:4px;">💡 构词与记忆线索</div>
+                  <div id="card-clue-label" style="font-size:12px; color:#F3D9A4; font-weight:600; margin-bottom:4px;">💡 构词与记忆线索</div>
                   <div id="card-clue" style="font-size:14px; color:rgba(255,255,255,0.95); line-height:1.5;"></div>
                   <div id="card-detail" style="font-size:13px; color:rgba(255,255,255,0.78); line-height:1.5; margin-top:4px;"></div>
                 </div>
@@ -1202,9 +1202,9 @@
         </div>
 
         <div class="card-controls">
-          <button onclick="prevCard()" class="ctrl-btn">← 上一词</button>
-          <button onclick="shuffleCards()" class="ctrl-btn" style="color:var(--accent-dark);">🔀 随机洗牌</button>
-          <button onclick="nextCard()" class="ctrl-btn primary">下一词 →</button>
+          <button id="card-prev-btn" onclick="prevCard()" class="ctrl-btn">← 上一词</button>
+          <button id="card-shuffle-btn" onclick="shuffleCards()" class="ctrl-btn" style="color:var(--accent-dark);">🔀 随机洗牌</button>
+          <button id="card-next-btn" onclick="nextCard()" class="ctrl-btn primary">下一词 →</button>
         </div>
       </section>
 
@@ -1221,7 +1221,7 @@
             <button id="quiz-next-btn" onclick="nextQuizQuestion()" title="下一题" style="border:none; padding:6px 10px; border-radius:12px; background:var(--accent); color:#fff; font-size:14px; font-weight:700; cursor:pointer;">→</button>
           </div>
         </div>
-        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">得分 <strong id="quiz-score" style="color:var(--text-main);">0</strong>/<span id="quiz-total">0</span> · <span id="quiz-round-progress">剩余 0</span></div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:6px;"><span id="quiz-score-label">得分</span> <strong id="quiz-score" style="color:var(--text-main);">0</strong>/<span id="quiz-total">0</span> · <span id="quiz-round-progress">剩余 0</span></div>
 
         <div style="text-align:center; padding:8px 0;">
           <span id="quiz-pos-hint" style="display:inline-block; font-size:13px; font-weight:500; padding:4px 14px; border-radius:999px; background:#EAE6DF; color:#5E625E; margin-bottom:10px;">名词</span>
@@ -1244,12 +1244,12 @@
       <section id="view-spell" class="hidden panel-box apple-card">
         <div class="panel-header" style="flex-direction:column; align-items:stretch; gap:8px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div style="font-size:14px; font-weight:600; color:var(--text-main); white-space:nowrap;">⌨️ 看义 / 听音韩语拼写</div>
+            <div id="spell-header-title" style="font-size:14px; font-weight:600; color:var(--text-main); white-space:nowrap;">⌨️ 看义 / 听音韩语拼写</div>
             <button type="button" id="spell-checkin-btn" onclick="markCurrentBatchLearnedToday(currentSpellWord)" style="border:1px solid var(--border-soft); background:rgba(255,255,255,0.75); color:var(--accent-dark); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">📅 完成今日复习</button>
           </div>
           <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); font-weight:500; white-space:nowrap;">
             <span id="spell-round-progress" style="background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
-            <span>正确：<strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
+            <span><span id="spell-score-label">正确：</span><strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
             <button id="spell-next-top" class="hidden" onclick="nextSpellWord()" style="border:none; padding:4px 14px; border-radius:999px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">下一词 →</button>
             <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
           </div>
@@ -1262,8 +1262,8 @@
           </div>
           <h2 id="spell-zh" style="margin:0; font-size:32px; font-weight:700; color:#3A3D3B;">泡菜</h2>
           <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
-            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, speakSpellWord)" onmousedown="event.preventDefault()" onclick="speakSpellWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">🔊 听发音默写</button>
-            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, toggleSpellHint)" onmousedown="event.preventDefault()" onclick="toggleSpellHint()" style="border:none; padding:6px 16px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B; font-size:13px; font-weight:600; cursor:pointer;">💡 显示线索</button>
+            <button id="spell-speak-btn" type="button" ontouchstart="keepSpellKeyboardFocus(event, speakSpellWord)" onmousedown="event.preventDefault()" onclick="speakSpellWord()" style="border:none; padding:6px 16px; border-radius:999px; background:#EAE6DF; color:#3A3D3B; font-size:13px; font-weight:600; cursor:pointer;">🔊 听发音默写</button>
+            <button id="spell-hint-btn" type="button" ontouchstart="keepSpellKeyboardFocus(event, toggleSpellHint)" onmousedown="event.preventDefault()" onclick="toggleSpellHint()" style="border:none; padding:6px 16px; border-radius:999px; background:rgba(212,163,89,0.16); color:#8A6D3B; font-size:13px; font-weight:600; cursor:pointer;">💡 显示线索</button>
           </div>
           <p id="spell-clue-box" class="hidden" style="font-size:14px; color:#785E32; background:rgba(212,163,89,0.15); border:1px solid rgba(212,163,89,0.3); border-radius:16px; padding:12px; margin:12px auto 0; max-width:520px;"></p>
         </div>
@@ -1289,8 +1289,8 @@
           /><div id="spell-feedback" class="hidden" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; font-size:20px; font-weight:700; pointer-events:none; background:#F2F0EB; border-radius:14px;"></div></div>
 
           <div id="spell-action-row" style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
-            <button type="button" ontouchstart="keepSpellKeyboardFocus(event, revealFirstChar)" onmousedown="event.preventDefault()" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
-            <button type="submit" style="border:none; padding:14px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">核对拼写 ✓</button>
+            <button id="spell-first-char-btn" type="button" ontouchstart="keepSpellKeyboardFocus(event, revealFirstChar)" onmousedown="event.preventDefault()" onclick="revealFirstChar()" style="border:none; padding:14px; border-radius:16px; background:#EAE6DF; color:#3A3D3B; font-size:14px; font-weight:600; cursor:pointer;">提示首字</button>
+            <button id="spell-submit-btn" type="submit" style="border:none; padding:14px; border-radius:16px; background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer;">核对拼写 ✓</button>
           </div>
         </form>
 
@@ -1393,7 +1393,7 @@
       </div>
 
       <div id="global-search-meta" style="font-size:12px; color:var(--text-muted); margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-        <span>输入关键词实时检索全部词库</span>
+        <span id="global-search-meta-hint">输入关键词实时检索全部词库</span>
         <span id="global-search-count"></span>
       </div>
 
@@ -1406,8 +1406,8 @@
     <div class="modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-soft);">
         <div>
-          <h3 style="margin:0; font-size:18px; font-weight:700;">🧠 艾宾浩斯自动复习计划</h3>
-          <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">周期：第 1 · 2 · 4 · 7 · 15 · 30 天自动推送（30天满级归档为 📁 已掌握）</p>
+          <h3 id="review-modal-title" style="margin:0; font-size:18px; font-weight:700;">🧠 艾宾浩斯自动复习计划</h3>
+          <p id="review-modal-sub" style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">周期：第 1 · 2 · 4 · 7 · 15 · 30 天自动推送（30天满级归档为 📁 已掌握）</p>
         </div>
         <button onclick="closeReviewModal()" style="border:none; width:32px; height:32px; border-radius:999px; background:#EAE6DF; color:#5E625E; cursor:pointer;">✕</button>
       </div>
@@ -2153,21 +2153,21 @@
     function getBatchStatusInfo(batchKey) {
       const rec = ebbinghausRecords[batchKey];
       if (!rec) {
-        return { status: 'unstarted', emoji: '⚪', text: '未打卡' };
+        return { status: 'unstarted', emoji: '⚪', text: uiLang === 'ko' ? '미시작' : '未打卡' };
       }
       if (rec.stageIndex >= EBBINGHAUS_STAGES.length) {
-        return { status: 'mastered', emoji: '📁', text: '已掌握' };
+        return { status: 'mastered', emoji: '📁', text: uiLang === 'ko' ? '마스터 완료' : '已掌握' };
       }
       const targetDays = EBBINGHAUS_STAGES[rec.stageIndex];
       const prevDays = rec.stageIndex > 0 ? EBBINGHAUS_STAGES[rec.stageIndex - 1] : 0;
       const gap = targetDays - prevDays;
       const sinceLast = diffDaysFromIso(rec.lastReviewedDate || rec.learnedDate);
       if (sinceLast >= gap) {
-        return { status: 'due', emoji: '🟠', text: `第${targetDays}天到期` };
+        return { status: 'due', emoji: '🟠', text: uiLang === 'ko' ? `${targetDays}일차 복습 예정` : `第${targetDays}天到期` };
       }
       const nextDate = new Date((rec.lastReviewedDate || rec.learnedDate) + 'T00:00:00');
       nextDate.setDate(nextDate.getDate() + gap);
-      return { status: 'active', emoji: '🟢', text: `下次 ${nextDate.getMonth() + 1}月${nextDate.getDate()}日` };
+      return { status: 'active', emoji: '🟢', text: uiLang === 'ko' ? `다음 ${nextDate.getMonth() + 1}월 ${nextDate.getDate()}일` : `下次 ${nextDate.getMonth() + 1}月${nextDate.getDate()}日` };
     }
 
     function getWordStatMetrics(wordId) {
@@ -2392,7 +2392,7 @@
       const el = document.getElementById('desk-today-stats');
       if (!el) return;
       const masteredCount = getAllBatchKeys().filter(k => getBatchStatusInfo(k).status === 'mastered').length;
-      el.textContent = `🔥 今日已刷 ${dailyReviewedIds.size} 词 · 📁 ${masteredCount} 组`;
+      el.textContent = uiLang === 'ko' ? `🔥 오늘 ${dailyReviewedIds.size}개 학습 · 📁 ${masteredCount}그룹` : `🔥 今日已刷 ${dailyReviewedIds.size} 词 · 📁 ${masteredCount} 组`;
     }
 
     function rebuildVocabData() {
@@ -2427,11 +2427,16 @@
       });
 
       VOCAB_DATA = merged;
+      updateListTabLabels();
+    }
+
+    function updateListTabLabels() {
       const total = VOCAB_DATA.length;
       const dLabel = document.getElementById('desk-list-tab-label');
       const mLabel = document.getElementById('mob-list-tab-label');
-      if (dLabel) dLabel.textContent = uiLang === 'ko' ? `단어장 ${total}` : `${total}词总表`;
-      if (mLabel) mLabel.textContent = uiLang === 'ko' ? `단어장 ${total}` : `${total}词总表`;
+      const txt = uiLang === 'ko' ? `단어장 ${total}` : `${total}词总表`;
+      if (dLabel) dLabel.textContent = txt;
+      if (mLabel) mLabel.textContent = txt;
     }
 
     function getAllBatchKeys() {
@@ -2456,7 +2461,7 @@
       try { last = localStorage.getItem('hangulzone_wrongbook_last_practice_v1') || ''; } catch (e) {}
       const overdue = !last || diffDaysFromIso(last) >= 7;
       if (count > 0 && overdue) {
-        document.getElementById('wrongbook-reminder-text').textContent = `📕 错题本 ${count} 个词，${last ? '已经一周没练了' : '还没练过'}`;
+        document.getElementById('wrongbook-reminder-text').textContent = uiLang === 'ko' ? `📕 오답노트 ${count}개 단어, ${last ? '일주일 동안 안 풀었어요' : '아직 연습 전이에요'}` : `📕 错题本 ${count} 个词，${last ? '已经一周没练了' : '还没练过'}`;
         box.classList.remove('hidden');
       } else {
         box.classList.add('hidden');
@@ -2505,14 +2510,14 @@
         sBtn.style.background = rate < 0.8 ? '#FAF9F6' : 'transparent';
         sBtn.style.color = rate < 0.8 ? '#3A3D3B' : '#7A7D77';
       }
-      if (mBtn) mBtn.textContent = rate >= 0.8 ? '🔊 常速' : '🐢 慢速';
+      if (mBtn) mBtn.textContent = rate >= 0.8 ? `🔊 ${L('常速')}` : `🐢 ${L('慢速')}`;
     }
 
     function updateAutoToggleButtons() {
       const speakBtn = document.getElementById('auto-speak-btn');
       if (speakBtn) {
         speakBtn.classList.toggle('active', autoSpeakCard);
-        speakBtn.textContent = autoSpeakCard ? '🎧 自动发音' : '🔇 自动发音';
+        speakBtn.textContent = autoSpeakCard ? `🎧 ${L('自动发音')}` : `🔇 ${L('自动发音')}`;
       }
       const qBtn = document.getElementById('quiz-auto-next-btn');
       const cBtn = document.getElementById('ctx-auto-next-btn');
@@ -2867,8 +2872,19 @@
       '已掌握': '마스터 완료', '巩固中': '복습 중', '打卡今日已学': '오늘 학습 완료',
       '全部显示': '모두 표시', '隐藏韩语': '한국어 숨기기', '隐藏汉语': '중국어 숨기기',
       '按错误率排序': '오답률순 정렬', '已按错误率排序': '오답률순 정렬됨',
-      '背景': '배경', '导入': '가져오기', '常速': '보통 속도', '慢速': '느린 속도'
+      '背景': '배경', '导入': '가져오기', '常速': '보통 속도', '慢速': '느린 속도',
+      '韩→汉': '한→중', '汉→韩': '중→한', '得分': '점수', '剩余': '남음',
+      '听发音': '발음 듣기', '朗读发音': '발음 듣기'
     };
+    const POS_KO = {
+      '名词': '명사', '动词': '동사', '形容词': '형용사', '副词': '부사',
+      '代词': '대명사', '感叹词': '감탄사', '冠形词': '관형사', '数词': '수사',
+      '量词': '단위명사', '词缀': '접사', '助词': '조사', '连词': '접속사', '词汇': '어휘'
+    };
+    function formatPos(pos) {
+      if (uiLang !== 'ko' || !pos) return pos || '';
+      return String(pos).split('/').map(p => POS_KO[p.trim()] || p.trim()).join('/');
+    }
     function L(zh) { return uiLang === 'ko' ? (UI_TEXT[zh] || zh) : zh; }
     function toggleUiLang() {
       uiLang = uiLang === 'ko' ? 'zh' : 'ko';
@@ -2876,20 +2892,91 @@
       applyUiLang();
     }
     function applyUiLang() {
+      const ko = uiLang === 'ko';
       const btn = document.getElementById('ui-lang-btn');
-      if (btn) btn.textContent = uiLang === 'ko' ? '中文' : '한국어';
+      if (btn) btn.textContent = ko ? '中文' : '한국어';
+
       document.querySelectorAll('.mob-nav-btn span:last-child, .desk-nav-btn span:last-child').forEach(el => {
+        if (el.id === 'mob-list-tab-label' || el.id === 'desk-list-tab-label') return;
         if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
         el.textContent = L(el.dataset.zh);
       });
+      updateListTabLabels();
+
       ['mask-btn-none','mask-btn-kr','mask-btn-zh'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         if (!el.dataset.zh) el.dataset.zh = el.textContent.replace('🙈 ','').trim();
         el.textContent = (id === 'mask-btn-none' ? '' : '🙈 ') + L(el.dataset.zh);
       });
-      renderFilterBar(); renderCard(false); updateSpellCheckinBtn();
-      if (typeof updateListTabLabels === 'function') updateListTabLabels();
+
+      const setTxt = (id, zh, koTxt) => { const el = document.getElementById(id); if (el) el.textContent = ko ? koTxt : zh; };
+      setTxt('rate-normal-btn', '🔊 正常语速', '🔊 보통 속도');
+      setTxt('rate-slow-btn', '🐢 慢速精听', '🐢 느린 속도');
+      setTxt('wrongbook-reminder-cta', '去练 →', '연습하기 →');
+      setTxt('card-speak-front-btn', '🔊 朗读发音', '🔊 발음 듣기');
+      setTxt('card-flip-hint', '点击翻转释义 · 手机左右滑动 / 键盘 ← → 切词', '탭하여 뜻 보기 · 좌우 스와이프 / ← → 이동');
+      setTxt('card-speak-back-btn', '🔊 听发音', '🔊 발음 듣기');
+      setTxt('card-zh-label', '中文释义', '뜻');
+      setTxt('card-clue-label', '💡 构词与记忆线索', '💡 암기 팁');
+      setTxt('card-prev-btn', '← 上一词', '← 이전');
+      setTxt('card-shuffle-btn', '🔀 随机洗牌', '🔀 섞기');
+      setTxt('card-next-btn', '下一词 →', '다음 →');
+      setTxt('dir-kr2zh', '韩→汉', '한→중');
+      setTxt('dir-zh2kr', '汉→韩', '중→한');
+      setTxt('quiz-score-label', '得分', '점수');
+      setTxt('quiz-audio-btn', '🔊 听发音', '🔊 발음 듣기');
+      setTxt('spell-header-title', '⌨️ 看义 / 听音韩语拼写', '⌨️ 뜻 / 발음 보고 받아쓰기');
+      setTxt('spell-score-label', '正确：', '정답: ');
+      setTxt('spell-next-top', '下一词 →', '다음 →');
+      setTxt('spell-speak-btn', '🔊 听发音默写', '🔊 발음 듣기');
+      setTxt('spell-hint-btn', '💡 显示线索', '💡 힌트 보기');
+      setTxt('spell-last-audio-btn', '🔊 重听', '🔊 다시 듣기');
+      setTxt('spell-first-char-btn', '提示首字', '첫 글자 힌트');
+      setTxt('spell-submit-btn', '核对拼写 ✓', '정답 확인 ✓');
+      setTxt('global-search-meta-hint', '输入关键词实时检索全部词库', '검색어를 입력하면 전체 단어를 바로 찾습니다');
+      setTxt('review-modal-title', '🧠 艾宾浩斯自动复习计划', '🧠 에빙하우스 자동 복습 계획');
+      setTxt('review-modal-sub', '周期：第 1 · 2 · 4 · 7 · 15 · 30 天自动推送（30天满级归档为 📁 已掌握）', '주기: 1 · 2 · 4 · 7 · 15 · 30일 자동 알림 (30일 완료 시 📁 마스터 완료)');
+
+      const searchInp = document.getElementById('search-input');
+      if (searchInp) searchInp.placeholder = ko ? '현재 그룹의 한국어 단어, 뜻, 힌트 검색...' : '搜索当前分组韩语单词、中文意思或构词提示...';
+      const globalInp = document.getElementById('global-search-input');
+      if (globalInp) globalInp.placeholder = ko ? '전체 단어, 뜻, 번호, 날짜 검색...' : '全库搜索韩语单词、中文释义、编号或日期...';
+
+      const sortBtn = document.getElementById('list-sort-error-btn');
+      if (sortBtn) sortBtn.textContent = listSortByError ? `📉 ${L('已按错误率排序')}` : `📉 ${L('按错误率排序')}`;
+
+      const mRateBtn = document.getElementById('mob-rate-btn');
+      if (mRateBtn) mRateBtn.textContent = currentSpeechRate >= 0.8 ? `🔊 ${L('常速')}` : `🐢 ${L('慢速')}`;
+
+      updateAutoToggleButtons();
+      checkWrongbookReminder();
+      renderFilterBar();
+      renderCard(false);
+
+      if (currentQuizWord) {
+        updateQuizScoreUI();
+        const qPos = document.getElementById('quiz-pos-hint');
+        if (qPos) qPos.textContent = `${formatPos(currentQuizWord.pos)} · ${getBatchLabel(currentQuizWord.batch)}`;
+      }
+      if (currentSpellWord) {
+        updateSpellScoreUI();
+        updateSpellCheckinBtn();
+        const sPos = document.getElementById('spell-pos');
+        if (sPos) sPos.textContent = `${formatPos(currentSpellWord.pos)} · ${getBatchLabel(currentSpellWord.batch)}`;
+        const sLen = document.getElementById('spell-len');
+        if (sLen) {
+          const cnt = currentSpellWord.kr.replace(/\s+/g, '').length;
+          sLen.textContent = ko ? `${cnt}글자` : `${cnt} 个音节`;
+        }
+      }
+      if (filteredContextList && filteredContextList[ctxIndex]) {
+        const item = filteredContextList[ctxIndex];
+        const posText = formatPos((item.tag || '').split('·')[0].trim());
+        const cEl = document.getElementById('ctx-counter');
+        if (cEl) cEl.textContent = `${ctxIndex + 1}/${filteredContextList.length}${posText ? ' · ' + posText : ''}`;
+      }
+      if (initializedTabs.list) renderWordList();
     }
     let expandedMonth = null; // null=未定，默认展开当前筛选组所在月份；''=收起
     function getBatchIso(batchKey) {
@@ -3073,7 +3160,7 @@
       const batchKeys = getAllBatchKeys().filter(k =>
         getBatchStatusInfo(k).status === 'due' || getBatchIso(k) === todayIso);
       if (batchKeys.length === 0) {
-        menu.innerHTML = '<div style="padding:10px 14px; font-size:13px; color:var(--text-muted); white-space:nowrap;">今天没有到期组</div>';
+        menu.innerHTML = `<div style="padding:10px 14px; font-size:13px; color:var(--text-muted); white-space:nowrap;">${uiLang === 'ko' ? '오늘 복습할 그룹이 없습니다' : '今天没有到期组'}</div>`;
         return;
       }
       menu.innerHTML = batchKeys.map(bKey => {
@@ -3130,9 +3217,9 @@
       try { localStorage.setItem('hangulzone_round_history_v1', JSON.stringify(roundHistory)); } catch(e) {}
       const autoMsg = doCheckin ? autoCheckinBatch(bKey) : '';
       const scoreText = (correct === null || correct === undefined)
-        ? `看完 ${total} 词`
-        : `对 ${correct}/${total}（${Math.round(correct / total * 100)}%）`;
-      showRoundComplete('本轮完成！', `${mode}${bKey ? ' · ' + getBatchLabel(bKey) : ''}<br>${scoreText}${autoMsg}`);
+        ? (uiLang === 'ko' ? `${total}개 완료` : `看完 ${total} 词`)
+        : (uiLang === 'ko' ? `정답 ${correct}/${total} (${Math.round(correct / total * 100)}%)` : `对 ${correct}/${total}（${Math.round(correct / total * 100)}%）`);
+      showRoundComplete(uiLang === 'ko' ? '이번 라운드 완료!' : '本轮完成！', `${L(mode)}${bKey ? ' · ' + getBatchLabel(bKey) : ''}<br>${scoreText}${autoMsg}`);
     }
 
     function markCurrentBatchLearnedToday(word) {
@@ -3233,7 +3320,7 @@
             </div>
 
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <button onclick="setFilter('${bKey}'); closeReviewModal();" style="border:none; padding:6px 12px; border-radius:999px; background:#fff; color:var(--text-main); font-size:12px; font-weight:600; cursor:pointer;">去刷词</button>
+              <button onclick="setFilter('${bKey}'); closeReviewModal();" style="border:none; padding:6px 12px; border-radius:999px; background:#fff; color:var(--text-main); font-size:12px; font-weight:600; cursor:pointer;">${uiLang === 'ko' ? '학습하기' : '去刷词'}</button>
             </div>
             ${renderBatchNodesHtml(bKey)}
           </div>
@@ -3256,7 +3343,7 @@
         const bg = r ? 'color-mix(in srgb, var(--accent) 18%, transparent)' : (isCur ? 'rgba(212,163,89,0.25)' : 'rgba(0,0,0,0.04)');
         const col = r ? 'var(--accent-dark)' : (isCur ? '#8A6526' : 'var(--text-muted)');
         return `<div style="flex:1; min-width:0; text-align:center; background:${bg}; border-radius:10px; padding:5px 2px;">
-          <div style="font-size:10px; color:var(--text-muted);">${day === 0 ? '首学' : '第' + day + '天'}</div>
+          <div style="font-size:10px; color:var(--text-muted);">${day === 0 ? (uiLang === 'ko' ? '첫 학습' : '首学') : (uiLang === 'ko' ? day + '일차' : '第' + day + '天')}</div>
           <div style="font-size:12px; font-weight:700; color:${col};">${pct}</div>
         </div>`;
       }).join('');
@@ -3324,19 +3411,19 @@
       const displayList = matched.slice(0, 60);
       if (countEl) {
         countEl.textContent = kw
-          ? `共找到 ${matched.length} 个词${matched.length > 60 ? '（展示前60条）' : ''}`
-          : `全库共 ${VOCAB_DATA.length} 词（展示前60条）`;
+          ? (uiLang === 'ko' ? `${matched.length}개 검색됨${matched.length > 60 ? ' (상위 60개 표시)' : ''}` : `共找到 ${matched.length} 个词${matched.length > 60 ? '（展示前60条）' : ''}`)
+          : (uiLang === 'ko' ? `전체 ${VOCAB_DATA.length}개 단어 (상위 60개 표시)` : `全库共 ${VOCAB_DATA.length} 词（展示前60条）`);
       }
 
       if (displayList.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:32px 12px; color:#8C8F89; font-size:14px;">未在全库中找到与「${rawKw}」匹配的单词</div>`;
+        box.innerHTML = `<div style="text-align:center; padding:32px 12px; color:#8C8F89; font-size:14px;">${uiLang === 'ko' ? `「${rawKw}」와 일치하는 단어가 없습니다` : `未在全库中找到与「${rawKw}」匹配的单词`}</div>`;
         return;
       }
 
       box.innerHTML = displayList.map(w => {
         const st = getWordStatMetrics(w.id);
         const badgeHtml = st.total > 0
-          ? `<span class="stat-badge ${st.isHard ? 'hard' : (st.accuracy < 85 ? 'mid' : 'good')}">正确率 ${st.accuracy}%</span>`
+          ? `<span class="stat-badge ${st.isHard ? 'hard' : (st.accuracy < 85 ? 'mid' : 'good')}">${uiLang === 'ko' ? '정답률' : '正确率'} ${st.accuracy}%</span>`
           : '';
         return `
           <div class="global-search-item">
@@ -3344,7 +3431,7 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:11px; color:#8C8F89; font-weight:600;">#${w.displayNo}</span>
                 <span style="font-size:17px; font-weight:700; color:#3A3D3B;">${w.kr}</span>
-                <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 8px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:11px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 8px; border-radius:999px;">${formatPos(w.pos)}</span>
                 <span style="font-size:11px; color:#7A7D77;">${getBatchLabel(w.batch)}</span>
                 ${badgeHtml}
               </div>
@@ -3353,7 +3440,7 @@
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
               <button type="button" onclick="speakKorean('${w.kr}')" style="border:none; width:32px; height:32px; border-radius:999px; background:#fff; color:var(--accent-dark); font-size:14px; cursor:pointer;" title="朗读发音">🔊</button>
-              <button type="button" onclick="jumpToWordCard(${w.id}, '${w.batch}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">去卡片 →</button>
+              <button type="button" onclick="jumpToWordCard(${w.id}, '${w.batch}')" style="border:none; padding:6px 12px; border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:600; cursor:pointer;">${uiLang === 'ko' ? '카드로 →' : '去卡片 →'}</button>
             </div>
           </div>
         `;
@@ -3545,7 +3632,7 @@
         inner.classList.toggle('flipped', isFlipped);
       }
 
-      document.getElementById('card-counter').textContent = `第 ${deckIndex + 1} / ${deckWords.length} 词 (#${w.displayNo})`;
+      document.getElementById('card-counter').textContent = uiLang === 'ko' ? `${deckIndex + 1} / ${deckWords.length} (#${w.displayNo})` : `第 ${deckIndex + 1} / ${deckWords.length} 词 (#${w.displayNo})`;
       const st = getBatchStatusInfo(w.batch);
       const tagBtn = document.getElementById('card-batch-tag');
       if (tagBtn) {
@@ -3576,7 +3663,7 @@
       const pct = Math.max(2, Math.round(((deckIndex + 1) / deckWords.length) * 100));
       document.getElementById('card-progress-bar').style.width = `${pct}%`;
 
-      document.getElementById('card-pos').textContent = w.pos;
+      document.getElementById('card-pos').textContent = formatPos(w.pos);
       document.getElementById('card-kr').textContent = w.kr;
       document.getElementById('card-kr-back').textContent = w.kr;
       document.getElementById('card-zh').textContent = w.zh;
@@ -3589,18 +3676,20 @@
       if (accPill) {
         if (wStat.total === 0) {
           accPill.className = 'stat-badge untested';
-          accPill.textContent = '未测试';
+          accPill.textContent = uiLang === 'ko' ? '미테스트' : '未测试';
         } else {
           accPill.className = `stat-badge ${wStat.isHard ? 'hard' : (wStat.accuracy < 85 ? 'mid' : 'good')}`;
-          accPill.textContent = `正确率 ${wStat.accuracy}% · 练${wStat.total}次`;
+          accPill.textContent = uiLang === 'ko' ? `정답률 ${wStat.accuracy}% · ${wStat.total}회` : `正确率 ${wStat.accuracy}% · 练${wStat.total}次`;
         }
       }
       if (backStats) {
         if (wStat.total === 0) {
-          backStats.textContent = '尚未在测验中作答 · 再次点击翻回正面';
+          backStats.textContent = uiLang === 'ko' ? '아직 퀴즈 기록 없음 · 다시 탭하여 앞면 보기' : '尚未在测验中作答 · 再次点击翻回正面';
         } else {
-          const intervalTxt = wStat.intervalDays > 0 ? ` · 间隔 ${wStat.intervalDays} 天` : '';
-          backStats.textContent = `累计练 ${wStat.total} 次（对 ${wStat.correct} / 错 ${wStat.wrong} · 正确率 ${wStat.accuracy}%） · 最近 ${wStat.lastDate}${intervalTxt}`;
+          const intervalTxt = wStat.intervalDays > 0 ? (uiLang === 'ko' ? ` · 간격 ${wStat.intervalDays}일` : ` · 间隔 ${wStat.intervalDays} 天`) : '';
+          backStats.textContent = uiLang === 'ko'
+            ? `총 ${wStat.total}회 (정답 ${wStat.correct} / 오답 ${wStat.wrong} · 정답률 ${wStat.accuracy}%) · 최근 ${wStat.lastDate}${intervalTxt}`
+            : `累计练 ${wStat.total} 次（对 ${wStat.correct} / 错 ${wStat.wrong} · 正确率 ${wStat.accuracy}%） · 最近 ${wStat.lastDate}${intervalTxt}`;
         }
       }
 
@@ -3769,7 +3858,7 @@
     function updateQuizScoreUI() {
       document.getElementById('quiz-score').textContent = quizScore;
       document.getElementById('quiz-total').textContent = quizRoundSize || quizTotal;
-      document.getElementById('quiz-round-progress').textContent = `剩余 ${quizPool.length}`;
+      document.getElementById('quiz-round-progress').textContent = `${L('剩余')} ${quizPool.length}`;
     }
 
     function nextQuizQuestion() {
@@ -3789,7 +3878,7 @@
       updateQuizScoreUI();
 
       document.getElementById('quiz-bottom-bar').classList.add('hidden');
-      document.getElementById('quiz-pos-hint').textContent = `${currentQuizWord.pos} · ${getBatchLabel(currentQuizWord.batch)}`;
+      document.getElementById('quiz-pos-hint').textContent = `${formatPos(currentQuizWord.pos)} · ${getBatchLabel(currentQuizWord.batch)}`;
 
       const audioBtn = document.getElementById('quiz-audio-btn');
       if (quizDirection === 'kr2zh') {
@@ -3836,7 +3925,7 @@
         renderFilterBar();
         fb.style.background = 'color-mix(in srgb, var(--accent) 15%, transparent)';
         fb.style.color = '#2F443B';
-        fb.innerHTML = `<strong>✅ 答对了！</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>（正确率 ${st.accuracy}%）`;
+        fb.innerHTML = uiLang === 'ko' ? `<strong>✅ 정답!</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong> (정답률 ${st.accuracy}%)` : `<strong>✅ 答对了！</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>（正确率 ${st.accuracy}%）`;
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
 
@@ -3851,7 +3940,7 @@
         renderFilterBar();
         fb.style.background = 'rgba(200,109,91,0.15)';
         fb.style.color = '#8F3D2E';
-        fb.innerHTML = `<strong>❌ 答错了（已记入错题 · 正确率 ${st.accuracy}%）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
+        fb.innerHTML = uiLang === 'ko' ? `<strong>❌ 오답 (오답노트 추가 · 정답률 ${st.accuracy}%):</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>` : `<strong>❌ 答错了（已记入错题 · 正确率 ${st.accuracy}%）：</strong>「${currentQuizWord.kr}」➔ <strong>${currentQuizWord.zh}</strong>`;
         speakKorean(currentQuizWord.kr);
         updateQuizScoreUI();
         document.getElementById('quiz-bottom-bar').classList.remove('hidden');
@@ -3931,7 +4020,7 @@
     function updateSpellScoreUI() {
       document.getElementById('spell-score').textContent = spellScore;
       document.getElementById('spell-total').textContent = spellRoundSize || spellTotal;
-      document.getElementById('spell-round-progress').textContent = `本轮剩余: ${spellPool.length}`;
+      document.getElementById('spell-round-progress').textContent = uiLang === 'ko' ? `남은 단어: ${spellPool.length}` : `本轮剩余: ${spellPool.length}`;
     }
 
 
@@ -3952,7 +4041,7 @@
         btn.style.background = 'rgba(255,255,255,0.75)';
         btn.style.color = 'var(--accent-dark)';
       } else {
-        btn.textContent = '📅 打卡今日已学';
+        btn.textContent = `📅 ${L('打卡今日已学')}`;
         btn.style.background = 'rgba(255,255,255,0.75)';
         btn.style.color = 'var(--accent-dark)';
       }
@@ -3971,8 +4060,9 @@
       updateSpellScoreUI();
       updateSpellCheckinBtn();
 
-      document.getElementById('spell-pos').textContent = `${currentSpellWord.pos} · ${getBatchLabel(currentSpellWord.batch)}`;
-      document.getElementById('spell-len').textContent = `${currentSpellWord.kr.replace(/\s+/g, '').length} 个音节`;
+      document.getElementById('spell-pos').textContent = `${formatPos(currentSpellWord.pos)} · ${getBatchLabel(currentSpellWord.batch)}`;
+      const spellCharLen = currentSpellWord.kr.replace(/\s+/g, '').length;
+      document.getElementById('spell-len').textContent = uiLang === 'ko' ? `${spellCharLen}글자` : `${spellCharLen} 个音节`;
       document.getElementById('spell-zh').textContent = currentSpellWord.zh;
 
       const clueBox = document.getElementById('spell-clue-box');
@@ -4015,7 +4105,7 @@
         const txt = document.getElementById('spell-last-correct-text');
         const aBtn = document.getElementById('spell-last-audio-btn');
         if (bar && txt) {
-          txt.textContent = `✅ 上一词正确：${prev.kr} — ${prev.zh}（正确率 ${st.accuracy}%）`;
+          txt.textContent = uiLang === 'ko' ? `✅ 이전 정답: ${prev.kr} — ${prev.zh} (정답률 ${st.accuracy}%)` : `✅ 上一词正确：${prev.kr} — ${prev.zh}（正确率 ${st.accuracy}%）`;
           bar.classList.remove('hidden');
         }
         if (aBtn) aBtn.onclick = () => speakKorean(prev.kr);
@@ -4150,7 +4240,7 @@
       if (!item) return;
 
       ctxAnswered = false;
-      const posText = (item.tag || '').split('·')[0].trim();
+      const posText = formatPos((item.tag || '').split('·')[0].trim());
       document.getElementById('ctx-counter').textContent = `${ctxIndex + 1}/${filteredContextList.length}${posText ? ' · ' + posText : ''}`;
       document.getElementById('ctx-question').textContent = item.question;
 
@@ -4210,7 +4300,7 @@
         let addedHint = '';
         if (targetWordId && VOCAB_DATA.some(w => w.id === targetWordId)) {
           const st = getWordStatMetrics(targetWordId);
-          addedHint = `（已收录至错题本 · 当前正确率 ${st.accuracy}%）\n`;
+          addedHint = uiLang === 'ko' ? `(오답노트 추가 · 현재 정답률 ${st.accuracy}%)\n` : `（已收录至错题本 · 当前正确率 ${st.accuracy}%）\n`;
         }
         expEl.style.background = 'rgba(200,109,91,0.12)';
         expEl.style.borderColor = 'rgba(200,109,91,0.32)';
@@ -4245,7 +4335,7 @@
       const btn = document.getElementById('list-sort-error-btn');
       if (btn) {
         btn.classList.toggle('active', listSortByError);
-        btn.textContent = listSortByError ? '📉 已按错误率排序' : '📉 按错误率排序';
+        btn.textContent = listSortByError ? `📉 ${L('已按错误率排序')}` : `📉 ${L('按错误率排序')}`;
       }
       renderWordList();
       showToast(listSortByError ? '已按错误率从高到低排列（错误率高优先）' : '已恢复默认编号排序');
@@ -4322,7 +4412,7 @@
       }
 
       if (list.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#8C8F89;">没有找到匹配的单词</div>`;
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#8C8F89;">${uiLang === 'ko' ? '일치하는 단어가 없습니다' : '没有找到匹配的单词'}</div>`;
         return;
       }
 
@@ -4332,12 +4422,14 @@
 
         let statBadgeHtml = '';
         if (st.total === 0) {
-          statBadgeHtml = `<span class="stat-badge untested">尚未练习</span>`;
+          statBadgeHtml = `<span class="stat-badge untested">${uiLang === 'ko' ? '미학습' : '尚未练习'}</span>`;
         } else {
           const badgeCls = st.isHard ? 'hard' : (st.accuracy < 85 ? 'mid' : 'good');
-          const wrongPart = st.wrong > 0 ? ` · 错${st.wrong}次` : ` · 练${st.total}次`;
+          const wrongPart = st.wrong > 0
+            ? (uiLang === 'ko' ? ` · 오답 ${st.wrong}회` : ` · 错${st.wrong}次`)
+            : (uiLang === 'ko' ? ` · ${st.total}회` : ` · 练${st.total}次`);
           const datePart = st.lastDate ? ` · ${st.lastDate.slice(5)}` : '';
-          statBadgeHtml = `<span class="stat-badge ${badgeCls}">正确率 ${st.accuracy}%${wrongPart}${datePart}</span>`;
+          statBadgeHtml = `<span class="stat-badge ${badgeCls}">${uiLang === 'ko' ? '정답률' : '正确率'} ${st.accuracy}%${wrongPart}${datePart}</span>`;
         }
 
         const krHtml = listMaskMode === 'kr'
@@ -4362,7 +4454,7 @@
             </div>
             <div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 10px; border-radius:999px;">${w.pos}</span>
+                <span style="font-size:12px; font-weight:600; color:var(--accent-dark); background:color-mix(in srgb, var(--accent) 15%, transparent); padding:2px 10px; border-radius:999px;">${formatPos(w.pos)}</span>
                 <span style="font-size:12px; color:#8C8F89;">${getBatchLabel(w.batch)}</span>
                 ${statBadgeHtml}
               </div>
@@ -4744,7 +4836,7 @@
       renderFilterBar();
       applyFilterToDeck(false);
       initFlashcardSwipeGesture();
-      renderCard(false);
+      applyUiLang();
       initializedTabs.flashcard = true;
 
       const runDeferredTasks = () => {
