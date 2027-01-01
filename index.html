@@ -626,9 +626,12 @@
 
     .card-back {
       transform: rotateY(180deg);
-      background: linear-gradient(145deg, #647B71, #50655C);
-      color: #FAF9F6;
-      box-shadow: 0 10px 30px rgba(80, 101, 92, 0.25);
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.92)), color-mix(in srgb, var(--accent-dark) 28%, rgba(245, 244, 240, 0.92)));
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      color: var(--text-main);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.7));
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent-dark) 14%, transparent);
     }
 
 
@@ -640,9 +643,10 @@
       border: 1px solid rgba(255, 255, 255, 0.65);
     }
     body.has-bg .card-back {
-      background: linear-gradient(145deg, rgba(74,98,88,var(--back-alpha, 0.48)), rgba(58,80,71,var(--back-alpha, 0.48)));
+      background: linear-gradient(145deg, color-mix(in srgb, color-mix(in srgb, var(--accent) 36%, #ffffff) calc(var(--back-alpha, 0.38) * 100%), transparent), color-mix(in srgb, color-mix(in srgb, var(--accent-dark) 40%, #ffffff) calc(var(--back-alpha, 0.38) * 100%), transparent)) !important;
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.65));
     }
     body.has-bg .apple-card, body.has-bg .panel-box,
     body.has-bg .top-header, body.has-bg .desktop-sidebar {
@@ -650,7 +654,7 @@
       backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
       -webkit-backdrop-filter: blur(4px) saturate(160%) contrast(1.05);
     }
-    body.has-bg .card-back { text-shadow: 0 1px 10px rgba(20,40,34,0.55); }
+    body.has-bg .card-back { text-shadow: 0 1px 8px rgba(255,255,255,0.65); }
     body.has-bg .card-front { text-shadow: 0 1px 8px rgba(255,255,255,0.65); }
     body.has-bg .liquid-glass,
     body.has-bg .modal-card,
@@ -1076,7 +1080,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/01 18:16版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/01 23:48版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1163,7 +1167,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/01 18:16版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/01 23:48版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1249,27 +1253,27 @@
 
             <!-- 背面 -->
             <div class="card-face card-back">
-              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.16); padding-bottom:12px;">
-                <span id="card-kr-back" style="font-size:26px; font-weight:700;">김치</span>
-                <button id="card-speak-back-btn" onclick="speakCurrentCard(event)" style="border:none; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.18); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid color-mix(in srgb, var(--accent-dark) 18%, transparent); padding-bottom:12px;">
+                <span id="card-kr-back" style="font-size:26px; font-weight:700; color:var(--text-main);">김치</span>
+                <button id="card-speak-back-btn" onclick="speakCurrentCard(event)" style="border:none; padding:6px 14px; border-radius:999px; background:color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,0.62)); color:var(--accent-dark); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); font-size:13px; font-weight:600; cursor:pointer;">
                   🔊 听发音
                 </button>
               </div>
 
               <div style="margin:auto 0; display:flex; flex-direction:column; gap:14px;">
                 <div>
-                  <div id="card-zh-label" style="font-size:11px; letter-spacing:0.06em; color:rgba(255,255,255,0.68); margin-bottom:4px;">中文释义</div>
-                  <div id="card-zh" style="font-size:26px; font-weight:700; line-height:1.35;">泡菜</div>
-                  <div id="card-en" class="hidden" style="font-size:16px; font-style:italic; font-weight:500; color:rgba(255,255,255,0.72); line-height:1.4; margin-top:4px;"></div>
+                  <div id="card-zh-label" style="font-size:11px; letter-spacing:0.06em; color:var(--text-sub); margin-bottom:4px;">中文释义</div>
+                  <div id="card-zh" style="font-size:26px; font-weight:700; line-height:1.35; color:var(--text-main);">泡菜</div>
+                  <div id="card-en" class="hidden" style="font-size:16px; font-style:italic; font-weight:500; color:var(--text-sub); line-height:1.4; margin-top:4px;"></div>
                 </div>
-                <div style="background:rgba(0,0,0,0.16); border-radius:18px; padding:14px 16px; border:1px solid rgba(255,255,255,0.12);">
-                  <div id="card-clue-label" style="font-size:12px; color:#F3D9A4; font-weight:600; margin-bottom:4px;">💡 构词与记忆线索</div>
-                  <div id="card-clue" style="font-size:14px; color:rgba(255,255,255,0.95); line-height:1.5;"></div>
-                  <div id="card-detail" style="font-size:13px; color:rgba(255,255,255,0.78); line-height:1.5; margin-top:4px;"></div>
+                <div style="background:color-mix(in srgb, var(--accent) 16%, rgba(255,255,255,0.48)); border-radius:18px; padding:14px 16px; border:1px solid color-mix(in srgb, var(--accent) 24%, rgba(255,255,255,0.55));">
+                  <div id="card-clue-label" style="font-size:12px; color:var(--accent-dark); font-weight:600; margin-bottom:4px;">💡 构词与记忆线索</div>
+                  <div id="card-clue" style="font-size:14px; color:var(--text-main); line-height:1.5;"></div>
+                  <div id="card-detail" style="font-size:13px; color:var(--text-sub); line-height:1.5; margin-top:4px;"></div>
                 </div>
               </div>
 
-              <div id="card-back-stats" style="text-align:center; font-size:12px; color:rgba(255,255,255,0.75);">再次点击翻回韩语正面</div>
+              <div id="card-back-stats" style="text-align:center; font-size:12px; color:var(--text-sub);">再次点击翻回韩语正面</div>
             </div>
           </div>
         </div>
