@@ -1080,7 +1080,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 17:42版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 23:50版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1167,7 +1167,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 17:42版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 23:50版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -1328,7 +1328,7 @@
             <span id="spell-round-progress" style="background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent-dark); font-weight:600; padding:4px 12px; border-radius:999px;">本轮剩余: 84</span>
             <span><span id="spell-score-label">正确：</span><strong id="spell-score" style="color:var(--text-main); font-size:15px;">0</strong> / <span id="spell-total">0</span></span>
             <button id="spell-next-top" class="hidden" onclick="nextSpellWord()" style="border:none; padding:4px 14px; border-radius:999px; background:var(--accent); color:#fff; font-size:13px; font-weight:600; cursor:pointer;">下一词 →</button>
-            <button onclick="resetCurrentSpellRound()" style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:pointer;" title="重置本轮">↺</button>
+            <button type="button" id="spell-undo-btn" onclick="undoLastSpellStep()" disabled style="border:none; padding:4px 8px; border-radius:8px; background:#EAE6DF; color:#5E625E; cursor:not-allowed; opacity:0.4;" title="上一步">←</button>
           </div>
         </div>
 
@@ -2169,7 +2169,7 @@
     };
 
     function getTodayIso() {
-      const d = new Date();
+      const d = new Date(Date.now() - 2 * 3600 * 1000);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
@@ -3253,6 +3253,8 @@
         initializedTabs.quiz = false;
       }
 
+      spellUndoSnapshot = null;
+      updateSpellUndoBtn();
       if (currentTab === 'spell') {
         resetCurrentSpellRound(true);
       } else {
@@ -3415,9 +3417,7 @@
     }
 
     function setBatchRetroDays(bKey, daysAgo) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const iso = addDaysIso(getTodayIso(), -daysAgo);
       let stageIdx = 0;
       for (let i = 0; i < EBBINGHAUS_STAGES.length; i++) {
         if (daysAgo >= EBBINGHAUS_STAGES[i]) stageIdx = i;
@@ -4138,7 +4138,73 @@
         }));
       } catch (e) {}
     }
+    let spellUndoSnapshot = null;
+
+    function updateSpellUndoBtn() {
+      const btn = document.getElementById('spell-undo-btn');
+      if (!btn) return;
+      const canUndo = !!(spellUndoSnapshot && spellUndoSnapshot.filter === currentFilter);
+      btn.disabled = !canUndo;
+      btn.style.opacity = canUndo ? '1' : '0.4';
+      btn.style.cursor = canUndo ? 'pointer' : 'not-allowed';
+    }
+
+    function undoLastSpellStep() {
+      if (!spellUndoSnapshot || spellUndoSnapshot.filter !== currentFilter) return;
+      const snap = spellUndoSnapshot;
+      spellUndoSnapshot = null;
+
+      currentSpellWord = snap.word;
+      spellPool = [...snap.pool];
+      spellScore = snap.score;
+      spellTotal = snap.total;
+      spellRoundSize = snap.roundSize;
+      spellAnswered = false;
+
+      if (snap.hadWordStat) {
+        wordStats[snap.wordId] = snap.prevWordStat;
+      } else {
+        delete wordStats[snap.wordId];
+      }
+      saveWordStats();
+
+      if (snap.wasInWrongBook) {
+        wrongBookIds.add(snap.wordId);
+      } else {
+        wrongBookIds.delete(snap.wordId);
+      }
+      saveWrongBook();
+
+      document.getElementById('spell-last-correct-bar')?.classList.add('hidden');
+      updateSpellScoreUI();
+      updateSpellCheckinBtn();
+      document.getElementById('spell-pos').textContent = `${formatPos(currentSpellWord.pos)} · ${getBatchLabel(currentSpellWord.batch)}`;
+      const spellCharLen = currentSpellWord.kr.replace(/\s+/g, '').length;
+      document.getElementById('spell-len').textContent = uiLang === 'ko' ? `${spellCharLen}글자` : `${spellCharLen} 个音节`;
+      document.getElementById('spell-zh').textContent = currentSpellWord.zh;
+      const clueBox = document.getElementById('spell-clue-box');
+      if (clueBox) {
+        clueBox.textContent = currentSpellWord.clue || '暂无额外构词提示';
+        clueBox.classList.add('hidden');
+      }
+      document.getElementById('spell-bottom-bar')?.classList.add('hidden');
+      document.getElementById('spell-next-top')?.classList.add('hidden');
+      document.getElementById('spell-feedback')?.classList.add('hidden');
+      document.getElementById('spell-action-row')?.classList.remove('hidden');
+      const inp = document.getElementById('spell-input');
+      if (inp) {
+        inp.value = '';
+        inp.focus({ preventScroll: true });
+      }
+
+      renderFilterBar();
+      saveSpellProgress();
+      updateSpellUndoBtn();
+    }
+
     function resetCurrentSpellRound(silent = false) {
+      spellUndoSnapshot = null;
+      updateSpellUndoBtn();
       // 有未过完的拼写进度且筛选一致则恢复
       try {
         const saved = JSON.parse(localStorage.getItem('hangulzone_spell_progress_v1') || 'null');
@@ -4246,6 +4312,21 @@
       const targetVal = currentSpellWord.kr.trim().replace(/\s+/g, '');
       if (!userVal) { showToast('请先输入韩语拼写'); inp?.focus({ preventScroll: true }); return; }
 
+      const snapWordId = currentSpellWord.id;
+      const hadPrevStat = Object.prototype.hasOwnProperty.call(wordStats, snapWordId);
+      spellUndoSnapshot = {
+        filter: currentFilter,
+        word: currentSpellWord,
+        score: spellScore,
+        total: spellTotal,
+        roundSize: spellRoundSize,
+        pool: [...spellPool],
+        wordId: snapWordId,
+        hadWordStat: hadPrevStat,
+        prevWordStat: hadPrevStat ? JSON.parse(JSON.stringify(wordStats[snapWordId])) : null,
+        wasInWrongBook: wrongBookIds.has(snapWordId)
+      };
+
       spellTotal++;
       saveSpellProgress();
       const isCorrect = userVal === targetVal;
@@ -4279,6 +4360,7 @@
         document.getElementById('spell-action-row').classList.add('hidden');
         document.getElementById('spell-bottom-bar').classList.remove('hidden'); document.getElementById('spell-next-top')?.classList.remove('hidden');
       }
+      updateSpellUndoBtn();
     }
 
     function speakSpellWord() {
