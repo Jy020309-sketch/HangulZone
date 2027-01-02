@@ -1080,7 +1080,7 @@
       <div style="display:flex; align-items:center; gap:10px; padding:4px 8px;">
         <span style="font-size:24px;">🇰🇷</span>
         <h1 style="margin:0; font-size:18px; font-weight:700; letter-spacing:-0.02em;">HangulZone</h1>
-        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 16:23版</span>
+        <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 16:34版</span>
       </div>
 
       <nav style="display:flex; flex-direction:column; gap:6px;">
@@ -1167,7 +1167,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:20px;">🇰🇷</span>
             <h1 style="margin:0; font-size:16px; font-weight:700;">HangulZone</h1>
-            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 16:23版</span>
+            <span class="app-version" style="font-size:10px; color:var(--text-muted); font-weight:500;">1/02 16:34版</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button onclick="openImportModal()" style="border:none; background:var(--accent); color:#fff; font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer;">
@@ -2552,7 +2552,9 @@
           en: cw.en || lookupWordEn(cw.kr),
           origin: ['native', 'sino', 'loan', 'mixed'].includes(cw.origin) ? cw.origin : inferWordOrigin(cw.kr, cw.clue),
           clue: cw.clue || '',
-          detail: cw.detail || ''
+          detail: cw.detail || '',
+          sentence: cw.sentence || '',
+          sentenceZh: cw.sentenceZh || ''
         };
       });
 
@@ -4315,7 +4317,12 @@
       let hasClozeExample = false;
 
       const bankItem = SENTENCE_BANK[word.kr];
-      if (bankItem && bankItem.s.includes(word.kr)) {
+      if (word.sentence && word.sentence.includes(word.kr)) {
+        const zhTrans = word.sentenceZh ? `\n（${word.sentenceZh}）` : '';
+        questionText = word.sentence.replace(word.kr, '(     )') + zhTrans;
+        tagText = `${word.pos} · 语境填空`;
+        hasClozeExample = true;
+      } else if (bankItem && bankItem.s.includes(word.kr)) {
         questionText = bankItem.s.replace(word.kr, '(     )') + `\n（${bankItem.t}）`;
         tagText = `${word.pos} · 语境填空`;
         hasClozeExample = true;
@@ -4348,6 +4355,7 @@
     }
 
     function canClozeWord(w) {
+      if (w.sentence && w.sentence.includes(w.kr)) return true;
       if (SENTENCE_BANK[w.kr]) return true;
       if (!w.detail) return false;
       const m = w.detail.match(/[“"：:]\s*([가-힣0-9\s,.?!~]+?)(?:（|\(|$)/);
@@ -4938,6 +4946,7 @@
       const existingSet = new Set(VOCAB_DATA.map(w => w.kr.trim()));
       const lines = raw.split(/\r?\n/);
       let addedCount = 0;
+      let backfilledCount = 0;
       // 自动分组：从现有最大批次的下一组开始，每 dailyGoal 词一组，
       // 每组记真实日期（第一组为今天，一次导入多天则逐日顺延）
       const maxBatchNum = getAllBatchKeys().reduce((mx, k) => Math.max(mx, parseInt(k.replace('batch', ''), 10) || 0), 3);
@@ -4955,7 +4964,7 @@
 
       let headerColMap = null;
       function parseHeaderCols(cols) {
-        const map = { kr: -1, pos: -1, zh: -1, en: -1, clue: -1, detail: -1 };
+        const map = { kr: -1, pos: -1, zh: -1, en: -1, clue: -1, sentence: -1, detail: -1 };
         cols.forEach((rawCol, idx) => {
           const c = rawCol.replace(/\*\*/g, '').trim();
           const low = c.toLowerCase();
@@ -4964,9 +4973,18 @@
           else if (map.zh === -1 && (c.includes('中文') || low === 'zh' || low === 'chinese')) map.zh = idx;
           else if (map.en === -1 && (c.includes('英文') || c.includes('英语') || low === 'en' || low === 'english')) map.en = idx;
           else if (map.clue === -1 && (c.includes('构词') || c.includes('线索') || c.includes('提示') || low === 'clue')) map.clue = idx;
+          else if (map.sentence === -1 && (c.includes('语境例句') || low === 'sentence')) map.sentence = idx;
           else if (map.detail === -1 && (c.includes('详情') || c.includes('例句') || c.includes('说明') || low === 'detail')) map.detail = idx;
         });
         return (map.kr !== -1 && map.zh !== -1) ? map : null;
+      }
+
+      function parseContextSentenceCell(rawCell) {
+        const s = String(rawCell || '').trim();
+        if (!s) return { sentence: '', sentenceZh: '' };
+        const m = s.match(/^(.+?)\s*[（(]([^（）()]+)[）)]\s*$/);
+        if (m) return { sentence: m[1].trim(), sentenceZh: m[2].trim() };
+        return { sentence: s, sentenceZh: '' };
       }
 
       lines.forEach(line => {
@@ -4979,7 +4997,7 @@
           headerColMap = parseHeaderCols(hCols);
           return;
         }
-        let kr = '', pos = '词汇', zh = '', en = '', clue = '', detail = '';
+        let kr = '', pos = '词汇', zh = '', en = '', clue = '', detail = '', rawSentence = '';
 
         if (t.startsWith('|') && t.endsWith('|')) {
           const cols = t.slice(1, -1).split('|').map(c => c.replace(/\*\*/g, '').trim());
@@ -4990,18 +5008,25 @@
             en = headerColMap.en !== -1 ? (cols[headerColMap.en] || '') : '';
             clue = headerColMap.clue !== -1 ? (cols[headerColMap.clue] || '') : '';
             detail = headerColMap.detail !== -1 ? (cols[headerColMap.detail] || '') : '';
+            rawSentence = headerColMap.sentence !== -1 ? (cols[headerColMap.sentence] || '') : '';
           } else if (cols.length >= 4) {
             kr = cols[1]; pos = cols[2] || '词汇'; zh = cols[3]; clue = cols[4] || ''; detail = cols[5] || '';
           }
         } else if (t.includes(',')) {
           const cols = t.split(',').map(c => c.trim());
           if (headerColMap) {
+            const maxMapped = Math.max(headerColMap.kr, headerColMap.pos, headerColMap.zh, headerColMap.en, headerColMap.clue, headerColMap.detail, headerColMap.sentence);
             kr = cols[headerColMap.kr] || '';
             pos = (headerColMap.pos !== -1 ? cols[headerColMap.pos] : '') || '词汇';
             zh = cols[headerColMap.zh] || '';
             en = headerColMap.en !== -1 ? (cols[headerColMap.en] || '') : '';
             clue = headerColMap.clue !== -1 ? (cols[headerColMap.clue] || '') : '';
-            detail = headerColMap.detail !== -1 ? cols.slice(headerColMap.detail).join('，') : '';
+            if (headerColMap.detail !== -1) {
+              detail = headerColMap.detail === maxMapped ? cols.slice(headerColMap.detail).join('，') : (cols[headerColMap.detail] || '');
+            }
+            if (headerColMap.sentence !== -1) {
+              rawSentence = headerColMap.sentence === maxMapped ? cols.slice(headerColMap.sentence).join('，') : (cols[headerColMap.sentence] || '');
+            }
           } else {
             const off = /^\d+$/.test(cols[0]) ? 1 : 0;
             if (cols.length >= 3 + off) { kr = cols[off]; pos = cols[1 + off] || '词汇'; zh = cols[2 + off]; clue = cols[3 + off] || ''; detail = cols.slice(4 + off).join('，'); }
@@ -5011,27 +5036,51 @@
           if (m) { kr = m[1].trim(); zh = m[2].trim(); }
         }
 
-        if (kr && zh && /[가-힣]/.test(kr) && !existingSet.has(kr)) {
-          existingSet.add(kr);
-          const origin = inferWordOrigin(kr, clue);
-          const itemObj = en ? { kr, pos, zh, en, origin, clue, detail } : { kr, pos, zh, origin, clue, detail };
-          if (targetBatchVal !== 'auto') {
-            itemObj.batch = targetBatchVal;
+        const { sentence, sentenceZh } = parseContextSentenceCell(rawSentence);
+
+        if (kr && zh && /[가-힣]/.test(kr)) {
+          if (!existingSet.has(kr)) {
+            existingSet.add(kr);
+            const origin = inferWordOrigin(kr, clue);
+            const itemObj = { kr, pos, zh, origin, clue, detail };
+            if (en) itemObj.en = en;
+            if (sentence) {
+              itemObj.sentence = sentence;
+              if (sentenceZh) itemObj.sentenceZh = sentenceZh;
+            }
+            if (targetBatchVal !== 'auto') {
+              itemObj.batch = targetBatchVal;
+            } else {
+              if (autoInBatch >= dailyGoal) { autoBatchNum++; autoInBatch = 0; }
+              const bk = `batch${autoBatchNum}`;
+              itemObj.batch = bk;
+              if (!batchDates[bk]) batchDates[bk] = addDaysIso(importStartIso, autoBatchNum - startBatchNum);
+              autoInBatch++;
+            }
+            customWords.push(itemObj);
+            addedCount++;
           } else {
-            if (autoInBatch >= dailyGoal) { autoBatchNum++; autoInBatch = 0; }
-            const bk = `batch${autoBatchNum}`;
-            itemObj.batch = bk;
-            if (!batchDates[bk]) batchDates[bk] = addDaysIso(importStartIso, autoBatchNum - startBatchNum);
-            autoInBatch++;
+            const existingCustom = customWords.find(cw => cw && cw.kr && cw.kr.trim() === kr);
+            if (existingCustom) {
+              let changed = false;
+              if (!existingCustom.sentence && sentence) {
+                existingCustom.sentence = sentence;
+                if (sentenceZh) existingCustom.sentenceZh = sentenceZh;
+                changed = true;
+              }
+              if (!existingCustom.en && en) {
+                existingCustom.en = en;
+                changed = true;
+              }
+              if (changed) backfilledCount++;
+            }
           }
-          customWords.push(itemObj);
-          addedCount++;
         }
       });
 
-      if (addedCount === 0) { showToast('未识别到新的不重复韩语词条'); return; }
+      if (addedCount === 0 && backfilledCount === 0) { showToast('未识别到新的不重复韩语词条'); return; }
       saveCustomWords();
-      saveBatchDates();
+      if (addedCount > 0) saveBatchDates();
       rebuildVocabData();
       renderFilterBar();
       applyFilterToDeck(false);
@@ -5041,7 +5090,13 @@
       document.getElementById('import-textarea').value = '';
       closeImportModal();
       const targetDesc = targetBatchVal === 'auto' ? '' : `至 ${getBatchLabel(targetBatchVal)} `;
-      showToast(`成功导入 ${addedCount} 个新词${targetDesc}！`);
+      if (addedCount > 0 && backfilledCount > 0) {
+        showToast(`成功导入 ${addedCount} 个新词${targetDesc}，补全 ${backfilledCount} 个已有词！`);
+      } else if (addedCount > 0) {
+        showToast(`成功导入 ${addedCount} 个新词${targetDesc}！`);
+      } else {
+        showToast(`已为 ${backfilledCount} 个已有词补全缺漏字段！`);
+      }
     }
 
     function exportReviewReportCSV() {
@@ -5302,7 +5357,34 @@
       }
     });
 
+    function checkAppAutoUpdate() {
+      try {
+        if (typeof fetch !== 'function' || !location || location.protocol === 'file:') return;
+        const verRe = /\d{1,2}\/\d{2} \d{2}:\d{2}版/;
+        const curEl = document.querySelector('.app-version');
+        const curMatch = curEl ? (curEl.textContent || '').match(verRe) : null;
+        if (!curMatch) return;
+        const currentVer = curMatch[0];
+        fetch(location.pathname + '?_check=' + Date.now(), { cache: 'no-store' })
+          .then(res => (res && res.ok ? res.text() : ''))
+          .then(text => {
+            if (!text) return;
+            const remoteMatch = text.match(verRe);
+            if (!remoteMatch) return;
+            const remoteVer = remoteMatch[0];
+            if (remoteVer === currentVer) return;
+            try {
+              if (sessionStorage.getItem('hangulzone_auto_updated_ver') === remoteVer) return;
+              sessionStorage.setItem('hangulzone_auto_updated_ver', remoteVer);
+            } catch (e) { return; }
+            location.replace(location.pathname + '?v=' + Date.now());
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
     function bootstrapApp() {
+      checkAppAutoUpdate();
       initCustomAppIcons();
       loadLocalState();
       setSpeechRate(currentSpeechRate);
